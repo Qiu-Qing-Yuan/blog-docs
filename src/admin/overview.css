@@ -1,0 +1,28 @@
+.ov { --accent: #b0175c; --on-accent: #fff; --strong: #0c2430; --bar: #24768b; --muted: color-mix(in srgb, currentColor 72%, transparent); --rule: color-mix(in srgb, currentColor 18%, transparent); box-sizing: border-box; height: 100%; overflow: auto; padding: clamp(20px, 3vw, 40px) clamp(20px, 4vw, 48px) 64px; font-size: 15px; line-height: 1.6; }
+:root[data-theme='dark'] .ov { --accent: #f27aa8; --on-accent: #07171f; --strong: #eef6f5; --bar: #4fa3b8; }
+.ov :is(h2, p, ol, ul) { margin: 0; padding: 0; list-style: none; }
+.ov h2 { font-size: 18px; font-weight: 600; color: var(--strong); }
+.ov a { color: inherit; text-underline-offset: 0.25em; text-decoration-color: var(--accent); }
+.ov a:hover { color: var(--accent); }
+.ov a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.ov .ov-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; color: var(--muted); }
+.ov .ov-status strong { flex: 1 0 100%; font-size: 26px; font-weight: 600; line-height: 1.35; color: var(--strong); }
+.ov .ov-status[data-state='failed'] strong { color: var(--accent); }
+
+.ov .ov-actions { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; margin: 24px 0 44px; }
+.ov .ov-actions a { display: inline-flex; align-items: center; min-height: 44px; }
+.ov .ov-actions .ov-primary { padding: 0 24px; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
+.ov .ov-actions .ov-primary:hover { background: color-mix(in srgb, var(--accent) 86%, var(--strong)); }
+
+.ov .ov-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 44px clamp(32px, 5vw, 80px); max-width: 1200px; }
+.ov .ov-note { color: var(--muted); }
+.ov .ov-rank, .ov .ov-comments { margin-top: 14px; }
+.ov .ov-rank li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }
+.ov .ov-rank a { display: flex; align-items: center; min-height: 40px; text-decoration: none; }
+.ov .ov-rank span { align-self: center; font-variant-numeric: tabular-nums; }
+.ov .ov-rank i { grid-column: 1 / -1; height: 3px; background: var(--bar); }
+.ov .ov-comments li { padding: 12px 0; border-top: 1px solid var(--rule); }
+.ov .ov-comments p { overflow-wrap: anywhere; }
+.ov .ov-comments span { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--muted); }
+@media (max-width: 860px) { .ov .ov-columns { grid-template-columns: minmax(0, 1fr); } }

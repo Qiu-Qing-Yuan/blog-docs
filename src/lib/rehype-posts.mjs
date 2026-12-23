@@ -6,7 +6,7 @@ const sizes = new Map()
 async function sizeOf(src) {
   if (!sizes.has(src)) {
     const file = path.join(process.cwd(), 'public', decodeURIComponent(src))
-    sizes.set(src, sharp(file).metadata().then((m) => ({ width: m.width, height: m.height })).catch(() => null))
+    sizes.set(src, sharp(file).metadata().then((m) => ({ width: m.width, height: m.height })).catch(() => (sizes.delete(src), null)))
   }
   return sizes.get(src)
 }

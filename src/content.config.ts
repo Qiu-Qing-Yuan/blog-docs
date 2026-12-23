@@ -14,6 +14,7 @@ const posts = defineCollection({
     category: names,
     tag: names,
     sticky: z.number().nullish(),
+    draft: z.boolean().nullish(),
     paper: z
       .object({
         title: z.string(),

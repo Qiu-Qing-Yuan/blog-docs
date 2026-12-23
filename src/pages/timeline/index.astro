@@ -1,9 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro'
 import { getChanges, type Change, type ChangeKind } from '../../lib/history'
+import { getDraftFiles } from '../../lib/posts'
 import { site } from '../../lib/site'
 const kinds: Record<ChangeKind, string> = { site: '网站', post: '文章', taxonomy: '分类标签', settings: '站点设置' }
-const changes = getChanges()
+const changes = getChanges(await getDraftFiles())
 const months = [...Map.groupBy(changes, (c: Change) => c.date.slice(0, 7))]
 const count = (kind: ChangeKind) => changes.filter((c) => c.kind === kind).length
 ---

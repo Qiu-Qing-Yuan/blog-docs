@@ -9,8 +9,8 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "node scripts/subset-fonts.mjs && astro dev",
-    "build": "node scripts/validate-taxonomy.mjs && node scripts/subset-fonts.mjs && astro build && pagefind --site dist",
+    "dev": "node scripts/subset-fonts.mjs && node scripts/build-admin.mjs && astro dev",
+    "build": "node scripts/validate-taxonomy.mjs && node scripts/subset-fonts.mjs && node scripts/build-admin.mjs && astro build && pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check",
     "new": "node scripts/new-post.mjs",
@@ -39,10 +39,17 @@
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/libre-caslon-text": "^5.3.1",
     "@fontsource/noto-serif-sc": "^5.3.2",
+    "@sveltia/cms": "5.19.0",
     "@types/d3-contour": "^3.0.6",
     "@types/js-yaml": "^4.0.9",
     "pagefind": "^1.6.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
     "subset-font": "^2.10.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "unified": "^11.0.5",
+    "vite": "^8.4.5"
   }
 }

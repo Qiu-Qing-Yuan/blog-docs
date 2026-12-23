@@ -1,0 +1,15 @@
+body { padding: 0; }
+.preview { max-width: 46rem; margin: 0 auto; padding: 24px 24px 80px; }
+.preview h1 { font-size: 2rem; }
+.preview > .prose { margin-top: 36px; }
+.preview .prose img { cursor: default; }
+.preview .prose pre code { color: var(--ink); }
+.preview-cover { display: block; width: 100%; height: 150px; margin-bottom: 28px; background: hsl(var(--hue) 34% 90%); }
+.preview-cover path { fill: hsl(var(--hue) 46% calc(var(--chart-l) - var(--chart-step) * var(--i))); stroke: hsl(var(--hue) 55% calc(var(--chart-l) - var(--chart-step) * (var(--i) + 2.2))); }
+.preview-draft { margin-bottom: 12px; color: var(--mark); font-weight: 600; }
+.preview-meta { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 16px; font: 500 1rem var(--label); color: var(--ink-3); }
+.preview-paper { display: grid; gap: 4px; margin-top: 20px; }
+.preview-paper em { font: italic 400 1.2rem/1.5 var(--serif); }
+.preview-paper span { color: var(--ink-2); }
+/* 标签页在预览里全部展开，方便检查每一段代码 */
+.code-tab::before { content: attr(data-title); display: block; margin: 16px 0 6px; font: 500 0.88rem var(--label); color: var(--ink-3); }

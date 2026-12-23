@@ -17,6 +17,8 @@ export interface Post {
   minutes: number
   /** 论文与 AI 方向的内容 */
   research: boolean
+  /** 草稿只在本地开发时可见，构建时排除 */
+  draft: boolean
   entry: CollectionEntry<'posts'>
 }
 
@@ -26,7 +28,7 @@ export const formatDate = (date: Date) => date.toISOString().slice(0, 10)
 let cache: Promise<Post[]> | undefined
 
 async function load(): Promise<Post[]> {
-  const entries = await getCollection('posts')
+  const entries = await getCollection('posts', ({ data }) => import.meta.env.DEV || !data.draft)
   return entries
     .map((entry) => {
       const { data, id } = entry
@@ -45,11 +47,15 @@ async function load(): Promise<Post[]> {
         depth: Math.max(0.1, Math.round(data.words / 10) / 10),
         minutes: Math.max(1, Math.round(data.words / 350)),
         research: Boolean(data.paper) || id.startsWith('ai/'),
+        draft: Boolean(data.draft),
         entry
       }
     })
     .sort((a, b) => b.date.getTime() - a.date.getTime() || a.id.localeCompare(b.id))
 }
+
+/** 草稿对应的源文件 */
+export const getDraftFiles = async () => new Set((await getCollection('posts', ({ data }) => Boolean(data.draft))).map((e) => e.filePath!))
 
 /** 按日期从新到旧 */
 export const getPosts = () => (import.meta.env.DEV ? load() : (cache ??= load()))

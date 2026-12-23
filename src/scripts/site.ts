@@ -104,8 +104,11 @@ export function whenVisible(el: Element | null, load: () => void, margin = '300p
   observer.observe(el)
 }
 
+/* 后台与博客同源，登录信息存在 localStorage 里。登录过后台的浏览器不加载第三方脚本，避免被读取 */
+const signedIn = (() => { try { return localStorage.getItem('sveltia-cms.user') !== null } catch { return false } })()
 const globe = $<HTMLElement>('[data-visitor-globe]')
-whenVisible(globe, () => {
+if (signedIn) globe?.closest('[data-visitor-map]')?.remove()
+else whenVisible(globe, () => {
   const script = document.createElement('script')
   script.id = 'clstr_globe'
   script.src = 'https://clustrmaps.com/globe.js?d=xaLFRosMd2LLRVA2g74tEvag4y60V9ZTGTb99yXFlW0'

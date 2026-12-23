@@ -20,6 +20,19 @@ function publicUrl(url) {
   return posts.has(slug) ? `${clean}.html` : `${clean}/`
 }
 
+/** 后台是 public/admin 里的静态页面；线上访问目录会自动打开 index.html，开发服务器需要补上 */
+const adminIndex = {
+  name: 'admin-index',
+  hooks: {
+    'astro:server:setup': ({ server }) => {
+      server.middlewares.use((req, _res, next) => {
+        req.url = req.url.replace(/^(\/blog-docs)?\/admin\/?(?=\?|$)/, '$1/admin/index.html')
+        next()
+      })
+    }
+  }
+}
+
 export default defineConfig({
   site: 'https://qiu-qing-yuan.github.io',
   base,
@@ -27,6 +40,7 @@ export default defineConfig({
   build: { format: 'preserve' },
   compressHTML: true,
   integrations: [
+    adminIndex,
     sitemap({
       filter: (page) => !/\/404(\.html)?\/?$/.test(page),
       serialize: (item) => ({ ...item, url: publicUrl(item.url) })

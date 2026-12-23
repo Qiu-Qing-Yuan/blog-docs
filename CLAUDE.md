@@ -9,7 +9,7 @@ Personal blog "沉潜" (zh-CN), a static site built with Astro 7 and deployed to
 ## Commands
 
 - `npm run dev` — dev server on port 9527 (open `/blog-docs/`). Search needs a build.
-- `npm run build` — validates taxonomy, subsets fonts, builds to `dist/`, then runs Pagefind
+- `npm run build` — validates taxonomy, subsets fonts, bundles the admin app, builds to `dist/`, then runs Pagefind
 - `npm run preview` — serve `dist/`
 - `npm run check` — type-check `.astro` and `.ts` files
 - `npm run new` / `npm run new:paper` — scaffold a post from `scripts/templates/`
@@ -24,6 +24,19 @@ Requires Node >= 22.23.4 (Astro 7).
 - `src/lib/rehype-posts.mjs` post-processes HTML: base path, image dimensions, external links, table wrappers.
 - Frontmatter dates have no timezone. They are stored as UTC wall-clock values; format them with `formatDate`, never with local-time methods.
 - A post with a `paper` field, or under `ai/`, counts as research and appears in the "论文笔记" section of the homepage.
+
+- `draft: true` hides a post from production builds; `getPosts()` in `src/lib/posts.ts` is the single filter, so always read posts through it. Commits that touch a draft are left out of the timeline.
+
+## Admin
+
+`/admin/` is Sveltia CMS (pinned version, self-hosted), configured in `src/admin/`.
+
+- `scripts/build-admin.mjs` bundles it with Vite into `public/admin`, which is git-ignored and regenerated on dev/build when its sources change. It is not an Astro page because dev-server reloads could interrupt a save in local-repository mode.
+- `src/admin/config.ts` holds the forms. Keep its fields in sync with `src/content.config.ts`; unknown frontmatter keys are preserved on save.
+- `src/admin/preview.ts` renders posts with the site's own CSS. `render.ts` mirrors the Markdown plugins in `astro.config.mjs`; change both together.
+- `scripts/cms-patch.mjs` patches one condition in the CMS so the root folder lists every post. Check it after upgrading `@sveltia/cms`; the build prints a warning if it no longer applies.
+- `src/pages/admin/overview.json.ts` feeds the overview page and the guard that blocks renaming a category or tag in use.
+- The CMS keeps the GitHub token in `localStorage` under `sveltia-cms.user`. The blog shares that origin, so `src/scripts/site.ts` skips the third-party ClustrMaps script when the key exists. Do not add other third-party scripts without the same check.
 
 ## URLs
 

@@ -28,7 +28,7 @@ function classify(files: string[]): ChangeKind | null {
   const taxonomy = files.some((f) => /^docs\/posts\/_(categories|tags)\//.test(f))
   const post = files.some((f) => /^docs\/posts\/[^_].*\.md$/.test(f))
   const settings = files.some((f) => f === 'docs/profile.yml' || f === 'docs/README.md')
-  const site = files.some((f) => /^(docs\/\.vuepress|src|public|scripts|\.github)\/|^(package\.json|astro\.config\.mjs|tailwind\.config\.js)$/.test(f))
+  const site = files.some((f) => /^(docs\/\.vuepress|src|public(?!\/images\/uploads\/)|scripts|\.github)\/|^(package\.json|astro\.config\.mjs|tailwind\.config\.js)$/.test(f))
   if (taxonomy) return 'taxonomy'
   if (site) return 'site'
   if (post) return 'post'
@@ -36,10 +36,12 @@ function classify(files: string[]): ChangeKind | null {
   return null
 }
 
-export function getChanges(): Change[] {
-  return commits.flatMap(({ hash, iso, subject, files }) => {
+/** drafts：还是草稿的源文件，涉及它们的内容提交不公开显示 */
+export function getChanges(drafts: Set<string>): Change[] {
+  return commits.flatMap(({ hash, iso, subject, files: all }) => {
+    const files = all.filter((f) => !drafts.has(f))
     const kind = classify(files)
-    if (!kind) return []
+    if (!kind || (files.length < all.length && kind !== 'site')) return []
     const title = subject.replace(/^[a-z]+(\([^)]*\))?!?[:：]\s*/i, '') || subject
     return [{ hash, date: iso.slice(0, 10), time: iso.slice(11, 16), kind, title, files }]
   })
