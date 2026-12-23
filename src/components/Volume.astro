@@ -1,0 +1,22 @@
+---
+/** 线装书样子的封面：磁青书衣，左上角贴一条题签 */
+import type { Post } from '../lib/posts'
+import Plate from './Plate.astro'
+interface Props { post: Post; size?: 'large' | 'small' }
+const { post, size = 'large' } = Astro.props
+---
+<div class:list={['volume', size]} aria-hidden="true">
+  <Plate title={post.title} category={post.categories[0]} depth={post.depth} width={480} height={640} within={[0.42, 0.84, 0.46, 0.86]} />
+  <span class="slip"><span>{post.title}</span></span>
+</div>
+<style>
+  .volume { position: relative; container-type: inline-size; aspect-ratio: 3 / 4; border-radius: 2px 3px 3px 2px; overflow: hidden; box-shadow: 0 1px 0 oklch(1 0 0 / 0.1) inset, 0 2px 6px oklch(0.1 0.03 264 / 0.35), 0 28px 56px -18px oklch(0.08 0.03 264 / 0.65); --depth-size: clamp(2.2rem, 3.4vw, 3.2rem); }
+  /* 书脊的折痕 */
+  .volume::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 5.5%; background: linear-gradient(90deg, oklch(0 0 0 / 0.26), transparent 62%, oklch(1 0 0 / 0.07) 88%, transparent); }
+  .slip { position: absolute; top: 6%; left: 11%; display: flex; max-height: 80%; padding: 4px; background: oklch(0.95 0.008 90); box-shadow: 0 1px 3px oklch(0 0 0 / 0.35); }
+  /* 竖排元素的 cqi 指高度，这里要按封面宽度缩放，所以用 cqw；太长的标题以省略号结尾 */
+  .slip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1em 0.5em; border: 1px solid oklch(0.3 0.045 264 / 0.75); writing-mode: vertical-rl; font: 600 clamp(0.7rem, 4.7cqw, 1.24rem)/1.5 var(--serif); letter-spacing: 0.06em; color: oklch(0.24 0.045 264); }
+  .small { --depth-size: 1.5rem; }
+  .small .slip { padding: 2px; }
+  .small .slip span { font-size: 0.8rem; padding: 0.7em 0.3em; }
+</style>

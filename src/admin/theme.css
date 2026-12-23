@@ -1,0 +1,150 @@
+/* 后台外观：外框是磁青，写作区是月白纸面。选择器用的是 CMS 5.19.0 的类名，升级后要对照检查 */
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '../styles/tokens.css';
+
+:root:root {
+  --sui-color-accent: var(--mark);
+  --sui-color-accent-text: var(--mark);
+  --sui-color-accent-border: var(--mark);
+  --sui-color-text-strong: var(--ink);
+  --sui-color-text: var(--ink);
+  --sui-color-text-secondary: var(--ink-2);
+  --sui-color-text-tertiary: var(--ink-3);
+  --sui-color-background-content: var(--paper);
+  --sui-color-background: var(--paper);
+  --sui-color-background-secondary: var(--paper);
+  --sui-color-background-tertiary: var(--raise);
+  --sui-color-background-hover: color-mix(in oklab, var(--ink) 6%, transparent);
+  --sui-color-background-selected: color-mix(in oklab, var(--gold) 26%, transparent);
+  --sui-color-background-active: color-mix(in oklab, var(--ink) 12%, transparent);
+  --sui-color-border: var(--line);
+  --sui-color-border-secondary: var(--line);
+  --sui-color-border-strong: var(--ink-3);
+  --sui-control-md-border-radius: 6px;
+  --sui-control-md-height: 34px;
+  --sui-popup-shadow-color: oklch(0.1 0.03 264 / 0.35);
+  --sui-popup-backdrop-color: oklch(0.14 0.03 264 / 0.5);
+  --sui-button-primary-background-color: var(--ink);
+  --sui-button-primary-border-color: var(--ink);
+  --sui-button-primary-color: var(--paper);
+  --sui-button-primary-background-color-hover: var(--ink-2);
+  --sui-button-primary-background-color-active: var(--ink-2);
+  --sui-button-tertiary-background-color: transparent;
+}
+
+.sui.app-shell { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--ink) 22%, transparent) transparent; }
+.sui.app-shell :is(.toolbar, .content) { scrollbar-width: thin; }
+.sui.app-shell :is(h2, h3) { font-family: var(--serif); }
+
+/* ── 外框 ── */
+:root:root .sui.app-shell .app-frame {
+  --sui-button-primary-background-color: var(--gold);
+  --sui-button-primary-background-color-hover: oklch(0.86 0.07 84);
+  --sui-button-primary-background-color-active: oklch(0.74 0.074 82);
+  --sui-button-primary-border-color: transparent;
+  --sui-button-primary-color: oklch(0.22 0.045 264);
+  --sui-button-primary-color-hover: oklch(0.22 0.045 264);
+  --sui-color-background-hover: oklch(0.86 0.03 260 / 0.1);
+  --sui-color-background-selected: oklch(0.86 0.03 260 / 0.16);
+  --sui-color-text: oklch(0.86 0.018 260);
+  scrollbar-color: oklch(0.86 0.03 260 / 0.25) transparent;
+}
+.sui.app-shell .toolbar.primary h2 { font-size: 17px; letter-spacing: 0.02em; }
+.sui.app-shell .toolbar.primary .button.primary:not(.iconic) { min-width: 76px; font-weight: 600; }
+.sui.app-shell .toolbar .logo { border-radius: 50%; }
+.sui.app-shell .primary-sidebar .treeitem .row { border-radius: 6px; }
+.sui.app-shell .primary-sidebar .count { font: italic 15px var(--serif); color: var(--gold); }
+
+/* ── 列表 ── */
+.sui.app-shell .grid-row .grid-cell.title { font: 600 16px/1.5 var(--serif); }
+.sui.app-shell .grid-body .grid-row { height: 54px; }
+.sui.app-shell .grid-cell.column { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ── 写作台 ── */
+.content-editor [data-mode='edit'] { --pad: clamp(16px, 3vw, 44px); position: relative; }
+/* “编辑”“预览”两行标题没有信息量，收起来，把高度让给正文；编辑区的菜单按钮移到标签页右侧 */
+.content-editor .pane > .inner > .header h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.content-editor [data-mode='edit'] > .inner > .header { position: absolute; top: 4px; right: 14px; z-index: 3; width: auto; }
+.content-editor [data-mode='edit'] > .inner > .header .toolbar { height: 40px; background: none; border: 0; }
+/* 手机上一次只显示一个窗格，预览顶栏里有切回编辑的按钮，不能隐藏 */
+@media (width >= 768px) { .content-editor [data-mode='preview'] > .inner > .header { display: none; } }
+
+/* 没选中的标签页带 hidden 属性，不能被这里的 display 盖掉 */
+.content-editor [data-mode='edit'] .content > div:not(.field-groups, [hidden]) { display: flex; flex-direction: column; width: 100%; max-width: 54rem; margin-inline: auto; padding-inline: var(--pad); }
+.content-editor .field-groups { background: var(--paper); }
+/* 正文工具栏也会吸顶：宽屏上标签页随内容滚走，手机上工具栏停在标签页下面 */
+@media (width >= 768px) { .content-editor .field-groups.field-groups { position: static; } }
+.content-editor .field-groups.field-groups .tab-list.tab-list { padding-inline: max(var(--pad), (100% - 54rem) / 2 + var(--pad)); border-color: var(--line); }
+.content-editor .field-groups.field-groups .tab-list .tab { height: 48px; padding-inline: 0; margin: 0 26px 0 0 !important; color: var(--ink-3); }
+.content-editor .field-groups .tab .label { padding: 0; }
+.content-editor .field-groups .tab[aria-selected='true'] { color: var(--ink); font-weight: 600; }
+
+.content-editor section.field { border: 0; padding-inline: 0; }
+.content-editor section.field::after { display: none; }
+/* CMS 用 !important 把每个字段居中，这里只能同样处理 */
+.content-editor section.field > * { max-width: none; margin-inline: 0 !important; }
+.content-editor section.field h4 { font: 400 15px var(--sans); color: var(--ink-3); }
+.content-editor section.field .footer { justify-content: flex-start; }
+.content-editor section.field .hint { font-size: 13px; color: var(--ink-3); }
+.content-editor section.field .menu-button.small { opacity: 0; transition: opacity 0.2s; }
+.content-editor section.field:is(:hover, :focus-within) .menu-button.small { opacity: 1; }
+
+/* 标题直接写在纸面上；新建时标题还是空的，要留着“标题”两个字 */
+.content-editor section.field[data-key-path='title'] { order: -1; padding-block: 36px 14px; }
+:root:not([data-creating]) .content-editor section.field[data-key-path='title'] header { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.content-editor section.field[data-key-path='title'] .text-input { margin: 0; }
+.content-editor section.field[data-key-path='title'] input { height: auto; padding: 4px 0 12px; font: 600 30px/1.4 var(--serif); color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; transition: border-color 0.3s; }
+.content-editor section.field[data-key-path='title'] input:focus { border-bottom-color: var(--mark); outline: 0; }
+/* 网址名只有新建时能填，编辑旧文章不用提醒 */
+.content-editor section.field[data-key-path='title'] .footer { margin-top: 8px; }
+:root:not([data-creating]) .content-editor section.field[data-key-path='title'] .hint { display: none; }
+
+/* 目录、分类、标签、草稿：左边是名称，右边是内容，一行一项 */
+.content-editor section.field:is([data-key-path='category'], [data-key-path='tag'], [data-key-path='draft'], [data-validation-key='_path']) {
+  display: grid; grid-template-columns: 5rem minmax(0, 1fr); padding-block: 4px;
+  > :is(header, h4) { display: flex; align-items: center; min-height: 38px; margin: 0; }
+  > .field-wrapper { display: flex; align-items: center; min-height: 38px; }
+  > .footer { grid-column: 2; margin: 0 0 4px; }
+}
+.content-editor .field-wrapper > .wrapper:has(> .select-tags) { display: flex; flex-flow: row wrap; align-items: center; gap: 4px 10px; }
+.content-editor .field-wrapper .select-tags.select-tags, .content-editor .field-wrapper .select-tags > span { display: contents; }
+.content-editor .field-wrapper .select-tags > span > span { background: var(--raise); border-radius: 99px; padding-left: 8px; }
+.content-editor .select-tags .combobox { width: 140px; }
+.content-editor .combobox .label { font-style: normal; }
+.content-editor .select-tags .combobox .label { color: var(--ink-3); }
+.content-editor .select-tags + .actions .button { height: 34px; border-color: transparent; color: var(--ink-3); }
+.content-editor .select-tags + .actions .button:hover { color: var(--ink); }
+
+/* 论文信息：去掉外框，短字段两个一排 */
+.content-editor section.field[data-field-type='object'] .field-wrapper > .wrapper { border: 0; }
+.content-editor section.field[data-field-type='object'] .wrapper > .header { height: 0; min-height: 0; overflow: hidden; background: none; }
+@media (width >= 1100px) {
+  .content-editor .item-list:has(> section.field):not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+  .content-editor .item-list > section.field:is([data-key-path$='.title'], [data-key-path$='.authors']) { grid-column: 1 / -1; }
+}
+
+/* 正文 */
+.content-editor section.field[data-key-path='body'] {
+  padding-top: 20px;
+  > header { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* CMS 在手机上把编辑器设成整屏宽，会撑破左右留白 */
+  .text-editor:not(:modal) { width: auto; margin: 0; }
+  .text-editor .toolbar.toolbar.toolbar { background: var(--paper); border: solid var(--line); border-width: 1px 0; border-radius: 0; }
+  .text-editor .toolbar .inner { padding-inline: 0; }
+  .text-area { margin: 0; }
+  .text-area :is(textarea, .clone) { padding: 28px 2px 40vh; font: 15.5px/1.95 var(--mono); font-variant-ligatures: none; border: 0; }
+  .text-area .clone { background: none; color: var(--ink); }
+  .text-area .clone span[style] { color: var(--ink-3) !important; }
+  .text-area .clone span.bold[style] { color: var(--mark) !important; }
+}
+
+@media (width < 768px) {
+  .content-editor [data-mode='preview'] > .inner > .header .inner { justify-content: flex-end; }
+  .content-editor section.field[data-key-path='title'] input { font-size: 24px; }
+  .content-editor .content:has(> .field-groups) .text-editor:not(:modal) .toolbar.toolbar { top: 49px; }
+  .content-editor section.field[data-key-path='body'] .text-editor .toolbar.toolbar.toolbar { margin-inline: calc(var(--pad) * -1); padding-inline: 8px; }
+}
+
+/* ── 登录页 ── */
+.sui.app-shell .container.app-frame .logo { width: 96px; height: 96px; border-radius: 50%; }
+.sui.app-shell .container.app-frame h1 { font: 600 26px/1.4 var(--serif); }

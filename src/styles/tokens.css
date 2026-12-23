@@ -1,0 +1,105 @@
+/* 全站的颜色、字体和尺寸变量；博客和后台共用这一份 */
+/*
+ * 配色取自“磁青纸泥金”：古人用靛蓝染的纸、金粉调的墨抄写经卷。
+ * 浅色底是月白，海面以下是磁青，唯一的强调色是哑光的泥金，只用来画线、写数字和标记，不做大面积底色。
+ */
+:root {
+  color-scheme: light;
+  --paper: oklch(0.966 0.005 262);
+  --raise: oklch(0.938 0.009 262);
+  --ink: oklch(0.24 0.045 264);
+  --ink-2: oklch(0.41 0.036 264);
+  --ink-3: oklch(0.52 0.03 264);
+  --line: oklch(0.875 0.013 262);
+  --mark: oklch(0.5 0.088 74);
+  --code-bg: oklch(0.944 0.008 262);
+  --sea-1: oklch(0.46 0.078 254);
+  --sea-2: oklch(0.345 0.068 258);
+  --sea-3: oklch(0.262 0.052 261);
+  --sea-4: oklch(0.215 0.044 262);
+  --sea-5: oklch(0.168 0.034 264);
+  --foam: oklch(0.955 0.008 262);
+  --gold: oklch(0.8 0.074 82);
+
+  --astro-code-foreground: var(--ink);
+  --astro-code-background: var(--code-bg);
+  --astro-code-token-comment: oklch(0.53 0.02 262);
+  --astro-code-token-keyword: oklch(0.42 0.12 268);
+  --astro-code-token-string: oklch(0.47 0.085 74);
+  --astro-code-token-string-expression: oklch(0.47 0.085 74);
+  --astro-code-token-function: oklch(0.44 0.09 245);
+  --astro-code-token-constant: oklch(0.45 0.085 190);
+  --astro-code-token-parameter: var(--ink-2);
+  --astro-code-token-punctuation: var(--ink-2);
+  --astro-code-token-link: var(--mark);
+
+  --serif: 'Chenqian Latin', 'Chenqian Song', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  --sans: 'Chenqian Text', 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'PingFang SC', 'Microsoft YaHei', monospace;
+
+  --gutter: clamp(20px, 5.5vw, 88px);
+  --header: 64px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* 纸张纤维的细微颗粒，压在深色大面积底色上，避免渐变显得塑料 */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect x='-10' y='-10' width='240' height='240' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E");
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: oklch(0.172 0.024 264);
+  --raise: oklch(0.222 0.031 263);
+  --ink: oklch(0.915 0.01 262);
+  --ink-2: oklch(0.765 0.022 262);
+  --ink-3: oklch(0.65 0.028 262);
+  --line: oklch(0.3 0.034 262);
+  --mark: var(--gold);
+  --code-bg: oklch(0.208 0.029 263);
+  --sea-1: oklch(0.38 0.068 255);
+  --sea-2: oklch(0.29 0.058 259);
+  --sea-3: oklch(0.225 0.045 261);
+  --sea-4: oklch(0.185 0.036 262);
+  --sea-5: oklch(0.142 0.026 264);
+
+  --astro-code-token-comment: oklch(0.64 0.022 262);
+  --astro-code-token-keyword: oklch(0.77 0.085 275);
+  --astro-code-token-string: oklch(0.82 0.07 84);
+  --astro-code-token-string-expression: oklch(0.82 0.07 84);
+  --astro-code-token-function: oklch(0.79 0.075 240);
+  --astro-code-token-constant: oklch(0.8 0.07 190);
+}
+
+/* 字体名不能以 serif 等通用关键字开头：压缩后引号会被去掉，浏览器会忽略整条声明 */
+@font-face {
+  font-family: 'Chenqian Song';
+  src: url('/blog-docs/fonts/serif-600.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chenqian Song';
+  src: url('/blog-docs/fonts/serif-900.woff2') format('woff2');
+  font-weight: 900;
+  font-display: swap;
+  unicode-range: U+6C89, U+6F5C;
+}
+@font-face {
+  font-family: 'Chenqian Latin';
+  src: url('/blog-docs/fonts/latin-serif.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chenqian Latin';
+  src: url('/blog-docs/fonts/latin-serif-italic.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+/* 西文略放大，与同字号的中文黑体看起来一样高 */
+@font-face {
+  font-family: 'Chenqian Text';
+  src: url('/blog-docs/fonts/latin-sans.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  size-adjust: 107%;
+}

@@ -14,13 +14,14 @@ const collapse = headings.filter((h) => h.depth <= top + 1).length > 18
 ---
 <aside class="rail" data-pagefind-ignore>
   <div class="gauge" aria-hidden="true">
-    <span class="sounding now" data-depth-now>0</span><span class="total">/ {depth} 米</span>
+    <span class="sounding now" data-depth-now>0</span><span class="total">共 {depth} 米</span>
   </div>
   {tree.length > 0 && (
     <details open data-toc class:list={{ collapse }}>
       <summary>目录</summary>
       <nav aria-label="文章目录">
-        <ol>
+        <ol data-plumb>
+          <i class="bob" aria-hidden="true"></i>
           {tree.map((item) => (
             <li>
               <a href={`#${item.slug}`}>{item.text}</a>
@@ -34,19 +35,23 @@ const collapse = headings.filter((h) => h.depth <= top + 1).length > 18
 </aside>
 <style>
   .rail { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--header) + 28px); align-self: start; max-height: calc(100vh - var(--header) - 56px); display: flex; flex-direction: column; gap: 14px; }
-  .gauge { display: flex; align-items: baseline; gap: 8px; }
-  .now { font-size: 2.6rem; color: var(--mark); }
-  .total { font: 500 1rem var(--label); color: var(--ink-3); }
+  .gauge { display: flex; align-items: baseline; gap: 12px; }
+  .now { font-size: 3rem; color: var(--mark); }
+  .total { color: var(--ink-3); }
   details { min-height: 0; display: flex; flex-direction: column; }
   summary { font-weight: 600; list-style: none; }
   summary::-webkit-details-marker { display: none; }
-  nav { position: relative; margin-top: 8px; overflow-y: auto; max-height: calc(100vh - var(--header) - 190px); overscroll-behavior: contain; scrollbar-width: thin; border-left: 2px solid var(--line); }
-  nav::before { content: ''; position: absolute; left: 0; top: 0; }
+  nav { position: relative; margin-top: 8px; overflow-y: auto; max-height: calc(100vh - var(--header) - 190px); overscroll-behavior: contain; scrollbar-width: none; }
+  /* 测深锤：线随阅读进度往下放，坠子停在当前位置 */
+  ol { position: relative; }
+  nav > ol::before, nav > ol::after { content: ''; position: absolute; left: 4px; top: 0; width: 1px; height: 100%; background: var(--line); }
+  nav > ol::after { height: var(--plumb, 0px); background: var(--mark); transition: height 0.35s var(--ease); }
+  .bob { position: absolute; left: 0; top: var(--plumb, 0px); width: 9px; height: 13px; translate: 0 -2px; background: var(--mark); clip-path: polygon(50% 0, 100% 34%, 50% 100%, 0 34%); transition: top 0.35s var(--ease); }
   ol { list-style: none; padding: 0; }
-  a { display: block; padding: 5px 0 5px 16px; font-size: 0.94rem; line-height: 1.5; color: var(--ink-3); text-decoration: none; }
-  ol ol a { padding-left: 32px; font-size: 0.88rem; }
+  a { display: block; padding: 5px 0 5px 24px; font-size: 0.94rem; line-height: 1.5; color: var(--ink-3); text-decoration: none; }
+  ol ol a { padding-left: 40px; font-size: 0.88rem; }
   a:hover { color: var(--ink); }
-  a[aria-current] { color: var(--ink); font-weight: 600; box-shadow: inset 2px 0 var(--mark); }
+  a[aria-current] { color: var(--ink); font-weight: 600; }
   .collapse li:not([data-open]) > ol { display: none; }
   @media (max-width: 1000px) {
     .rail { grid-column: 1; position: static; max-height: none; }

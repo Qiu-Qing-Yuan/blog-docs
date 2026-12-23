@@ -33,6 +33,7 @@ const soundings = ranked.map((post, i) => {
 })
 ---
 <section class="hero" data-hero aria-labelledby="hero-name">
+  <i class="tide" data-tone="sea"></i>
   <div class="pin" data-hero-pin>
     <div class="sky">
       {profile.quote && <p class="quote">{profile.quote.split(/(?<=[，。])/).map((part) => <span>{part}</span>)}</p>}
@@ -67,9 +68,11 @@ const soundings = ranked.map((post, i) => {
 
 <style>
   .hero { --wl: 55%; height: 155svh; margin-top: calc(var(--header) * -1); background: var(--sea-3); }
+  /* 页头从这里开始换成深色：海面此时已升过页头 */
+  .tide { position: absolute; top: 48svh; }
   .pin { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; background: var(--paper); transition: background-color 0.35s ease; }
   .sky, .sea { position: absolute; inset: 0; }
-  .sea { clip-path: inset(var(--wl) 0 0 0); background: linear-gradient(var(--sea-1) 30%, var(--sea-2) 66%, var(--sea-3)); will-change: clip-path; }
+  .sea { clip-path: inset(var(--wl) 0 0 0); background: var(--grain), radial-gradient(60% 34% at 74% 50%, color-mix(in oklab, var(--sea-1) 74%, var(--foam)) , transparent), linear-gradient(var(--sea-1) 40%, var(--sea-2) 66%, var(--sea-3)); will-change: clip-path; }
 
   .title { position: absolute; top: var(--wl); left: calc(var(--gutter) - 0.04em); display: flex; font: 900 min(27vw, 50svh)/1 var(--serif); letter-spacing: -0.03em; translate: 0 -62%; user-select: none; }
   .title span:nth-child(2) { translate: 0 0.17em; }
@@ -82,24 +85,24 @@ const soundings = ranked.map((post, i) => {
   .quote span + span { margin-top: 2.4em; }
 
   .contours { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: linear-gradient(#000 70%, transparent); }
-  .contours path { fill: rgb(3 24 36 / 0.07); stroke: rgb(214 240 243 / 0.2); stroke-width: 1; vector-effect: non-scaling-stroke; }
-  .contours .major { stroke: rgb(214 240 243 / 0.42); }
+  .contours path { fill: oklch(0.14 0.04 264 / 0.07); stroke: var(--gold); stroke-opacity: 0.24; stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+  .contours .major { stroke-opacity: 0.6; }
 
   .sea-name { position: absolute; right: 4%; top: 61%; width: 38%; overflow: visible; }
-  .sea-name text { font: italic 400 45px var(--serif); fill: var(--foam); opacity: 0.92; }
+  .sea-name text { font: italic 400 45px var(--serif); fill: var(--gold); }
 
-  .soundings a { position: absolute; display: grid; place-items: center; min-width: 36px; min-height: 32px; translate: -50% -50%; font-size: clamp(1rem, 1.25vw, 1.25rem); color: rgb(230 245 246 / 0.86); text-decoration: none; }
-  .soundings a:hover { color: var(--mark); z-index: 2; }
-  .tip { position: absolute; left: 100%; top: 50%; translate: 4px -50%; padding: 5px 12px; font: 400 0.92rem/1.5 var(--sans); white-space: nowrap; color: #0c2430; background: #f0f5f4; border-radius: 3px; opacity: 0; visibility: hidden; transition: opacity 0.18s; pointer-events: none; }
+  .soundings a { position: absolute; display: grid; place-items: center; min-width: 36px; min-height: 32px; translate: -50% -50%; font-size: clamp(1.05rem, 1.35vw, 1.35rem); color: var(--gold); text-decoration: none; transition: color 0.2s; }
+  .soundings a:hover { color: var(--foam); z-index: 2; }
+  .tip { position: absolute; left: 100%; top: 50%; translate: 4px -50%; padding: 5px 12px; font: 400 0.92rem/1.5 var(--sans); white-space: nowrap; color: oklch(0.24 0.045 264); background: var(--foam); border-radius: 4px; opacity: 0; visibility: hidden; transition: opacity 0.18s; pointer-events: none; }
   .flip .tip { left: auto; right: 100%; translate: -4px -50%; }
   .soundings a:hover .tip { opacity: 1; visibility: visible; }
 
   .foot { position: absolute; left: var(--gutter); bottom: clamp(28px, 5svh, 56px); max-width: min(46%, 34em); }
   .lead { font-size: clamp(1.02rem, 1.3vw, 1.2rem); }
   .links { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 6px; }
-  .legend { position: absolute; right: var(--gutter); bottom: 14px; font-size: 0.86rem; color: var(--ink-2); }
+  .legend { position: absolute; right: var(--gutter); bottom: 18px; font-size: 0.88rem; color: var(--ink-3); }
   .surface { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .surface path { stroke: var(--foam); stroke-width: 2; opacity: 0.75; }
+  .surface path { stroke: var(--gold); stroke-width: 1.2; }
 
   @media (max-width: 860px) {
     .soundings, .legend { display: none; }

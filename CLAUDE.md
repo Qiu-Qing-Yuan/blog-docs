@@ -8,7 +8,7 @@ Personal blog "沉潜" (zh-CN), a static site built with Astro 7 and deployed to
 
 ## Commands
 
-- `npm run dev` — dev server on port 9527 (open `/blog-docs/`). Search needs a build.
+- `npm run dev` — dev server on port 9527 (`/` redirects to `/blog-docs/`). Search needs a build.
 - `npm run build` — validates taxonomy, subsets fonts, bundles the admin app, builds to `dist/`, then runs Pagefind
 - `npm run preview` — serve `dist/`
 - `npm run check` — type-check `.astro` and `.ts` files
@@ -25,6 +25,7 @@ Requires Node >= 22.23.4 (Astro 7).
 - Frontmatter dates have no timezone. They are stored as UTC wall-clock values; format them with `formatDate`, never with local-time methods.
 - A post with a `paper` field, or under `ai/`, counts as research and appears in the "论文笔记" section of the homepage.
 
+- `docs/about.md` is the about page (`src/pages/about/index.astro`). It is plain Markdown and does not go through the posts loader.
 - `draft: true` hides a post from production builds; `getPosts()` in `src/lib/posts.ts` is the single filter, so always read posts through it. Commits that touch a draft are left out of the timeline.
 
 ## Admin
@@ -33,7 +34,8 @@ Requires Node >= 22.23.4 (Astro 7).
 
 - `scripts/build-admin.mjs` bundles it with Vite into `public/admin`, which is git-ignored and regenerated on dev/build when its sources change. It is not an Astro page because dev-server reloads could interrupt a save in local-repository mode.
 - `src/admin/config.ts` holds the forms. Keep its fields in sync with `src/content.config.ts`; unknown frontmatter keys are preserved on save.
-- `src/admin/preview.ts` renders posts with the site's own CSS. `render.ts` mirrors the Markdown plugins in `astro.config.mjs`; change both together.
+- `src/admin/theme.css` restyles the CMS with the site's tokens and lays out the editor. Its selectors depend on CMS class names; check them after upgrading `@sveltia/cms`. Never set `display` on a field group without excluding `[hidden]`, which marks inactive tabs, and keep the preview pane's toolbar on phones, which holds the only button back to the editor.
+- `src/admin/preview.ts` renders posts and the about page with the site's own CSS. `render.ts` mirrors the Markdown plugins in `astro.config.mjs`; change both together.
 - `scripts/cms-patch.mjs` patches one condition in the CMS so the root folder lists every post. Check it after upgrading `@sveltia/cms`; the build prints a warning if it no longer applies.
 - `src/pages/admin/overview.json.ts` feeds the overview page and the guard that blocks renaming a category or tag in use.
 - The CMS keeps the GitHub token in `localStorage` under `sveltia-cms.user`. The blog shares that origin, so `src/scripts/site.ts` skips the third-party ClustrMaps script when the key exists. Do not add other third-party scripts without the same check.
@@ -44,12 +46,14 @@ Old URLs must keep working, because Waline comments and page views are keyed by 
 
 ## Design
 
-The theme is a nautical chart. "Depth" (水深) is a post's word count / 100, in metres, shown with `Sounding.astro`.
+The theme is a nautical chart drawn like gold ink on indigo-dyed paper (磁青纸泥金): moon-white paper above the waterline, deep indigo below it. "Depth" (水深) is a post's word count / 100, in metres, shown with `Sounding.astro`.
 
-- Tokens are in `src/styles/global.css`. `--mark` (chart magenta) is the only accent colour.
-- `.sea-zone` switches a section to light-on-dark tokens in both themes.
-- `src/lib/chart.ts` generates the contour art at build time from a seed (title for terrain, category for hue). It is used for covers, the hero and share images.
-- `scripts/subset-fonts.mjs` subsets Noto Serif SC to the characters used in headings and `src/`. The output `public/fonts` is git-ignored and regenerated on dev/build.
+- Tokens and `@font-face` rules are in `src/styles/tokens.css`, shared by the site and the admin. `--mark` (matt gold) is the only accent colour; use it for lines, numbers and marks, never for large fills.
+- `.sea-zone` switches a section to light-on-dark tokens in both themes. Adjacent zones overlap by 1px (`global.css`) so fractional pixel ratios show no seam.
+- `src/lib/chart.ts` generates the contour art at build time from a seed (title for terrain, category for dye). `createPlate()` feeds `Plate.astro`, the share images and the admin preview.
+- `PageHead.astro` is the dark header of every inner page, `Volume.astro` the book cover on the homepage, `DepthProfile.astro` the depth chart on `/article/`.
+- Code blocks use Shiki's `css-variables` theme; the colours are the `--astro-code-*` tokens.
+- Latin text is Source Serif 4 and Source Sans 3. `scripts/subset-fonts.mjs` subsets them, and Noto Serif SC to the characters used in headings, `docs/about.md` and `src/`. The output `public/fonts` is git-ignored and regenerated on dev/build.
 
 ## Integrations
 

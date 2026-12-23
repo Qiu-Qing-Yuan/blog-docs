@@ -1,78 +1,8 @@
-@import '@fontsource/libre-caslon-text/latin-400.css';
-@import '@fontsource/libre-caslon-text/latin-400-italic.css';
-@import '@fontsource/libre-caslon-text/latin-700.css';
-@import '@fontsource/barlow/latin-400.css';
-@import '@fontsource/barlow/latin-600.css';
-@import '@fontsource/barlow-semi-condensed/latin-500.css';
-@import '@fontsource/barlow-semi-condensed/latin-500-italic.css';
 @import '@fontsource/jetbrains-mono/latin-400.css';
-
-/* ── 海图配色：纸面、海水、墨线，加一种航海图标注用的洋红 ── */
-:root {
-  color-scheme: light;
-  --paper: #f0f5f4;
-  --raise: #e3ecec;
-  --ink: #0c2430;
-  --ink-2: #3f5a68;
-  --ink-3: #587280;
-  --line: #c6d5d8;
-  --mark: #b0175c;
-  --code-bg: #e6eeee;
-  --sea-1: #24768b;
-  --sea-2: #125268;
-  --sea-3: #0c3b4d;
-  --sea-4: #08293a;
-  --sea-5: #051a26;
-  --foam: #eef6f5;
-  --chart-l: 88%;
-  --chart-step: 8%;
-
-  --serif: 'Libre Caslon Text', 'Chenqian Song', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
-  --sans: 'Barlow', 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
-  --label: 'Barlow Semi Condensed', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', sans-serif;
-  --mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'PingFang SC', 'Microsoft YaHei', monospace;
-
-  --gutter: clamp(20px, 5.5vw, 88px);
-  --header: 60px;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --paper: #07171f;
-  --raise: #0d2430;
-  --ink: #dde9e9;
-  --ink-2: #a3b9c0;
-  --ink-3: #7f99a3;
-  --line: #1c3743;
-  --mark: #f27aa8;
-  --code-bg: #0c212b;
-  --sea-1: #0f4152;
-  --sea-2: #0b3140;
-  --sea-3: #082532;
-  --sea-4: #061b25;
-  --sea-5: #030f16;
-  --chart-l: 24%;
-  --chart-step: 2.4%;
-}
-
-/* 字体名不能以 serif 等通用关键字开头：压缩后引号会被去掉，浏览器会忽略整条声明 */
-@font-face {
-  font-family: 'Chenqian Song';
-  src: url('/blog-docs/fonts/serif-600.woff2') format('woff2');
-  font-weight: 400 800;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Chenqian Song';
-  src: url('/blog-docs/fonts/serif-900.woff2') format('woff2');
-  font-weight: 900;
-  font-display: swap;
-  unicode-range: U+6C89, U+6F5C;
-}
+@import './tokens.css';
 
 @view-transition { navigation: auto; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--header) + 24px); -webkit-text-size-adjust: 100%; }
@@ -80,7 +10,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 400 16px/1.7 var(--sans);
+  font: 400 16px/1.75 var(--sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   text-autospace: normal;
@@ -89,12 +19,12 @@ body, .sea-zone { transition: background-color 0.35s ease, color 0.35s ease; }
 h1, h2, h3, h4, p, ul, ol, figure, dl, dd { margin: 0; }
 ul[class], ol[class] { padding: 0; list-style: none; }
 h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.35; text-wrap: balance; }
-a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
 img, svg { max-width: 100%; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--mark); outline-offset: 3px; border-radius: 2px; }
-::selection { background: color-mix(in srgb, var(--mark) 24%, transparent); }
+::selection { background: color-mix(in oklab, var(--gold) 45%, transparent); }
 
 .skip { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 8px 14px; background: var(--ink); color: var(--paper); }
 .skip:focus { top: 12px; }
@@ -102,38 +32,32 @@ button { cursor: pointer; }
 
 /* 深水区：无论浅色还是深色主题，文字都用浅色 */
 .sea-zone {
-  --ink: #e6f1f1;
-  --ink-2: #b3cbd1;
-  --ink-3: #93b0b9;
-  --line: rgb(214 238 241 / 0.18);
-  --mark: #ff8fb8;
+  --ink: oklch(0.95 0.008 262);
+  --ink-2: oklch(0.81 0.022 260);
+  --ink-3: oklch(0.71 0.03 260);
+  --line: oklch(0.86 0.03 260 / 0.17);
+  --mark: var(--gold);
   color: var(--ink);
 }
+/* 相邻深色区块互压 1px，屏幕缩放不是整数时不露出浅色缝 */
+.sea-zone + .sea-zone, main + .site-footer, .hero ~ .sea-zone { margin-top: -1px; }
+/* 首屏是吸顶定位的，会画在后面的区块上面；后面的区块也要定位，才能盖住它的下边缘 */
+.hero ~ .sea-zone { position: relative; }
 
 /* 水深数字：海图写法，斜体整数，小数落成下标 */
-.sounding { font-family: var(--label); font-style: italic; font-weight: 500; font-variant-numeric: lining-nums; line-height: 1; white-space: nowrap; }
-.sounding sub { font-size: 0.58em; vertical-align: baseline; position: relative; top: 0.28em; margin-left: 0.06em; }
+.sounding { font-family: var(--serif); font-style: italic; font-weight: 400; font-variant-numeric: lining-nums; line-height: 1; white-space: nowrap; }
+.sounding sub { font-size: 0.56em; vertical-align: baseline; position: relative; top: 0.3em; margin-left: 0.04em; }
 
-.page { padding: clamp(40px, 7vw, 88px) var(--gutter) clamp(72px, 9vw, 128px); max-width: 1440px; margin: 0 auto; }
-.page-head { display: grid; gap: 14px; margin-bottom: clamp(36px, 5vw, 64px); }
-.page-head h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); line-height: 1.15; }
-.page-head p { color: var(--ink-2); max-width: 40em; }
+.page { padding: clamp(40px, 5vw, 72px) var(--gutter) clamp(72px, 9vw, 128px); max-width: 1440px; margin: 0 auto; }
 
-.text-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 2px; transition: text-underline-offset 0.25s var(--ease); }
-.text-link:hover { text-underline-offset: 0.4em; }
+.text-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 1px; text-underline-offset: 0.42em; transition: text-underline-offset 0.25s var(--ease), color 0.25s; }
+.text-link:hover { color: var(--mark); text-underline-offset: 0.6em; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   @view-transition { navigation: none; }
 }
 @media print {
-  .site-header, .site-footer, .rail, .comments, .post-end { display: none !important; }
-}
-
-/* 海图图廓：黑白相间的经纬度边框，用在封面外圈 */
-.neatline {
-  --tick: repeating-linear-gradient(90deg, var(--ink-2) 0 28px, transparent 28px 56px);
-  --tick-v: repeating-linear-gradient(0deg, var(--ink-2) 0 28px, transparent 28px 56px);
-  display: block; padding: 9px; border: 1px solid var(--ink-2);
-  background: var(--tick) top 2px left 0 / 100% 4px no-repeat, var(--tick) bottom 2px left 0 / 100% 4px no-repeat, var(--tick-v) top 0 left 2px / 4px 100% no-repeat, var(--tick-v) top 0 right 2px / 4px 100% no-repeat;
+  .site-header, .site-footer, .rail, .comments, .post-end, .page-head .art { display: none !important; }
+  .page-head { color: #000 !important; background: none !important; }
 }

@@ -12,7 +12,7 @@ const OUT = 'public/admin'
 const sources = [
   ...readdirSync('src/admin', { recursive: true }).map((f) => path.join('src/admin', f)).filter((f) => path.extname(f)),
   'src/lib/chart.ts', 'src/lib/site-info.ts', 'src/lib/vuepress-compat.ts',
-  'src/styles/global.css', 'src/styles/prose.css',
+  'src/styles/tokens.css', 'src/styles/global.css', 'src/styles/prose.css',
   'scripts/build-admin.mjs', 'scripts/cms-patch.mjs', 'package-lock.json'
 ]
 const digest = createHash('sha1')

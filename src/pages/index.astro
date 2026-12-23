@@ -1,10 +1,9 @@
 ---
 import Base from '../layouts/Base.astro'
 import Hero from '../components/Hero.astro'
-import ChartCover from '../components/ChartCover.astro'
-import DepthEdge from '../components/DepthEdge.astro'
 import PaperMeta from '../components/PaperMeta.astro'
 import PostRow from '../components/PostRow.astro'
+import Volume from '../components/Volume.astro'
 import { getPosts, getTerms, pinnedFirst } from '../lib/posts'
 import { withBase } from '../lib/site'
 
@@ -13,29 +12,31 @@ const [lead, ...papers] = posts.filter((p) => p.research)
 const notes = pinnedFirst(posts.filter((p) => !p.research))
 const areas = (await getTerms('category')).filter((c) => c.posts.some((p) => !p.research))
 ---
-<Base>
+<Base plain>
   <Hero posts={posts} />
 
   <section class="papers sea-zone" id="papers" aria-labelledby="papers-title">
     <div class="wrap">
-      <h2 id="papers-title">论文笔记</h2>
       {lead && (
-        <article class="feature">
-          <a class="neatline" href={lead.url} tabindex="-1" aria-hidden="true">
-            <div class="art"><ChartCover title={lead.title} category={lead.categories[0] ?? ''} depth={lead.depth} width={760} height={480} /></div>
-          </a>
+        <article class="lead">
+          <a class="cover" href={lead.url} tabindex="-1" aria-hidden="true"><Volume post={lead} /></a>
           <div class="text">
+            <h2 id="papers-title">论文笔记</h2>
             <h3><a href={lead.url}>{lead.title}</a></h3>
             <p class="excerpt">{lead.excerpt}</p>
             <PaperMeta post={lead} compact />
           </div>
         </article>
       )}
-      {papers.length > 0 && <ul class="rows">{papers.slice(0, 6).map((post) => <PostRow post={post} excerpt />)}</ul>}
+      {papers.length > 0 && (
+        <ul class="shelf">
+          {papers.slice(0, 5).map((post) => (
+            <li><a href={post.url}><Volume post={post} size="small" /><strong>{post.title}</strong><time datetime={post.dateText}>{post.dateText}</time></a></li>
+          ))}
+        </ul>
+      )}
     </div>
   </section>
-
-  <DepthEdge from="--sea-3" to="--sea-4" seed="notes" />
 
   <section class="notes sea-zone" id="notes" aria-labelledby="notes-title">
     <div class="wrap split">
@@ -47,7 +48,7 @@ const areas = (await getTerms('category')).filter((c) => c.posts.some((p) => !p.
         </ul>
       </div>
       <div>
-        <ul class="rows">{notes.slice(0, 9).map((post) => <PostRow post={post} />)}</ul>
+        <ul class="rows">{notes.slice(0, 8).map((post, i) => <PostRow post={post} excerpt={i < 3} />)}</ul>
         <a class="text-link all" href={withBase('/article/')}>查看全部 {posts.length} 篇文章</a>
       </div>
     </div>
@@ -55,28 +56,39 @@ const areas = (await getTerms('category')).filter((c) => c.posts.some((p) => !p.
 </Base>
 
 <style>
-  .papers { background: var(--sea-3); }
-  .notes { background: var(--sea-4); }
-  .wrap { max-width: 1440px; margin: 0 auto; padding: clamp(48px, 7vw, 104px) var(--gutter) clamp(40px, 6vw, 88px); }
-  h2 { font-size: clamp(2rem, 4.2vw, 3.4rem); line-height: 1.2; }
-  .feature { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px); align-items: center; margin-top: clamp(28px, 4vw, 56px); }
-  .art { aspect-ratio: 760 / 480; view-transition-name: lead-cover; }
-  .text { display: grid; gap: 20px; }
-  .text h3 { font-size: clamp(1.5rem, 2.5vw, 2.15rem); line-height: 1.4; }
-  .text h3 a { text-decoration: none; }
-  .text h3 a:hover { text-decoration: underline; text-decoration-color: var(--mark); }
+  /* 从海面一路加深到海底，中间不再分块 */
+  .papers { background: var(--grain), linear-gradient(var(--sea-3), var(--sea-4)); }
+  .notes { background: var(--grain), linear-gradient(var(--sea-4), var(--sea-5)); }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: clamp(56px, 8vw, 120px) var(--gutter); }
+  .notes .wrap { padding-top: clamp(24px, 3vw, 48px); }
+  h2 { font-size: clamp(2rem, 3.8vw, 3.1rem); line-height: 1.2; }
+
+  .lead { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 7vw, 120px); align-items: center; }
+  .cover { display: block; width: min(100%, 430px); justify-self: end; view-transition-name: lead-cover; transition: translate 0.5s var(--ease); }
+  .cover:hover { translate: 0 -8px; }
+  .text { display: grid; gap: 22px; max-width: 38rem; }
+  .text h2 { font-size: 1.15rem; font-weight: 600; color: var(--mark); letter-spacing: 0.06em; }
+  .text h3 { font-size: clamp(1.8rem, 3.4vw, 2.9rem); line-height: 1.32; }
+  .text h3 a { text-decoration: none; background: linear-gradient(var(--mark), var(--mark)) 0 100% / 0 1px no-repeat; transition: background-size 0.6s var(--ease); }
+  .text h3 a:hover { background-size: 100% 1px; }
   .excerpt { color: var(--ink-2); }
-  .papers .rows { margin-top: 48px; }
+
+  .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 36px 28px; margin-top: clamp(48px, 6vw, 88px); }
+  .shelf a { display: grid; gap: 8px; text-decoration: none; }
+  .shelf strong { margin-top: 8px; font: 600 1.02rem/1.5 var(--serif); }
+  .shelf time { font-size: 0.88rem; color: var(--ink-3); }
+
   .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: clamp(32px, 5vw, 88px); }
   .aside { position: sticky; top: calc(var(--header) + 32px); align-self: start; }
-  .aside p { margin-top: 12px; color: var(--ink-2); max-width: 22em; }
-  .areas { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 20px; }
-  .areas a { display: inline-flex; align-items: baseline; gap: 5px; padding: 8px 0; text-decoration: none; }
+  .aside p { margin-top: 14px; color: var(--ink-2); max-width: 22em; }
+  .areas { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 22px; }
+  .areas a { display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 0; color: var(--ink-2); text-decoration: none; transition: color 0.2s; }
   .areas a:hover { color: var(--mark); }
-  .areas span { font: 500 italic 0.86rem var(--label); color: var(--ink-3); }
-  .all { margin-top: 24px; }
+  .areas span { font: italic 0.95rem var(--serif); color: var(--mark); }
+  .all { margin-top: 28px; }
   @media (max-width: 900px) {
-    .feature, .split { grid-template-columns: minmax(0, 1fr); }
+    .lead, .split { grid-template-columns: minmax(0, 1fr); }
+    .cover { width: min(66vw, 300px); justify-self: start; }
     .aside { position: static; }
   }
 </style>

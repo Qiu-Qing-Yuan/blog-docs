@@ -27,7 +27,7 @@ const commits = readCommits()
 function classify(files: string[]): ChangeKind | null {
   const taxonomy = files.some((f) => /^docs\/posts\/_(categories|tags)\//.test(f))
   const post = files.some((f) => /^docs\/posts\/[^_].*\.md$/.test(f))
-  const settings = files.some((f) => f === 'docs/profile.yml' || f === 'docs/README.md')
+  const settings = files.some((f) => f === 'docs/profile.yml' || f === 'docs/about.md' || f === 'docs/README.md')
   const site = files.some((f) => /^(docs\/\.vuepress|src|public(?!\/images\/uploads\/)|scripts|\.github)\/|^(package\.json|astro\.config\.mjs|tailwind\.config\.js)$/.test(f))
   if (taxonomy) return 'taxonomy'
   if (site) return 'site'

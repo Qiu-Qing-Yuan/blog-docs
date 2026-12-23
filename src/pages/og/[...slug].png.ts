@@ -1,7 +1,7 @@
 /** 分享图：把文章封面的等深线图案渲染成 1200×630 的 PNG */
 import type { APIRoute } from 'astro'
 import sharp from 'sharp'
-import { coverChart } from '../../lib/chart'
+import { createPlate, GOLD } from '../../lib/chart'
 import { getPosts } from '../../lib/posts'
 
 export async function getStaticPaths() {
@@ -13,9 +13,9 @@ export async function getStaticPaths() {
 }
 
 export const GET: APIRoute = async ({ props }) => {
-  const { hue, width, height, paths } = coverChart(props.title, props.category, 1200, 630)
-  const layers = paths.map((d, i) => `<path d="${d}" fill-rule="evenodd" fill="hsl(${hue},46%,${62 - i * 7}%)" stroke="hsl(${hue},55%,${46 - i * 5}%)" stroke-width="2"/>`).join('')
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="hsl(${hue},36%,70%)"/>${layers}</svg>`
+  const { width, height, base, layers } = createPlate(props.title, props.category, { width: 1200, height: 630 })
+  const paths = layers.map(({ d, fill, major }) => `<path d="${d}" fill-rule="evenodd" fill="${fill}" stroke="${GOLD}" stroke-opacity="${major ? 0.7 : 0.3}" stroke-width="${major ? 1.6 : 1.2}"/>`).join('')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${base}"/>${paths}</svg>`
   const png = await sharp(Buffer.from(svg)).png({ palette: true, colours: 64 }).toBuffer()
   return new Response(new Uint8Array(png), { headers: { 'Content-Type': 'image/png' } })
 }

@@ -11,8 +11,10 @@ interface Props {
   image?: string
   article?: { published: string; modified?: string; tags: string[] }
   noindex?: boolean
+  /** 页面顶端是浅色底，页头不用反白 */
+  plain?: boolean
 }
-const { title, description = site.description, image = withBase('/og/site.png'), article, noindex } = Astro.props
+const { title, description = site.description, image = withBase('/og/site.png'), article, noindex, plain = false } = Astro.props
 const fullTitle = title ? `${title} | ${site.title}` : `${site.title} — ${site.tagline}`
 const path = Astro.url.pathname.replace(/\/index\.html$/, "/")
 const canonical = new URL(Astro.url.pathname.replace(/\/index\.html$/, '/'), Astro.site).href
@@ -35,8 +37,8 @@ const schema = article
     <link rel="manifest" href={withBase('/manifest.json')} />
     <link rel="alternate" type="application/rss+xml" title={site.title} href={withBase('/rss.xml')} />
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
-    <link rel="preload" href={withBase('/fonts/serif-600.woff2')} as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#f0f5f4" />
+    {['serif-600', 'latin-serif'].map((name) => <link rel="preload" href={withBase(`/fonts/${name}.woff2`)} as="font" type="font/woff2" crossorigin />)}
+    <meta name="theme-color" content="#f2f4f7" />
     <meta property="og:site_name" content={site.title} />
     <meta property="og:locale" content="zh_CN" />
     <meta property="og:type" content={article ? 'article' : 'website'} />
@@ -57,7 +59,7 @@ const schema = article
           try { saved = localStorage.getItem('theme') } catch {}
           const theme = saved === 'dark' || saved === 'light' ? saved : media.matches ? 'dark' : 'light'
           root.dataset.theme = theme
-          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#07171f' : '#f0f5f4')
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0c111e' : '#f2f4f7')
         }
         apply()
         media.addEventListener('change', apply)
@@ -68,7 +70,7 @@ const schema = article
   </head>
   <body data-waline-server={site.walineServer} data-path={path}>
     <a class="skip" href="#main">跳到正文</a>
-    <Header />
+    <Header sea={!plain} />
     <main id="main"><slot /></main>
     <Footer />
     <SearchDialog />

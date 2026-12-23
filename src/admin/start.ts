@@ -3,6 +3,7 @@ import CMS, { type CmsConfig } from '@sveltia/cms'
 import { loadOverview } from './data'
 import { registerOverview } from './overview'
 import { registerPreview } from './preview'
+import theme from './theme.css?inline'
 
 const KINDS = { categories: '分类', tags: '标签' } as const
 
@@ -23,11 +24,15 @@ async function blockRename({ entry }: { entry: { get: (key: string) => unknown; 
 }
 
 export function start(config: CmsConfig) {
+  document.head.append(Object.assign(document.createElement('style'), { textContent: theme }))
   CMS.registerStringTransformation('post_url', (slug: unknown) => {
     const path = String(slug)
     return /(^|\/)README$/.test(path) ? path.slice(0, -6) : `${path}.html`
   })
   CMS.registerEventListener({ name: 'preSave', handler: blockRename as never })
+  const mark = () => document.documentElement.toggleAttribute('data-creating', /\/new\b/.test(location.hash))
+  addEventListener('hashchange', mark)
+  mark()
   registerPreview()
   registerOverview()
   CMS.init({ config })

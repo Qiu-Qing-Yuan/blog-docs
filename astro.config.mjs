@@ -33,6 +33,19 @@ const adminIndex = {
   }
 }
 
+/** 本地打开根地址时跳到博客首页；enforce: 'post' 保证排在 Astro 自己的 404 之前 */
+const rootRedirect = {
+  name: 'root-redirect',
+  apply: 'serve',
+  enforce: 'post',
+  configureServer: (server) => () => {
+    server.middlewares.stack.unshift({
+      route: '',
+      handle: (req, res, next) => (req.url === '/' ? res.writeHead(302, { Location: `${base}/` }).end() : next())
+    })
+  }
+}
+
 export default defineConfig({
   site: 'https://qiu-qing-yuan.github.io',
   base,
@@ -49,8 +62,8 @@ export default defineConfig({
   markdown: {
     syntaxHighlight: { type: 'shiki', excludeLangs: ['math'] },
     shikiConfig: {
-      themes: { light: 'github-light', dark: 'github-dark-dimmed' },
-      defaultColor: false,
+      // 颜色在 global.css 的 --astro-code-* 里，随主题切换
+      theme: 'css-variables',
       langAlias: { conf: 'nginx' }
     },
     processor: unified({
@@ -60,5 +73,5 @@ export default defineConfig({
     })
   },
   server: { host: true, port: 9527 },
-  vite: { build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'] } }
+  vite: { plugins: [rootRedirect], build: { cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'] } }
 })

@@ -1,6 +1,6 @@
 /** 后台的表单定义：字段要与 src/content.config.ts 保持一致 */
 import type { CmsConfig, Field } from '@sveltia/cms'
-import { site } from '../lib/site-info'
+import { scores, site } from '../lib/site-info'
 
 const POSTS = 'docs/posts'
 const UPLOADS = 'images/uploads'
@@ -59,12 +59,13 @@ export const config = {
   logo: { src: `${site.base}/images/logo.png` },
   theme: {
     colors: {
-      accent: { light: '#b0175c', dark: '#f27aa8' },
-      neutral: '#24768b',
-      background: { light: '#e3ecec', dark: '#051a26' }
+      // 与 src/styles/tokens.css 的 --mark、--sea-4 对应，其余颜色在 theme.css 里直接引用变量
+      accent: { light: '#7d5a1c', dark: '#d6ba87' },
+      neutral: '#4b5a85',
+      background: { light: '#121a30', dark: '#0a0f1c' }
     },
     fonts: {
-      body: "'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei', 'Noto Sans SC', sans-serif",
+      body: "'Chenqian Text', 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei', 'Noto Sans SC', sans-serif",
       monospace: "'JetBrains Mono', 'Cascadia Code', Consolas, 'PingFang SC', 'Microsoft YaHei', monospace"
     }
   },
@@ -128,10 +129,10 @@ export const config = {
           name: 'content',
           label: '内容',
           fields: [
-            { name: 'title', label: '标题', hint: '新文章还要在“别名”里填网址名；手机上点右上角菜单可以找到。' },
-            pick('category', '分类', 'categories', '可以多选；第一个决定封面的颜色。没有合适的就点“添加分类”。', true),
-            pick('tag', '标签', 'tags', '可以多选，也可以当场添加。', false),
-            { name: 'draft', label: '草稿', widget: 'boolean', required: false, hint: '打开后不会出现在博客上，但在公开的 GitHub 仓库里仍能看到。' },
+            { name: 'title', label: '标题', hint: '还要在“别名”里填网址名；手机上点右上角菜单可以找到。' },
+            pick('category', '分类', 'categories', '第一个决定封面的底色。', true),
+            pick('tag', '标签', 'tags', '', false),
+            { name: 'draft', label: '草稿', widget: 'boolean', required: false, hint: '不会出现在博客上，但在公开的 GitHub 仓库里仍能看到。' },
             {
               name: 'body',
               label: '正文',
@@ -169,8 +170,8 @@ export const config = {
                 { name: 'code', label: '代码链接', type: 'url', required: false }
               ]
             },
-            score('difficulty', '难度', ['入门', '基础', '进阶', '困难', '前沿']),
-            score('rating', '推荐度', ['一般', '可读', '不错', '推荐', '必读'])
+            score('difficulty', '难度', scores.difficulty),
+            score('rating', '推荐度', scores.rating)
           ]
         }
       ]
@@ -190,6 +191,16 @@ export const config = {
         { name: 'quote', label: '首页引文', required: false, hint: '首页右上角的竖排文字。' },
         links('socialLinks', '页脚链接'),
         links('tools', '学术工具')
+      ]
+    },
+    {
+      name: 'about',
+      label: '关于页',
+      file: 'docs/about.md',
+      fields: [
+        { name: 'title', label: '标题' },
+        { name: 'description', label: '简介', hint: '显示在标题下面，也用于搜索引擎。' },
+        { name: 'body', label: '正文', widget: 'richtext', modes: ['raw', 'rich_text'] }
       ]
     }
   ]

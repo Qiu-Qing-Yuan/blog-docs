@@ -44,11 +44,13 @@ export interface ChartOptions {
   stretch?: number
   /** 越往下越深的程度 0–1 */
   slope?: number
+  /** 在这个范围里找最深点，用来放水深数字：左、右、上、下，0–1 */
+  within?: [number, number, number, number]
 }
 
 export interface Chart { paths: string[]; deepest: { x: number; y: number } }
 
-export function createChart({ seed, width, height, cell = 10, levels = 8, scale = 3, stretch = 1.5, slope = 0 }: ChartOptions): Chart {
+export function createChart({ seed, width, height, cell = 10, levels = 8, scale = 3, stretch = 1.5, slope = 0, within = [0.14, 0.86, 0.2, 0.8] }: ChartOptions): Chart {
   const pad = 3
   const cols = Math.ceil(width / cell) + pad * 2
   const rows = Math.ceil(height / cell) + pad * 2
@@ -63,7 +65,7 @@ export function createChart({ seed, width, height, cell = 10, levels = 8, scale 
       values[y * cols + x] = value
       min = Math.min(min, value)
       const px = (x - pad) * cell, py = (y - pad) * cell
-      const inside = px > width * 0.14 && px < width * 0.86 && py > height * 0.2 && py < height * 0.8
+      const inside = px > width * within[0] && px < width * within[1] && py > height * within[2] && py < height * within[3]
       max = Math.max(max, value)
       if (inside && value > insideMax) {
         insideMax = value
@@ -89,11 +91,36 @@ export function createChart({ seed, width, height, cell = 10, levels = 8, scale 
   return { paths: paths.filter(Boolean), deepest }
 }
 
-/** 同一分类的封面共享海域特征，标题决定具体地形 */
-export function coverChart(title: string, category: string, width = 640, height = 400) {
-  const rand = random(hash(category || '其他'))
-  const hue = Math.round(174 + rand() * 32)
-  const scale = 2 + rand() * 2.4
-  const stretch = 0.8 + rand() * 1.8
-  return { hue, width, height, ...createChart({ seed: title, width, height, levels: 7, scale, stretch }) }
+/** oklch 转十六进制：分享图的渲染库不认识 oklch，封面和分享图用同一套颜色 */
+function oklch(l: number, c: number, h: number) {
+  const a = c * Math.cos((h * Math.PI) / 180), b = c * Math.sin((h * Math.PI) / 180)
+  const [x, y, z] = [l + 0.3963377774 * a + 0.2158037573 * b, l - 0.1055613458 * a - 0.0638541728 * b, l - 0.0894841775 * a - 1.291485548 * b].map((v) => v ** 3)
+  return '#' + [4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z, -1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z, -0.0041960863 * x - 0.7034186147 * y + 1.707614701 * z]
+    .map((v) => Math.min(1, Math.max(0, v)))
+    .map((v) => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0'))
+    .join('')
+}
+
+/** 泥金：等深线和封面数字的颜色 */
+export const GOLD = oklch(0.8, 0.074, 82)
+
+/** 染纸的几种底色：磁青、石青、黛绿、绛紫、玄青。色相和饱和度不同，明度一致，放在一起不打架 */
+const DYES = [[260, 0.056], [245, 0.05], [196, 0.036], [312, 0.044], [275, 0.02]]
+const LEVELS = 9
+
+export interface PlateOptions { width?: number; height?: number; cell?: number; within?: ChartOptions['within'] }
+
+/** 封面与文章页头图：分类决定底色和海域特征，标题决定具体地形；越深的地方颜色越暗 */
+export function createPlate(title: string, category: string, { width = 640, height = 400, cell, within }: PlateOptions = {}) {
+  const seed = hash(category || '其他')
+  const rand = random(seed)
+  const [hue, chroma] = DYES[(seed >>> 3) % DYES.length]
+  const chart = createChart({ seed: title, width, height, cell, within, levels: LEVELS, scale: 1.7 + rand() * 1.3, stretch: 0.9 + rand() * 1.1 })
+  const shade = (depth: number) => oklch(0.335 - 0.017 * depth, chroma * (1 - 0.035 * depth), hue)
+  return {
+    width, height,
+    base: shade(0),
+    deepest: chart.deepest,
+    layers: chart.paths.map((d, i) => ({ d, fill: shade(i + 1), major: i % 3 === 1 }))
+  }
 }

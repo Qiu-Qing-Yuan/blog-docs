@@ -1,0 +1,33 @@
+---
+/** 内页的头图：标题落在一片由标题生成的等深线上；bare 只留水色，给放图表的页面用 */
+import Plate from './Plate.astro'
+interface Props { title: string; seed?: string; category?: string; depth?: number; tall?: boolean; transition?: string; bare?: boolean }
+const { title, seed = title, category = '', depth, tall = false, transition, bare = false } = Astro.props
+---
+<header class:list={['page-head sea-zone', { tall, bare }]} data-tone="sea">
+  {!bare && <div class="art" data-pagefind-ignore style={transition && `view-transition-name:${transition}`}><Plate title={seed} category={category} depth={depth} width={1600} height={tall ? 640 : 460} cell={16} within={[0.66, 0.88, 0.3, 0.72]} /></div>}
+  <div class="inner">
+    <slot name="before" />
+    <h1 data-pagefind-meta="title">{title}</h1>
+    <slot />
+  </div>
+</header>
+<style>
+  .page-head { position: relative; isolation: isolate; display: grid; margin-top: calc(var(--header) * -1); background: var(--sea-3); --depth-size: clamp(2.6rem, 5vw, 4.6rem); }
+  .bare { background: var(--grain), linear-gradient(var(--sea-2), var(--sea-4)); }
+  .bare .inner { padding-bottom: 0; }
+  .art { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  /* 文字一侧压暗，保证读得清 */
+  .art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, oklch(0.2 0.04 264 / 0.82), oklch(0.2 0.04 264 / 0.5) 45%, transparent 76%); }
+  .inner { display: grid; align-content: end; justify-items: start; gap: 16px; width: 100%; max-width: 1440px; min-height: clamp(280px, 40svh, 400px); margin: 0 auto; padding: calc(var(--header) + 40px) var(--gutter) clamp(36px, 4.5vw, 60px); }
+  .tall .inner { min-height: clamp(400px, 62svh, 620px); gap: 22px; }
+  h1 { max-width: 17em; font-size: clamp(2.2rem, 4.4vw, 3.7rem); line-height: 1.22; letter-spacing: 0.01em; }
+  .tall h1 { font-size: clamp(2rem, 4vw, 3.4rem); }
+  .inner :global(p) { max-width: 44em; color: var(--ink-2); }
+  @media (max-width: 760px) {
+    .art::after { background: linear-gradient(oklch(0.2 0.04 264 / 0.25), oklch(0.2 0.04 264 / 0.75)); }
+    .page-head { --depth-size: 2.6rem; }
+    .inner { min-height: 260px; }
+    .tall .inner { min-height: 62svh; }
+  }
+</style>

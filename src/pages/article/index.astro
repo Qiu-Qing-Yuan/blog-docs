@@ -1,16 +1,24 @@
 ---
 import Base from '../../layouts/Base.astro'
+import DepthProfile from '../../components/DepthProfile.astro'
+import PageHead from '../../components/PageHead.astro'
 import PostRow from '../../components/PostRow.astro'
-import { getPosts, type Post } from '../../lib/posts'
+import { getPosts, getTerms, type Post } from '../../lib/posts'
 const posts = await getPosts()
+const terms = await getTerms('category')
 const years = [...Map.groupBy(posts, (p: Post) => p.dateText.slice(0, 4))]
 ---
 <Base title="文章" description={`全部 ${posts.length} 篇文章`}>
+  <PageHead title="文章" bare>
+    <p>共 {posts.length} 篇，每 100 字记 1 米水深。每根线是一篇文章，线越长，文章越长。</p>
+    <DepthProfile posts={posts} />
+  </PageHead>
   <div class="page">
-    <header class="page-head">
-      <h1>文章</h1>
-      <p>共 {posts.length} 篇。左侧数字是水深：每 100 字记 1 米。</p>
-    </header>
+    <fieldset data-filter hidden>
+      <legend class="sr">按分类筛选</legend>
+      <label><input type="radio" name="category" value="" checked />全部<span>{posts.length}</span></label>
+      {terms.map((t) => <label><input type="radio" name="category" value={t.name} />{t.name}<span>{t.posts.length}</span></label>)}
+    </fieldset>
     {years.map(([year, list]) => (
       <section class="year">
         <h2>{year}</h2>
@@ -20,9 +28,37 @@ const years = [...Map.groupBy(posts, (p: Post) => p.dateText.slice(0, 4))]
   </div>
 </Base>
 <style>
+  fieldset { display: flex; flex-wrap: wrap; gap: 0 26px; margin: 0 0 48px; padding: 0; border: 0; }
+  fieldset[hidden] { display: none; }
+  label { display: inline-flex; align-items: baseline; gap: 6px; padding: 9px 0; color: var(--ink-3); cursor: pointer; border-bottom: 1px solid transparent; transition: color 0.2s; }
+  label span { font: italic 1rem var(--serif); color: var(--mark); }
+  label:hover { color: var(--ink); }
+  label:has(:checked) { color: var(--ink); font-weight: 600; border-color: var(--mark); }
+  label:has(:focus-visible) { outline: 2px solid var(--mark); outline-offset: 3px; }
+  input { position: absolute; opacity: 0; pointer-events: none; }
   .year { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 24px; }
+  .year[hidden] { display: none; }
   .year + .year { margin-top: 64px; }
-  .year h2 { position: sticky; top: calc(var(--header) + 20px); align-self: start; font-size: 1.9rem; font-weight: 400; }
+  .year h2 { position: sticky; top: calc(var(--header) + 20px); align-self: start; padding-top: 14px; font-size: 2.1rem; font-weight: 400; }
   .year ul { padding: 0; list-style: none; }
+  .year :global(.row[hidden]) { display: none; }
   @media (max-width: 900px) { .year { grid-template-columns: 1fr; gap: 12px; } .year h2 { position: static; } }
 </style>
+<script>
+  /* 筛选同时作用于列表和测深图 */
+  const filter = document.querySelector<HTMLFieldSetElement>('[data-filter]')!
+  const items = [...document.querySelectorAll<HTMLElement>('[data-category]')]
+  const sections = [...document.querySelectorAll<HTMLElement>('.year')].filter((s) => s.matches('section'))
+  const apply = () => {
+    const name = filter.querySelector<HTMLInputElement>(':checked')?.value ?? ''
+    for (const item of items) {
+      const off = name !== '' && !item.dataset.category!.split('|').includes(name)
+      if (item.matches('.row')) item.hidden = off
+      else item.toggleAttribute('data-off', off)
+    }
+    for (const section of sections) section.hidden = !section.querySelector('.row:not([hidden])')
+  }
+  filter.hidden = false
+  filter.addEventListener('change', apply)
+  apply()
+</script>

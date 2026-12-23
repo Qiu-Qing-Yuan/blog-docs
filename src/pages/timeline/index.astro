@@ -1,21 +1,24 @@
 ---
 import Base from '../../layouts/Base.astro'
+import PageHead from '../../components/PageHead.astro'
 import { getChanges, type Change, type ChangeKind } from '../../lib/history'
 import { getDraftFiles } from '../../lib/posts'
 import { site } from '../../lib/site'
-const kinds: Record<ChangeKind, string> = { site: '网站', post: '文章', taxonomy: '分类标签', settings: '站点设置' }
+const kinds: Record<ChangeKind, string> = { post: '文章', site: '网站', taxonomy: '分类标签', settings: '站点设置' }
 const changes = getChanges(await getDraftFiles())
 const months = [...Map.groupBy(changes, (c: Change) => c.date.slice(0, 7))]
 const count = (kind: ChangeKind) => changes.filter((c) => c.kind === kind).length
+// 读者先看到文章的变化，网站自身的改动点一下再看
+const first = count('post') ? 'post' : 'all'
 ---
 <Base title="时间轴" description="记录网站与文章的每一次变化">
+  <PageHead title="时间轴"><p>文章和网站的每一次变化，来自本站的 Git 提交。</p></PageHead>
   <div class="page">
-    <header class="page-head"><h1>时间轴</h1><p>记录网站与文章的每一次变化，来自本站的 Git 提交。</p></header>
     <div class="log">
       <fieldset>
         <legend class="sr">按类型筛选</legend>
-        <label><input type="radio" name="kind" value="all" checked />全部<span>{changes.length}</span></label>
-        {(Object.keys(kinds) as ChangeKind[]).filter(count).map((k) => <label><input type="radio" name="kind" value={k} />{kinds[k]}<span>{count(k)}</span></label>)}
+        {(Object.keys(kinds) as ChangeKind[]).filter(count).map((k) => <label><input type="radio" name="kind" value={k} checked={k === first} />{kinds[k]}<span>{count(k)}</span></label>)}
+        <label><input type="radio" name="kind" value="all" checked={first === 'all'} />全部<span>{changes.length}</span></label>
       </fieldset>
       {changes.length === 0 && <p>还没有可显示的提交记录。</p>}
       {months.map(([month, list]) => (
@@ -38,18 +41,18 @@ const count = (kind: ChangeKind) => changes.filter((c) => c.kind === kind).lengt
 </Base>
 <style>
   fieldset { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 40px; padding: 0; border: 0; }
-  label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--ink-3); cursor: pointer; border-bottom: 2px solid transparent; }
-  label span { font: 500 italic 0.9rem var(--label); }
+  label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--ink-3); cursor: pointer; border-bottom: 1px solid transparent; }
+  label span { font: italic 1rem var(--serif); color: var(--mark); }
   label:has(:checked) { color: var(--ink); font-weight: 600; border-color: var(--mark); }
   label:has(:focus-visible) { outline: 2px solid var(--mark); outline-offset: 3px; }
   input { position: absolute; opacity: 0; pointer-events: none; }
   section { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 24px; }
   section + section { margin-top: 56px; }
   h2 { font-size: 1.9rem; align-self: start; position: sticky; top: calc(var(--header) + 20px); }
-  h2 small { display: block; font: 500 1rem var(--label); color: var(--ink-3); }
+  h2 small { display: block; font: 1rem var(--sans); color: var(--ink-3); }
   ol { padding: 0; list-style: none; }
   li { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 5rem 5rem; gap: 4px 20px; align-items: baseline; padding: 13px 0; border-top: 1px solid var(--line); }
-  time, .kind, li a { font: 500 0.94rem var(--label); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  time, .kind, li a { font: 0.94rem var(--sans); color: var(--ink-3); font-variant-numeric: tabular-nums; }
   li a { font-family: var(--mono); font-size: 0.84rem; text-align: right; }
   li a:hover { color: var(--mark); }
   .what { overflow-wrap: anywhere; }

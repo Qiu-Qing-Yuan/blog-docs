@@ -1,8 +1,10 @@
 ---
 import { nav, profile, site, withBase } from '../lib/site'
+interface Props { sea?: boolean }
+const { sea = false } = Astro.props
 const current = Astro.url.pathname
 ---
-<header class="site-header" data-header>
+<header class:list={['site-header', { 'sea-zone': sea }]} data-header>
   <a class="brand" href={withBase('/')} aria-label={`${site.title} 首页`}>
     <img src={withBase('/icons/avatar-64.webp')} width="30" height="30" alt="" />
     <span>{profile.author}</span>
@@ -22,33 +24,53 @@ const current = Astro.url.pathname
   </div>
 </header>
 <style>
+  /* 停在页面顶端时透明，叠在头图上；离开顶端后才有底色，底色跟着下方内容走 */
   .site-header {
-    position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: clamp(14px, 3vw, 40px);
-    height: var(--header); padding: 0 var(--gutter); background: var(--paper); border-bottom: 1px solid var(--line);
-    transition: translate 0.35s var(--ease), background-color 0.35s ease;
+    position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: clamp(14px, 3vw, 44px);
+    height: var(--header); padding: 0 var(--gutter); color: var(--ink);
+    transition: translate 0.35s var(--ease), background-color 0.3s ease, color 0.3s ease;
     view-transition-name: site-header;
   }
+  .site-header[data-solid] { background: var(--paper); box-shadow: 0 1px var(--line); }
+  .site-header.sea-zone[data-solid] { background: var(--sea-4); }
   .site-header[data-hidden]:not(:focus-within) { translate: 0 -101%; }
-  .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 600 1.16rem var(--serif); text-decoration: none; }
+  .brand { display: flex; align-items: center; gap: 11px; min-height: 44px; font: 600 1.18rem var(--serif); letter-spacing: 0.08em; text-decoration: none; }
   .brand img { border-radius: 50%; }
-  nav { display: flex; gap: clamp(2px, 1vw, 12px); }
-  nav a { display: grid; place-items: center; min-height: 44px; padding: 0 8px; font-weight: 400; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
-  nav a:hover { color: var(--ink); }
-  nav a[aria-current] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px var(--mark); }
-  .tools { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  nav { display: flex; gap: clamp(2px, 1.1vw, 16px); }
+  nav a { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 8px; color: var(--ink-2); text-decoration: none; white-space: nowrap; transition: color 0.2s; }
+  nav a::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 8px; height: 1px; background: var(--mark); scale: 0 1; transform-origin: left; transition: scale 0.35s var(--ease); }
+  nav a:hover, nav a[aria-current] { color: var(--ink); }
+  nav a:is(:hover, [aria-current])::after { scale: 1; }
+  .tools { display: flex; align-items: center; gap: 4px; margin-left: auto; margin-right: -10px; }
   button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 10px; background: none; border: 0; color: var(--ink-2); }
   button:hover { color: var(--ink); }
-  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-  kbd { font: 500 0.78rem var(--label); color: var(--ink-3); padding: 1px 6px; border: 1px solid var(--line); border-radius: 3px; }
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  kbd { font: 0.8rem var(--sans); color: var(--ink-3); padding: 1px 7px; border: 1px solid var(--line); border-radius: 4px; }
   .sun { display: none; }
   :global(:root[data-theme='dark']) .sun { display: block; }
   :global(:root[data-theme='dark']) .moon { display: none; }
   @media (max-width: 760px) {
-    .site-header { gap: 6px; padding: 0 12px; }
+    .site-header { gap: 4px; padding: 0 12px; }
     .search span, kbd { display: none; }
+    .tools { gap: 0; margin-right: -4px; }
     nav { gap: 0; }
-    nav a { padding: 0 7px; font-size: 0.95rem; }
-    button { min-width: 40px; padding: 0; }
+    nav a { padding: 0 6px; font-size: 0.95rem; }
+    nav a::after { left: 6px; right: 6px; }
+    button { min-width: 38px; padding: 0; }
   }
-  @media (max-width: 400px) { .brand span { display: none; } }
+  @media (max-width: 480px) { .brand span { display: none; } }
 </style>
+<script>
+  /* 页头的颜色跟随正下方的区域，底色在离开页面顶端后出现 */
+  const header = document.querySelector<HTMLElement>('[data-header]')!
+  const zones = [...document.querySelectorAll<HTMLElement>('[data-tone]')]
+  let queued = false
+  const paint = () => {
+    queued = false
+    const under = zones.findLast((zone) => zone.getBoundingClientRect().top <= 32)
+    header.classList.toggle('sea-zone', under?.dataset.tone === 'sea')
+    header.toggleAttribute('data-solid', scrollY > 24)
+  }
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(paint) } }, { passive: true })
+  paint()
+</script>

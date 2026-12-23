@@ -1,12 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro'
+import PageHead from '../../components/PageHead.astro'
 import TermIndex from '../../components/TermIndex.astro'
 import { getTerms } from '../../lib/posts'
 const terms = await getTerms('category')
 ---
 <Base title="分类" description={`按分类浏览全部文章，共 ${terms.length} 个分类`}>
-  <div class="page">
-    <header class="page-head"><h1>分类</h1><p>共 {terms.length} 个分类。</p></header>
-    <TermIndex terms={terms} />
-  </div>
+  <PageHead title="分类"><p>共 {terms.length} 个分类。</p></PageHead>
+  <div class="page"><TermIndex terms={terms} /></div>
 </Base>

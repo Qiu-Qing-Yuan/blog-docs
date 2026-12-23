@@ -1,0 +1,13 @@
+---
+import '../../styles/prose.css'
+import Base from '../../layouts/Base.astro'
+import PageHead from '../../components/PageHead.astro'
+import { Content, frontmatter } from '../../../docs/about.md'
+---
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <PageHead title={frontmatter.title}><p>{frontmatter.description}</p></PageHead>
+  <div class="page"><div class="prose"><Content /></div></div>
+</Base>
+<style>
+  .prose { max-width: 46rem; }
+</style>

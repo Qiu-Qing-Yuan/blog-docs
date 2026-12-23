@@ -10,6 +10,7 @@ if (toc && matchMedia('(max-width: 1000px)').matches) toc.open = false
 const links = [...(toc?.querySelectorAll<HTMLAnchorElement>('a') ?? [])]
 const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
 const now = post.querySelector<HTMLElement>('[data-depth-now]')
+const plumb = post.querySelector<HTMLElement>('[data-plumb]')
 const total = Number(post.dataset.depth)
 let active = -1
 let queued = false
@@ -21,7 +22,18 @@ function update() {
   if (now) now.textContent = String(Math.round(progress * total))
   let index = 0
   targets.forEach((el, i) => { if (el && el.getBoundingClientRect().top < 140) index = i })
-  if (index === active || !links.length) return
+  if (!links.length) return
+  if (index !== active) activate(index)
+  // 坠子落在当前条目上，随这一节读到的比例往下走
+  const start = targets[index]?.getBoundingClientRect().top ?? box.top
+  const end = targets[index + 1]?.getBoundingClientRect().top ?? box.bottom
+  const part = Math.min(1, Math.max(0, (140 - start) / Math.max(1, end - start)))
+  const row = links[index].getBoundingClientRect()
+  const y = row.top - plumb!.getBoundingClientRect().top + row.height * (0.3 + part * 0.6)
+  plumb!.style.setProperty('--plumb', `${progress >= 1 ? plumb!.offsetHeight - 10 : y.toFixed(0)}px`)
+}
+
+function activate(index: number) {
   active = index
   links.forEach((a, i) => (i === index ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')))
   toc!.querySelectorAll('li[data-open]').forEach((li) => li.removeAttribute('data-open'))

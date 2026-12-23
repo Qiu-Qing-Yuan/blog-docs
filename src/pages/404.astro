@@ -1,18 +1,15 @@
 ---
 import Base from '../layouts/Base.astro'
+import PageHead from '../components/PageHead.astro'
 import { withBase } from '../lib/site'
 ---
 <Base title="页面不存在" noindex>
-  <div class="page lost">
-    <p class="sounding" aria-hidden="true">404</p>
-    <h1>这里没有测深记录</h1>
+  <PageHead title="这里没有测深记录" seed="404" depth={404} tall>
     <p>页面可能已经移动，或者网址有误。</p>
     <p class="go"><a class="text-link" href={withBase('/')}>回到首页</a><a class="text-link" href={withBase('/article/')}>浏览全部文章</a></p>
-  </div>
+  </PageHead>
 </Base>
 <style>
-  .lost { min-height: 62vh; display: grid; align-content: center; gap: 12px; }
-  .lost > .sounding { font-size: clamp(6rem, 20vw, 14rem); color: var(--mark); }
-  h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); }
   .go { display: flex; gap: 28px; }
+  .go a { color: var(--ink); }
 </style>

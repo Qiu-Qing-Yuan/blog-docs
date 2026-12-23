@@ -9,3 +9,9 @@ export const site = {
   branch: 'main',
   walineServer: 'https://blog-storage-six.vercel.app/'
 }
+
+/** 论文笔记的两个评分，1 到 5 对应的说法 */
+export const scores = {
+  difficulty: ['入门', '基础', '进阶', '困难', '前沿'],
+  rating: ['一般', '可读', '不错', '推荐', '必读']
+}
