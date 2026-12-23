@@ -21,7 +21,7 @@ image: /blog-docs/images/placeholder.png
 
 ## 二、pm2 安装步骤
 
-1、pm2 安装需要依赖`Node`环境，并且`Node`版本需要高于 12，如果为安装`Node`,请参考：[Node 环境安装方式](/node/)  
+1、pm2 安装需要依赖`Node`环境，并且`Node`版本需要高于 12，如果为安装`Node`,请参考：[Node 环境安装方式](/posts/node/)  
 2、pm2 安装命令
 
 ```bash

@@ -13,11 +13,11 @@ image: /blog-docs/images/placeholder.png
 
 <!-- more -->
 
-&emsp;Nuxt.js 项目打包完成后，可以通过命令`npm run start`进行启动运行，进程是前台运行，会占用当前命令窗口，但当我们通过`Ctrl+C`关闭时，当前程序进程会被关闭，程序终止运行，所以需要后台进行运行进程。本文主要讲述 Nuxt SSR 项目常用的 2 中部署方式：**nohup &** 和**pm2**。当然前提是需要安装 Node 环境，如果未安装 Node 环境，请参考：[Node 环境安装](/node/)。无论那种方式均需要上传以下文件至服务器：`.nuxt,static,package.json,package-lock.json,nuxt.config.js`
+&emsp;Nuxt.js 项目打包完成后，可以通过命令`npm run start`进行启动运行，进程是前台运行，会占用当前命令窗口，但当我们通过`Ctrl+C`关闭时，当前程序进程会被关闭，程序终止运行，所以需要后台进行运行进程。本文主要讲述 Nuxt SSR 项目常用的 2 中部署方式：**nohup &** 和**pm2**。当然前提是需要安装 Node 环境，如果未安装 Node 环境，请参考：[Node 环境安装](/posts/node/)。无论那种方式均需要上传以下文件至服务器：`.nuxt,static,package.json,package-lock.json,nuxt.config.js`
 
 ## 一、nohup 方式后台运行
 
-&emsp;nohup 命令的一般格式为:`nohup yourcommand &`,我们通过启动命令：`nohup npm run start &`来后台运行 nuxt ssr 项目。ohup 命令：nohup 是不挂断的意思( no hang up)。如果你正在运行一个进程，而且你觉得在退出帐户时该进程还不会结束，那么可以使用 nohup 命令。该命令忽略所有挂（SIGHUP）信号，可以在你退出帐户/关闭终端之后继续运行相应的进程。&是指在后台运行，但当用户推出(挂起)的时候，命令自动也跟着退出. nohup 与&结合起来，可以实现不挂断的后台运行。相关`nohup`命令用法，请参考：[nohup 不挂断运行](/node/nohup.html)
+&emsp;nohup 命令的一般格式为:`nohup yourcommand &`,我们通过启动命令：`nohup npm run start &`来后台运行 nuxt ssr 项目。ohup 命令：nohup 是不挂断的意思( no hang up)。如果你正在运行一个进程，而且你觉得在退出帐户时该进程还不会结束，那么可以使用 nohup 命令。该命令忽略所有挂（SIGHUP）信号，可以在你退出帐户/关闭终端之后继续运行相应的进程。&是指在后台运行，但当用户推出(挂起)的时候，命令自动也跟着退出. nohup 与&结合起来，可以实现不挂断的后台运行。相关`nohup`命令用法，请参考：[nohup 不挂断运行](/posts/linux/nohup.html)
 
 1、通过`npm run build`命令编译打包。  
 2、将打包后的文件`.nuxt,static,package.json,package-lock.json,nuxt.config.js`上传至服务器预设目录下。**注意：** 如果开发了`server`(服务端)代码，部署是`server`文件目录也需要上传  
@@ -188,4 +188,4 @@ pm2 delete id/实例名称
 pm2 restart id/实例名称
 ```
 
-其他`pm2`命令请参考：[pm2 进程管理工具](/node/pm2.html)
+其他`pm2`命令请参考：[pm2 进程管理工具](/posts/node/pm2.html)

@@ -109,7 +109,7 @@ server {
 2、accesskey_hashmethod md5|sha—1: 签名加密方式  
 3、accesskey_arg: GET 参数名称  
 4、accesskey_signature：为加密值，此处为 mypass 和访问 IP 构成的字符串。  
-5、$sign = md5('mypass' . $_SERVICE['REMOTE_ADDR']);  
+5、`$sign = md5('mypass' . $_SERVICE['REMOTE_ADDR']);`  
 6、通过`img src=/test.png?key=<?=$sign?>`方式访问图片。
 
 ## html 绕开防盗链方法

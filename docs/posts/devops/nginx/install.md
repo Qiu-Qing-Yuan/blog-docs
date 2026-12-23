@@ -297,7 +297,7 @@ http:ip/
 
 ```
 
-如果浏览器访问不了，应该是防火墙的原因。可以通过命令`systemctl stop firewalld`关闭防火墙或者开通对应的端口`80`和`443`，端口开通命令参考：[linux 常用指令](../../others/linux/basecommand.html#_6-centos-端口开通)
+如果浏览器访问不了，应该是防火墙的原因。可以通过命令`systemctl stop firewalld`关闭防火墙或者开通对应的端口`80`和`443`，端口开通命令参考：[linux 常用指令](/posts/linux/command.html#6-端口命令)
 
 ## 四 nginx 安装第三方模块
 
