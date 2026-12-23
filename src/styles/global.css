@@ -27,7 +27,7 @@
   --chart-l: 88%;
   --chart-step: 8%;
 
-  --serif: 'Libre Caslon Text', 'Serif SC Subset', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  --serif: 'Libre Caslon Text', 'Chenqian Song', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
   --sans: 'Barlow', 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   --label: 'Barlow Semi Condensed', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', sans-serif;
   --mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'PingFang SC', 'Microsoft YaHei', monospace;
@@ -56,14 +56,15 @@
   --chart-step: 2.4%;
 }
 
+/* 字体名不能以 serif 等通用关键字开头：压缩后引号会被去掉，浏览器会忽略整条声明 */
 @font-face {
-  font-family: 'Serif SC Subset';
+  font-family: 'Chenqian Song';
   src: url('/blog-docs/fonts/serif-600.woff2') format('woff2');
   font-weight: 400 800;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Serif SC Subset';
+  font-family: 'Chenqian Song';
   src: url('/blog-docs/fonts/serif-900.woff2') format('woff2');
   font-weight: 900;
   font-display: swap;

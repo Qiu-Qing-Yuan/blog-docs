@@ -47,6 +47,8 @@ if (dialog) {
     const query = input.value.trim()
     const mine = ++turn
     if (!query) { list.replaceChildren(); status.textContent = '输入关键词开始搜索。'; return }
+    // 首次搜索要下载索引，慢的时候给出提示
+    const slow = window.setTimeout(() => { if (mine === turn) status.textContent = '正在搜索…' }, 250)
     try {
       engine ??= import(/* @vite-ignore */ dialog.dataset.pagefind!)
       const words = segment(query) || query
@@ -74,6 +76,8 @@ if (dialog) {
     } catch {
       engine = undefined
       status.textContent = import.meta.env.DEV ? '开发模式没有搜索索引，运行 npm run build 后用 npm run preview 查看。' : '搜索暂时不可用，请刷新页面后重试。'
+    } finally {
+      clearTimeout(slow)
     }
   }
   let timer = 0
