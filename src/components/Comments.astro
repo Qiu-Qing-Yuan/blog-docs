@@ -1,0 +1,19 @@
+---
+import { site } from '../lib/site'
+interface Props { path: string }
+const { path } = Astro.props
+---
+<section class="comments" aria-labelledby="comments-title">
+  <h2 id="comments-title">评论</h2>
+  <div data-comments data-server={site.walineServer} data-path={path}><p>评论加载中…</p></div>
+</section>
+<style>
+  .comments { max-width: 1440px; margin: 0 auto; padding: clamp(48px, 6vw, 80px) var(--gutter) clamp(64px, 8vw, 112px); }
+  .comments > * { max-width: 46rem; }
+  h2 { font-size: 1.6rem; margin-bottom: 18px; }
+  p { color: var(--ink-3); }
+  .comments :global([data-waline]) {
+    --waline-theme-color: var(--mark); --waline-active-color: var(--mark); --waline-color: var(--ink); --waline-bg-color: var(--paper); --waline-bg-color-light: var(--raise); --waline-bg-color-hover: var(--raise);
+    --waline-border-color: var(--line); --waline-info-color: var(--ink-3); --waline-light-grey: var(--ink-3); --waline-dark-grey: var(--ink-2); --waline-badge-color: var(--ink-3); --waline-disable-bg-color: var(--raise); --waline-disable-color: var(--ink-3); --waline-bq-color: var(--line); --waline-code-bg-color: var(--code-bg); --waline-avatar-radius: 50%; --waline-border: 1px solid var(--line);
+  }
+</style>

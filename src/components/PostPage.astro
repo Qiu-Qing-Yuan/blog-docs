@@ -1,0 +1,96 @@
+---
+import { render } from 'astro:content'
+import 'katex/dist/katex.min.css'
+import '../styles/prose.css'
+import Base from '../layouts/Base.astro'
+import ChartCover from './ChartCover.astro'
+import Comments from './Comments.astro'
+import PaperMeta from './PaperMeta.astro'
+import Toc from './Toc.astro'
+import { termUrl, type Post } from '../lib/posts'
+import { lastUpdated } from '../lib/history'
+import { site, withBase } from '../lib/site'
+
+interface Props { post: Post; newer?: Post; older?: Post }
+const { post, newer, older } = Astro.props
+const { Content, headings } = await render(post.entry)
+const file = post.entry.filePath!
+const updated = lastUpdated(file)
+const path = withBase(post.path)
+---
+<Base
+  title={post.title}
+  description={post.entry.data.description || post.excerpt}
+  image={withBase(`/og/${post.id}.png`)}
+  article={{ published: post.dateText, modified: updated, tags: post.tags }}
+>
+  <article class="post" data-post data-depth={post.depth} data-pagefind-body>
+    <header class="post-head">
+      <div class="intro">
+        <h1 data-pagefind-meta="title">{post.title}</h1>
+        <p class="meta" data-pagefind-ignore>
+          <time datetime={post.dateText}>{post.dateText}</time>
+          <span>{post.categories.map((c, i) => <>{i > 0 && '、'}<a href={termUrl('category', c)}>{c}</a></>)}</span>
+          <span>约 {post.minutes} 分钟</span>
+          <span>{post.words.toLocaleString('en-US')} 字</span>
+          <span><span class="waline-pageview-count" data-path={path}>…</span> 次浏览</span>
+        </p>
+        <PaperMeta post={post} />
+      </div>
+      <div class="neatline" data-pagefind-ignore>
+        <div class="art" style={post.research ? 'view-transition-name:lead-cover' : undefined}>
+          <ChartCover title={post.title} category={post.categories[0] ?? ''} depth={post.depth} />
+        </div>
+      </div>
+    </header>
+
+    <div class="body">
+      <Toc headings={headings} depth={post.depth} />
+      <div class="prose"><Content /></div>
+    </div>
+
+    <footer class="post-end" data-pagefind-ignore>
+      {post.tags.length > 0 && <p class="tags"><span>标签</span>{post.tags.map((t) => <a href={termUrl('tag', t)}>{t}</a>)}</p>}
+      <p class="source">
+        {updated && <span>最后更新于 {updated}</span>}
+        <a href={`${site.repo}/edit/${site.branch}/${file}`} target="_blank" rel="noopener noreferrer">在 GitHub 上编辑此页</a>
+      </p>
+      <nav aria-label="相邻文章">
+        {older && <a href={older.url}><small>上一篇</small><strong>{older.title}</strong></a>}
+        {newer && <a class="next" href={newer.url}><small>下一篇</small><strong>{newer.title}</strong></a>}
+      </nav>
+    </footer>
+  </article>
+  <Comments path={path} />
+</Base>
+
+<style>
+  .post { max-width: 1440px; margin: 0 auto; padding: clamp(28px, 4.5vw, 64px) var(--gutter) 0; }
+  .post-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+  .intro { display: grid; gap: 22px; }
+  h1 { font-size: clamp(1.9rem, 3.7vw, 3.1rem); line-height: 1.3; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 22px; font: 500 1rem var(--label); color: var(--ink-3); }
+  .meta a { color: var(--ink); text-decoration-color: var(--mark); }
+  .art { aspect-ratio: 8 / 5; }
+  .body { display: grid; grid-template-columns: minmax(0, 46rem) minmax(200px, 270px); justify-content: space-between; gap: clamp(32px, 6vw, 96px); margin-top: clamp(40px, 6vw, 80px); }
+  .prose { grid-column: 1; grid-row: 1; min-width: 0; }
+  .post-end { max-width: 46rem; margin-top: clamp(56px, 7vw, 88px); }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; }
+  .tags span { color: var(--ink-3); }
+  .tags a { padding: 6px 0; text-decoration-color: var(--mark); }
+  .source { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: 10px; font-size: 0.95rem; color: var(--ink-3); }
+  nav { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+  nav a { text-decoration: none; }
+  nav .next { grid-column: 2; text-align: right; }
+  nav small { display: block; color: var(--ink-3); font-size: 0.88rem; }
+  nav strong { font: 600 1.08rem/1.55 var(--serif); }
+  nav a:hover strong { text-decoration: underline; text-decoration-color: var(--mark); }
+  @media (max-width: 1000px) {
+    .body { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .prose { grid-row: auto; }
+    .post-head { grid-template-columns: minmax(0, 1fr); }
+    .neatline { grid-row: 1; }
+    .art { aspect-ratio: 16 / 7; }
+  }
+</style>
+<script>import '../scripts/post'</script>

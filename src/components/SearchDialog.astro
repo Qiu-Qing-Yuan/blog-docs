@@ -1,0 +1,26 @@
+---
+import { withBase } from '../lib/site'
+---
+<dialog class="search-dialog" data-search data-pagefind={withBase('/pagefind/pagefind.js')} aria-label="搜索文章">
+  <form method="dialog" role="search">
+    <input type="search" data-search-input placeholder="搜索文章、命令或论文" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" />
+    <button type="submit">关闭</button>
+  </form>
+  <p data-search-status role="status">输入关键词开始搜索。</p>
+  <ol id="search-results" class="results" data-search-results></ol>
+</dialog>
+<style>
+  .search-dialog { width: min(680px, calc(100vw - 24px)); max-height: min(76vh, 720px); margin: 10vh auto auto; padding: 0; color: var(--ink); background: var(--paper); border: 1px solid var(--ink-3); border-radius: 4px; overflow: auto; overscroll-behavior: contain; }
+  .search-dialog::backdrop { background: rgb(4 20 29 / 0.62); }
+  form { position: sticky; top: 0; display: flex; background: var(--paper); border-bottom: 1px solid var(--line); }
+  input { flex: 1; min-width: 0; height: 60px; padding: 0 20px; font-size: 1.1rem; background: none; border: 0; outline: 0; }
+  input::-webkit-search-cancel-button { display: none; }
+  input::placeholder { color: var(--ink-3); }
+  button { min-width: 72px; background: none; border: 0; color: var(--ink-2); }
+  p { padding: 14px 20px; color: var(--ink-3); font-size: 0.94rem; }
+  .results :global(a) { display: block; padding: 12px 20px; text-decoration: none; border-top: 1px solid var(--line); }
+  .results :global(a:is(:hover, :focus-visible)) { background: var(--raise); outline-offset: -2px; }
+  .results :global(strong) { display: block; font: 600 1.06rem/1.5 var(--serif); }
+  .results :global(span) { display: block; font-size: 0.92rem; color: var(--ink-2); }
+  .results :global(mark) { color: var(--mark); background: none; font-weight: 600; }
+</style>

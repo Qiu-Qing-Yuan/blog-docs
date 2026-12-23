@@ -1,0 +1,34 @@
+---
+import type { Post } from '../lib/posts'
+interface Props { post: Post; compact?: boolean }
+const { post, compact = false } = Astro.props
+const { paper, difficulty, rating } = post.entry.data
+const scores = [['难度', difficulty], ['推荐', rating]] as const
+---
+{paper && (
+  <dl class:list={['paper', { compact }]}>
+    {!compact && <div class="wide"><dt>论文</dt><dd class="paper-title" lang="en">{paper.title}</dd></div>}
+    {paper.authors && <div class="wide"><dt>作者</dt><dd>{paper.authors}</dd></div>}
+    {(paper.venue || paper.year) && <div><dt>发表</dt><dd>{[paper.venue, paper.year].filter(Boolean).join(' ')}</dd></div>}
+    {scores.map(([name, value]) => value && (
+      <div><dt>{name}</dt><dd><span class="scale" role="img" aria-label={`${value} / 5`}>{[1, 2, 3, 4, 5].map((n) => <i class:list={{ on: n <= value }} />)}</span></dd></div>
+    ))}
+  </dl>
+)}
+{paper && (paper.pdf || paper.code) && (
+  <p class="paper-links">
+    {paper.pdf && <a class="text-link" href={paper.pdf} target="_blank" rel="noopener noreferrer">阅读原文</a>}
+    {paper.code && <a class="text-link" href={paper.code} target="_blank" rel="noopener noreferrer">查看代码</a>}
+  </p>
+)}
+<style>
+  .paper { display: flex; flex-wrap: wrap; gap: 14px 40px; }
+  .wide { flex: 1 1 100%; }
+  dt { font-size: 0.86rem; color: var(--ink-3); }
+  dd { font-size: 1.02rem; }
+  .paper-title { font: italic 400 1.2rem/1.5 var(--serif); }
+  .scale { display: inline-flex; gap: 4px; align-items: center; height: 1.7em; }
+  .scale i { width: 16px; height: 6px; border: 1px solid var(--ink-3); }
+  .scale .on { background: var(--mark); border-color: var(--mark); }
+  .paper-links { display: flex; gap: 28px; margin-top: 10px; }
+</style>

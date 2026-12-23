@@ -1,96 +1,33 @@
-import { readdirSync, readFileSync, existsSync } from 'fs'
-import { join, basename } from 'path'
+/** 检查文章引用的分类和标签是否都有定义文件（递归所有子目录） */
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import * as yaml from 'js-yaml'
 
-const POSTS_DIR = 'docs/posts'
-const CATEGORIES_DIR = join(POSTS_DIR, '_categories')
-const TAGS_DIR = join(POSTS_DIR, '_tags')
-const ARTICLE_DIRS = readdirSync(POSTS_DIR, { withFileTypes: true })
-  .filter(d => d.isDirectory() && !d.name.startsWith('_'))
-  .map(d => join(POSTS_DIR, d.name))
+const POSTS = 'docs/posts'
 
-function extractFrontmatter(content) {
-  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/)
-  if (!match) return {}
-  const fm = {}
-  let currentKey = null
-  let inList = false
-  let indent = 0
-
-  for (const line of match[1].split(/\r?\n/)) {
-    const listMatch = line.match(/^  - (.+)/)
-    const keyMatch = line.match(/^(\w+):\s*(.*)/)
-    const nestedMatch = line.match(/^(\w+):$/)
-    if (listMatch && currentKey && inList) {
-      fm[currentKey].push(listMatch[1].replace(/^["']|["']$/g, ''))
-    } else if (keyMatch) {
-      currentKey = keyMatch[1]
-      const val = keyMatch[2].replace(/^["']|["']$/g, '').trim()
-      if (val === '' || val === undefined) {
-        fm[currentKey] = []
-        inList = true
-      } else {
-        fm[currentKey] = val
-        inList = false
-      }
-    }
-  }
-  return fm
+function frontmatter(file) {
+  const match = readFileSync(file, 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)
+  return match ? (yaml.load(match[1]) ?? {}) : {}
 }
+const defined = (dir) =>
+  new Set(readdirSync(path.join(POSTS, dir)).filter((f) => f.endsWith('.md')).map((f) => String(frontmatter(path.join(POSTS, dir, f)).name ?? path.basename(f, '.md'))))
 
-function collectArticleFieldValues(field) {
-  const values = new Set()
-  for (const dir of ARTICLE_DIRS) {
-    if (!existsSync(dir)) continue
-    const files = readdirSync(dir).filter(f => f.endsWith('.md'))
-    for (const file of files) {
-      const content = readFileSync(join(dir, file), 'utf-8')
-      const fm = extractFrontmatter(content)
-      const val = fm[field]
-      if (Array.isArray(val)) val.forEach(v => values.add(v))
-      else if (val) values.add(val)
-    }
-  }
-  return values
-}
-
-function collectManagedNames(dir) {
-  if (!existsSync(dir)) return new Set()
-  return new Set(
-    readdirSync(dir)
-      .filter(f => f.endsWith('.md'))
-      .map(f => {
-        const content = readFileSync(join(dir, f), 'utf-8')
-        const fm = extractFrontmatter(content)
-        return fm.name || basename(f, '.md')
-      })
-  )
-}
+const articles = readdirSync(POSTS, { recursive: true }).filter((f) => f.endsWith('.md') && !f.split(path.sep).some((p) => p.startsWith('_')))
+const kinds = [
+  { field: 'category', label: '分类', dir: '_categories' },
+  { field: 'tag', label: '标签', dir: '_tags' }
+]
 
 let errors = 0
-
-// 检查：文章中使用的分类是否都在 _categories 中有对应文件
-const usedCategories = collectArticleFieldValues('category')
-const managedCategories = collectManagedNames(CATEGORIES_DIR)
-for (const cat of usedCategories) {
-  if (!managedCategories.has(cat)) {
-    console.warn(`⚠ 分类「${cat}」被文章引用但未在 _categories/ 中定义`)
-    errors++
+for (const { field, label, dir } of kinds) {
+  const known = defined(dir)
+  for (const file of articles) {
+    for (const name of [frontmatter(path.join(POSTS, file))[field] ?? []].flat().map(String)) {
+      if (known.has(name)) continue
+      console.error(`✗ ${file}：${label}「${name}」没有定义，请新建 ${POSTS}/${dir}/${name}.md`)
+      errors++
+    }
   }
 }
-
-// 检查：文章中使用的标签是否都在 _tags 中有对应文件
-const usedTags = collectArticleFieldValues('tag')
-const managedTags = collectManagedNames(TAGS_DIR)
-for (const tag of usedTags) {
-  if (!managedTags.has(tag)) {
-    console.warn(`⚠ 标签「${tag}」被文章引用但未在 _tags/ 中定义`)
-    errors++
-  }
-}
-
-if (errors > 0) {
-  console.error(`\n✗ 校验失败，发现 ${errors} 个问题`)
-  process.exit(1)
-} else {
-  console.log('✓ 分类/标签校验通过')
-}
+if (errors) process.exit(1)
+console.log(`✓ 分类与标签校验通过（${articles.length} 篇文章）`)

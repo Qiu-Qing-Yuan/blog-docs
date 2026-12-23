@@ -4,76 +4,48 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-VuePress 2.X personal blog/documentation site with a custom local theme (AnyForkTheme) that extends the default VuePress theme. Content is in Chinese (zh-CN). Deploys as static HTML to GitHub Pages and Gitee Pages via GitHub Actions.
+Personal blog "沉潜" (zh-CN), a static site built with Astro 7 and deployed to GitHub Pages under the base path `/blog-docs`. Migrated from VuePress; article sources in `docs/posts` were kept as they were.
 
 ## Commands
 
-- `npm run dev` — Dev server on `0.0.0.0:9527`
-- `npm run build` — Build static site to `dist/` (runs `generate-timeline.mjs` and `validate-taxonomy.mjs` before VuePress build)
-- `npm run debug` — Build with debug output
-- `npm run new` — Interactive CLI to create a new blog post (generates frontmatter and scaffolding in `docs/posts/`)
-- `npm run new:paper` — Same as `new` but with paper-specific frontmatter (authors, venue, year, PDF, difficulty, rating)
-- `npm run validate` — Check that all categories/tags referenced in articles have corresponding definition files in `docs/posts/_categories/` and `docs/posts/_tags/`
+- `npm run dev` — dev server on port 9527 (open `/blog-docs/`). Search needs a build.
+- `npm run build` — validates taxonomy, subsets fonts, builds to `dist/`, then runs Pagefind
+- `npm run preview` — serve `dist/`
+- `npm run check` — type-check `.astro` and `.ts` files
+- `npm run new` / `npm run new:paper` — scaffold a post from `scripts/templates/`
+- `npm run validate` — every category/tag used by a post must have a definition file
 
-No test, lint, or format scripts are configured. Code style is enforced via `.prettierrc.json` (no semicolons, single quotes, 2-space indent, `printWidth: 300`, trailing comma: none, endOfLine: lf).
+Requires Node >= 22.23.4 (Astro 7).
 
-## Architecture
+## Content
 
-### Theme System (`docs/.vuepress/theme/`)
-The custom theme in `theme/index.ts` extends VuePress's `defaultTheme` via `alias` and `layouts` overrides — the standard VuePress 2.x local theme inheritance pattern. Five layout overrides exist: `Layout` (main), `Category`, `Tag`, `Timeline`, `404`.
+- Posts: `docs/posts/**/*.md`; directories starting with `_` are definitions, not posts. `README.md` maps to a directory URL.
+- `src/lib/posts-loader.ts` is a custom content loader. It runs each body through `src/lib/vuepress-compat.ts`, which converts the VuePress syntax used by older posts (`:::` containers, `CodeGroup`, `Badge`, `cardList`, emoji shortcodes) to standard Markdown/HTML.
+- `src/lib/rehype-posts.mjs` post-processes HTML: base path, image dimensions, external links, table wrappers.
+- Frontmatter dates have no timezone. They are stored as UTC wall-clock values; format them with `formatDate`, never with local-time methods.
+- A post with a `paper` field, or under `ai/`, counts as research and appears in the "论文笔记" section of the homepage.
 
-`Layout.vue` uses Vue named slots (`#page-top`, `#page-bottom`) to inject blog metadata and Waline comments into the parent default layout.
+## URLs
 
-### Configuration (`docs/.vuepress/config/`)
-VuePress config is modularized: `navbar.ts`, `sidebar.ts`, `plugins.ts`, `firendLink.ts`, `container.ts` are re-exported via `index.ts`. The main entry is `docs/.vuepress/config.ts`. All imports use ESM format (no CommonJS `require`).
+Old URLs must keep working, because Waline comments and page views are keyed by path. `build.format: 'preserve'` gives `posts/a.md` → `/posts/a.html` and `posts/x/README.md` → `/posts/x/`. Two routes handle this: `src/pages/posts/[...slug].astro` and `src/pages/posts/[...dir]/index.astro`; both render `src/components/PostPage.astro`. Always build links with `withBase()`.
 
-### Composables (`docs/.vuepress/theme/composables/`)
-Reusable Vue 3 Composition API logic:
-- `useBanner` — Banner image management with CSS transition carousel (no jQuery/flux.js dependency)
-- `useTyped` — typed.js hero text with MutationObserver for reliable DOM detection
-- `useCircleMagic` — Canvas bubble animation with proper cleanup (no memory leaks)
-- `useLoading` — Global loading state management
-- `useCount` — Waline pageview counter
-- `usePagination` — Generic pagination logic used by HomeBlog, Category, and Tag pages
+## Design
 
-### Components (`docs/.vuepress/theme/components/`)
-- `BlogListPage.vue` — Generic component for Category and Tag list pages (eliminates code duplication)
-- `BlogItem.vue` — Article card with left/right alternating layout
-- `BlogItemInfo.vue` — Article metadata (author, date, category, tags, reading time, views)
-- `BlogSider.vue` — Sidebar with author info, stats, categories, tags, and friend links
-- `HomeBanner.vue` — Hero banner with CSS transition carousel and typed.js
-- `HomeBlog.vue` — Article list with pagination and sidebar
-- `Icon.vue` — Generic icon component based on @vicons/antd
+The theme is a nautical chart. "Depth" (水深) is a post's word count / 100, in metres, shown with `Sounding.astro`.
 
-### Utility Scripts (`scripts/`)
-- `new-post.mjs` — Interactive post scaffolding (used by `npm run new` / `npm run new:paper`)
-- `validate-taxonomy.mjs` — Validates that article categories/tags match defined taxonomy files
-- `generate-timeline.mjs` — Generates `docs/.vuepress/public/_temp/timeline.json` from git history for the Timeline page (4 categories: site, post, taxonomy, settings)
+- Tokens are in `src/styles/global.css`. `--mark` (chart magenta) is the only accent colour.
+- `.sea-zone` switches a section to light-on-dark tokens in both themes.
+- `src/lib/chart.ts` generates the contour art at build time from a seed (title for terrain, category for hue). It is used for covers, the hero and share images.
+- `scripts/subset-fonts.mjs` subsets Noto Serif SC to the characters used in headings and `src/`. The output `public/fonts` is git-ignored and regenerated on dev/build.
 
-### Custom Containers (`docs/.vuepress/config/container.ts`)
-`cardList` and `cardImgList` markdown containers parse YAML inside fenced code blocks to render styled card grids.
+## Integrations
 
-### Content (`docs/posts/`)
-Blog posts organized by topic (ai, design-pattern, devops, linux, mysql, node, nuxt, other). The `vuepress-plugin-blog2` classifies pages with `filePathRelative` starting with `posts/` as articles, enabling categories, tags, and timeline views. Taxonomy definitions live in `docs/posts/_categories/` and `docs/posts/_tags/` — articles must reference categories/tags that have corresponding definition files (enforced by `npm run validate`).
+- Comments and page views: Waline (`src/scripts/post.ts`, `src/scripts/pageviews.ts`). Localhost only reads counts.
+- Search: Pagefind with a custom dialog (`src/components/SearchDialog.astro`). Queries are segmented with `Intl.Segmenter`.
+- Timeline and "last updated" dates come from git history at build time (`src/lib/history.ts`), so CI checks out with `fetch-depth: 0`.
+- `public/service-worker.js` removes the old VuePress PWA cache from returning visitors' browsers. Keep it.
+- `public/.nojekyll` is required, or GitHub Pages drops the `_astro` directory.
 
-### Styling
-Tailwind CSS 3.x with preflight disabled (to avoid conflicts with VuePress base styles). Dark mode uses `class` strategy. Custom CSS in `docs/.vuepress/styles/` for animations and containers. Tailwind utility classes used directly in SFC templates.
+## Code Style
 
-### Client Enhancement (`docs/.vuepress/client.ts`)
-Hooks into VuePress router lifecycle to show/hide a loading overlay during page transitions.
-
-### Type Definitions (`docs/.vuepress/theme/types/`)
-- `theme.d.ts` — AnyForkThemeOptions interface with proper TypeScript types
-- `env.d.ts` — Blog.Home namespace for frontmatter configuration
-
-## Tech Stack
-
-VuePress 2.0.0-rc.18, Vue 3 (Composition API, `<script setup>`), Vite bundler, Tailwind CSS 3.4.x, TypeScript. Comments via Waline (`vuepress-plugin-comment2`). Search via Algolia DocSearch. SEO via `vuepress-plugin-seo2` + `vuepress-plugin-sitemap2`.
-
-## Build Optimization
-
-Vite config includes manual chunk splitting for `@vicons`, `@anyfork` plugins, and `pagesRoutes`. Gzip compression and rollup visualizer are included. Output filenames are deterministic (no content hashes) for gh-pages compatibility.
-
-## Deployment
-
-CI/CD in `.github/workflows/deploy.yml`: triggers on push to `main`, builds with Node.js 16, deploys `dist/` to `gh-pages` branch, mirrors to Gitee, and triggers Gitee Pages deployment.
+`.prettierrc.json`: no semicolons, single quotes, 2-space indent, no trailing commas, LF.

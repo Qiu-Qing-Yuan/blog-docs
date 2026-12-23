@@ -2,40 +2,26 @@
 title: {{title}}
 date: {{date}}
 paper:
-  title: "{{paper_title}}"
-  authors: "{{authors}}"
+  title: {{paperTitle}}
+  authors: {{authors}}
   venue: {{venue}}
   year: {{year}}
   pdf: {{pdf}}
   code: {{code}}
 difficulty: {{difficulty}}
 rating: {{rating}}
-category:
-{{categories}}
-tag:
-{{tags}}
-{{image_field}}
+category: {{categories}}
+tag: {{tags}}
 ---
 
-# {{paper_title}}
+用一两句话概括这篇论文，这段会作为列表摘要。
 
-## 论文信息
-
-- **作者**: {{authors}}
-- **发表**: {{venue}} {{year}}
-- **链接**: [PDF]({{pdf}}) {{code_link}}
+<!-- more -->
 
 ## 核心贡献
 
-
-
 ## 方法概述
-
-
 
 ## 关键结果
 
-
-
 ## 个人思考
-

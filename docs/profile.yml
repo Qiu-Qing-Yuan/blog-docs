@@ -1,13 +1,25 @@
 author: 沉潜
 authorAvatar: /images/logo.png
 motto: 沉心潜研，探索 AI/ML/NLP/CV 前沿
+# 首页竖排引文
+quote: 操千曲而后晓声，观千剑而后识器。
+# 页脚链接
 socialLinks:
-  - name: GitHub Pages
-    icon: GithubOutlined
-    link: https://qiu-qing-yuan.github.io/blog-docs/
-  - name: Gitee Pages
-    icon: GoogleCircleFilled
-    link: https://qiu-qing-yuan.gitee.io/blog-docs/
   - name: GitHub
-    icon: CloudOutlined
     link: https://github.com/Qiu-Qing-Yuan
+  - name: 本站源码
+    link: https://github.com/Qiu-Qing-Yuan/blog-docs
+# 学术工具
+tools:
+  - name: arXiv 论文库
+    link: https://arxiv.org/
+  - name: Papers with Code
+    link: https://paperswithcode.com/
+  - name: Google Scholar
+    link: https://scholar.google.com/
+  - name: Semantic Scholar
+    link: https://www.semanticscholar.org/
+  - name: Connected Papers
+    link: https://www.connectedpapers.com/
+  - name: Hugging Face
+    link: https://huggingface.co/

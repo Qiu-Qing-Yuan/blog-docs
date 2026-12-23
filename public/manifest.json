@@ -1,0 +1,13 @@
+{
+  "name": "沉潜",
+  "short_name": "沉潜",
+  "description": "沉心潜研，探索人工智能前沿，记录学术思考与工程实践",
+  "start_url": "/blog-docs/",
+  "display": "browser",
+  "background_color": "#f0f5f4",
+  "theme_color": "#f0f5f4",
+  "icons": [
+    { "src": "/blog-docs/icons/avatar-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/blog-docs/icons/avatar-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,54 @@
+---
+import { nav, profile, site, withBase } from '../lib/site'
+const current = Astro.url.pathname
+---
+<header class="site-header" data-header>
+  <a class="brand" href={withBase('/')} aria-label={`${site.title} 首页`}>
+    <img src={withBase('/icons/avatar-64.webp')} width="30" height="30" alt="" />
+    <span>{profile.author}</span>
+  </a>
+  <nav aria-label="主导航">
+    {nav.map((item) => <a href={withBase(item.link)} aria-current={current.startsWith(withBase(item.link)) ? 'page' : undefined}>{item.text}</a>)}
+  </nav>
+  <div class="tools">
+    <button type="button" class="search" data-search-open aria-label="搜索文章">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+      <span>搜索</span><kbd data-shortcut>Ctrl K</kbd>
+    </button>
+    <button type="button" class="theme" data-theme-toggle aria-label="切换深浅色">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z" /></svg>
+    </button>
+  </div>
+</header>
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: clamp(14px, 3vw, 40px);
+    height: var(--header); padding: 0 var(--gutter); background: var(--paper); border-bottom: 1px solid var(--line);
+    transition: translate 0.35s var(--ease), background-color 0.35s ease;
+    view-transition-name: site-header;
+  }
+  .site-header[data-hidden]:not(:focus-within) { translate: 0 -101%; }
+  .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 600 1.16rem var(--serif); text-decoration: none; }
+  .brand img { border-radius: 50%; }
+  nav { display: flex; gap: clamp(2px, 1vw, 12px); }
+  nav a { display: grid; place-items: center; min-height: 44px; padding: 0 8px; font-weight: 400; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+  nav a:hover { color: var(--ink); }
+  nav a[aria-current] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px var(--mark); }
+  .tools { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+  button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 10px; background: none; border: 0; color: var(--ink-2); }
+  button:hover { color: var(--ink); }
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  kbd { font: 500 0.78rem var(--label); color: var(--ink-3); padding: 1px 6px; border: 1px solid var(--line); border-radius: 3px; }
+  .sun { display: none; }
+  :global(:root[data-theme='dark']) .sun { display: block; }
+  :global(:root[data-theme='dark']) .moon { display: none; }
+  @media (max-width: 760px) {
+    .site-header { gap: 6px; padding: 0 12px; }
+    .search span, kbd { display: none; }
+    nav { gap: 0; }
+    nav a { padding: 0 7px; font-size: 0.95rem; }
+    button { min-width: 40px; padding: 0; }
+  }
+  @media (max-width: 400px) { .brand span { display: none; } }
+</style>

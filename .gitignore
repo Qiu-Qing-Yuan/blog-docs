@@ -1,8 +1,7 @@
 node_modules
-.history
-docs/.vuepress/.temp
-docs/.vuepress/.cache
 dist
-stats.html
+.astro
+public/fonts
+.history
 .vscode/
 .claude/

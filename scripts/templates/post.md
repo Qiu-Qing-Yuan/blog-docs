@@ -1,13 +1,12 @@
 ---
 title: {{title}}
 date: {{date}}
-category:
-{{categories}}
-tag:
-{{tags}}
-{{image_field}}
+category: {{categories}}
+tag: {{tags}}
 ---
 
-# {{title}}
+用一两句话说明这篇文章解决什么问题，这段会作为列表摘要。
 
-在这里开始写作...
+<!-- more -->
+
+## 

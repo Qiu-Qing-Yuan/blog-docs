@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro'
+import PostRow from '../../components/PostRow.astro'
+import { getPosts, type Post } from '../../lib/posts'
+const posts = await getPosts()
+const years = [...Map.groupBy(posts, (p: Post) => p.dateText.slice(0, 4))]
+---
+<Base title="文章" description={`全部 ${posts.length} 篇文章`}>
+  <div class="page">
+    <header class="page-head">
+      <h1>文章</h1>
+      <p>共 {posts.length} 篇。左侧数字是水深：每 100 字记 1 米。</p>
+    </header>
+    {years.map(([year, list]) => (
+      <section class="year">
+        <h2>{year}</h2>
+        <ul>{list.map((post) => <PostRow post={post} excerpt />)}</ul>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .year { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 24px; }
+  .year + .year { margin-top: 64px; }
+  .year h2 { position: sticky; top: calc(var(--header) + 20px); align-self: start; font-size: 1.9rem; font-weight: 400; }
+  .year ul { padding: 0; list-style: none; }
+  @media (max-width: 900px) { .year { grid-template-columns: 1fr; gap: 12px; } .year h2 { position: static; } }
+</style>

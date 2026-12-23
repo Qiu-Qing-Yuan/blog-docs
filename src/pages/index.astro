@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro'
+import Hero from '../components/Hero.astro'
+import ChartCover from '../components/ChartCover.astro'
+import DepthEdge from '../components/DepthEdge.astro'
+import PaperMeta from '../components/PaperMeta.astro'
+import PostRow from '../components/PostRow.astro'
+import { getPosts, getTerms, pinnedFirst } from '../lib/posts'
+import { withBase } from '../lib/site'
+
+const posts = await getPosts()
+const [lead, ...papers] = posts.filter((p) => p.research)
+const notes = pinnedFirst(posts.filter((p) => !p.research))
+const areas = (await getTerms('category')).filter((c) => c.posts.some((p) => !p.research))
+---
+<Base>
+  <Hero posts={posts} />
+
+  <section class="papers sea-zone" id="papers" aria-labelledby="papers-title">
+    <div class="wrap">
+      <h2 id="papers-title">论文笔记</h2>
+      {lead && (
+        <article class="feature">
+          <a class="neatline" href={lead.url} tabindex="-1" aria-hidden="true">
+            <div class="art"><ChartCover title={lead.title} category={lead.categories[0] ?? ''} depth={lead.depth} width={760} height={480} /></div>
+          </a>
+          <div class="text">
+            <h3><a href={lead.url}>{lead.title}</a></h3>
+            <p class="excerpt">{lead.excerpt}</p>
+            <PaperMeta post={lead} compact />
+          </div>
+        </article>
+      )}
+      {papers.length > 0 && <ul class="rows">{papers.slice(0, 6).map((post) => <PostRow post={post} excerpt />)}</ul>}
+    </div>
+  </section>
+
+  <DepthEdge from="--sea-3" to="--sea-4" seed="notes" />
+
+  <section class="notes sea-zone" id="notes" aria-labelledby="notes-title">
+    <div class="wrap split">
+      <div class="aside">
+        <h2 id="notes-title">工程笔记</h2>
+        <p>部署、运维和开发里踩过的坑，共 {notes.length} 篇。</p>
+        <ul class="areas">
+          {areas.map((c) => <li><a href={c.url}>{c.name}<span>{c.posts.length}</span></a></li>)}
+        </ul>
+      </div>
+      <div>
+        <ul class="rows">{notes.slice(0, 9).map((post) => <PostRow post={post} />)}</ul>
+        <a class="text-link all" href={withBase('/article/')}>查看全部 {posts.length} 篇文章</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .papers { background: var(--sea-3); }
+  .notes { background: var(--sea-4); }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: clamp(48px, 7vw, 104px) var(--gutter) clamp(40px, 6vw, 88px); }
+  h2 { font-size: clamp(2rem, 4.2vw, 3.4rem); line-height: 1.2; }
+  .feature { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px); align-items: center; margin-top: clamp(28px, 4vw, 56px); }
+  .art { aspect-ratio: 760 / 480; view-transition-name: lead-cover; }
+  .text { display: grid; gap: 20px; }
+  .text h3 { font-size: clamp(1.5rem, 2.5vw, 2.15rem); line-height: 1.4; }
+  .text h3 a { text-decoration: none; }
+  .text h3 a:hover { text-decoration: underline; text-decoration-color: var(--mark); }
+  .excerpt { color: var(--ink-2); }
+  .papers .rows { margin-top: 48px; }
+  .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: clamp(32px, 5vw, 88px); }
+  .aside { position: sticky; top: calc(var(--header) + 32px); align-self: start; }
+  .aside p { margin-top: 12px; color: var(--ink-2); max-width: 22em; }
+  .areas { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 20px; }
+  .areas a { display: inline-flex; align-items: baseline; gap: 5px; padding: 8px 0; text-decoration: none; }
+  .areas a:hover { color: var(--mark); }
+  .areas span { font: 500 italic 0.86rem var(--label); color: var(--ink-3); }
+  .all { margin-top: 24px; }
+  @media (max-width: 900px) {
+    .feature, .split { grid-template-columns: minmax(0, 1fr); }
+    .aside { position: static; }
+  }
+</style>

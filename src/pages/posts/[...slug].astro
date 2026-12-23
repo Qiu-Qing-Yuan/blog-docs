@@ -1,0 +1,8 @@
+---
+import PostPage from '../../components/PostPage.astro'
+import { getPostRoutes } from '../../lib/posts'
+export async function getStaticPaths() {
+  return (await getPostRoutes()).filter(({ props }) => !props.post.path.endsWith('/')).map(({ id, props }) => ({ params: { slug: id }, props }))
+}
+---
+<PostPage {...Astro.props} />

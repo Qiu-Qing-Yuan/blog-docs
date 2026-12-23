@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://qiu-qing-yuan.github.io/blog-docs/sitemap-index.xml

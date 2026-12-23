@@ -1,0 +1,20 @@
+---
+import Base from '../../../layouts/Base.astro'
+import PostRow from '../../../components/PostRow.astro'
+import { getTerms, type Term } from '../../../lib/posts'
+import { withBase } from '../../../lib/site'
+export async function getStaticPaths() {
+  return (await getTerms('category')).map((term) => ({ params: { name: term.slug }, props: { term } }))
+}
+interface Props { term: Term }
+const { term } = Astro.props
+---
+<Base title={`${term.name} · 分类`} description={term.description || `分类“${term.name}”下的 ${term.posts.length} 篇文章`}>
+  <div class="page">
+    <header class="page-head">
+      <h1>{term.name}</h1>
+      <p>{[term.description, `共 ${term.posts.length} 篇`].filter(Boolean).join('，')}。<a href={withBase('/category/')}>查看全部分类</a></p>
+    </header>
+    <ul class="rows">{term.posts.map((post) => <PostRow post={post} excerpt heading="h2" />)}</ul>
+  </div>
+</Base>

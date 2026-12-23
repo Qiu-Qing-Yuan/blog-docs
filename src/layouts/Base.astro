@@ -1,0 +1,77 @@
+---
+import '../styles/global.css'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import SearchDialog from '../components/SearchDialog.astro'
+import { site, withBase } from '../lib/site'
+
+interface Props {
+  title?: string
+  description?: string
+  image?: string
+  article?: { published: string; modified?: string; tags: string[] }
+  noindex?: boolean
+}
+const { title, description = site.description, image = withBase('/og/site.png'), article, noindex } = Astro.props
+const fullTitle = title ? `${title} | ${site.title}` : `${site.title} — ${site.tagline}`
+const path = Astro.url.pathname.replace(/\/index\.html$/, "/")
+const canonical = new URL(Astro.url.pathname.replace(/\/index\.html$/, '/'), Astro.site).href
+const imageUrl = new URL(image, Astro.site).href
+const schema = article
+  ? { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: title, description, image: imageUrl, url: canonical, inLanguage: 'zh-CN', datePublished: article.published, dateModified: article.modified ?? article.published, keywords: article.tags.join(','), author: { '@type': 'Person', name: site.title, url: new URL(withBase('/'), Astro.site).href } }
+  : { '@context': 'https://schema.org', '@type': 'Blog', name: site.title, description, url: canonical, inLanguage: 'zh-CN' }
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={withBase('/favicon.ico')} sizes="any" />
+    <link rel="apple-touch-icon" href={withBase('/icons/avatar-192.png')} />
+    <link rel="manifest" href={withBase('/manifest.json')} />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href={withBase('/rss.xml')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
+    <link rel="preload" href={withBase('/fonts/serif-600.woff2')} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#f0f5f4" />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:title" content={title ?? site.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {article && <meta property="article:published_time" content={article.published} />}
+    {article?.modified && <meta property="article:modified_time" content={article.modified} />}
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+    <script is:inline>
+      ;(() => {
+        const root = document.documentElement
+        const media = matchMedia('(prefers-color-scheme: dark)')
+        const apply = () => {
+          let saved = null
+          try { saved = localStorage.getItem('theme') } catch {}
+          const theme = saved === 'dark' || saved === 'light' ? saved : media.matches ? 'dark' : 'light'
+          root.dataset.theme = theme
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#07171f' : '#f0f5f4')
+        }
+        apply()
+        media.addEventListener('change', apply)
+        window.__applyTheme = apply
+      })()
+    </script>
+    <slot name="head" />
+  </head>
+  <body data-waline-server={site.walineServer} data-path={path}>
+    <a class="skip" href="#main">跳到正文</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <SearchDialog />
+    <script>import '../scripts/site'</script>
+  </body>
+</html>

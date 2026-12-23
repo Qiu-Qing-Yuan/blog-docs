@@ -1,0 +1,45 @@
+---
+import DepthEdge from './DepthEdge.astro'
+import { profile, site, withBase } from '../lib/site'
+const from = Astro.url.pathname.replace(/\/(index\.html)?$/, '') === withBase('/').replace(/\/$/, '') ? '--sea-4' : '--paper'
+---
+<footer class="site-footer sea-zone">
+  <DepthEdge from={from} to="--sea-5" seed="footer" />
+  <div class="inner">
+    <div class="about">
+      <p class="name">{profile.author}</p>
+      <p>{profile.motto}</p>
+      <p class="count">首页浏览 <span class="waline-pageview-count" data-path={withBase('/')}>…</span> 次</p>
+    </div>
+    <div>
+      <h2>学术工具</h2>
+      <ul class="links">{profile.tools.map((t) => <li><a href={t.link} target="_blank" rel="noopener noreferrer">{t.name}</a></li>)}</ul>
+    </div>
+    <div>
+      <h2>链接</h2>
+      <ul class="links">
+        {profile.socialLinks.map((t) => <li><a href={t.link} target="_blank" rel="noopener noreferrer">{t.name}</a></li>)}
+        <li><a href={withBase('/posts/other/firends.html')}>朋友圈</a></li>
+        <li><a href={withBase('/rss.xml')}>RSS 订阅</a></li>
+      </ul>
+    </div>
+    <div data-visitor-map>
+      <h2>访客地图</h2>
+      <div class="globe" data-visitor-globe></div>
+    </div>
+  </div>
+  <p class="legal">© {new Date().getFullYear()} {site.title}</p>
+</footer>
+<style>
+  .site-footer { background: var(--sea-5); }
+  .inner { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr)); gap: 40px clamp(24px, 4vw, 64px); max-width: 1440px; margin: 0 auto; padding: 40px var(--gutter) 48px; }
+  .name { font: 600 1.7rem var(--serif); }
+  .about p + p { margin-top: 8px; color: var(--ink-2); }
+  .about .count { color: var(--ink-3); font-size: 0.94rem; }
+  h2 { font: 600 1rem var(--sans); margin-bottom: 8px; }
+  .links a { display: inline-block; padding: 6px 0; color: var(--ink-2); text-decoration: none; }
+  .links a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--mark); }
+  .globe { min-height: 120px; max-width: 200px; overflow: hidden; }
+  .legal { padding: 18px var(--gutter) 28px; max-width: 1440px; margin: 0 auto; font-size: 0.9rem; color: var(--ink-3); }
+  @media (max-width: 900px) { .inner { grid-template-columns: 1fr 1fr; } .about { grid-column: 1 / -1; } }
+</style>

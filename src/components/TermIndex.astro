@@ -1,0 +1,26 @@
+---
+import type { Term } from '../lib/posts'
+import Sounding from './Sounding.astro'
+interface Props { terms: Term[] }
+const { terms } = Astro.props
+---
+<ul class="terms">
+  {terms.map((t) => (
+    <li><a href={t.url}>
+      <strong>{t.name}</strong>
+      <span class="desc">{t.description}</span>
+      <span class="count"><Sounding depth={t.posts.length} label={false} /> 篇</span>
+    </a></li>
+  ))}
+</ul>
+<style>
+  .terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); column-gap: clamp(32px, 5vw, 80px); }
+  li { border-top: 1px solid var(--line); }
+  a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; align-items: baseline; padding: 20px 0 22px; text-decoration: none; }
+  strong { font: 600 1.5rem/1.4 var(--serif); }
+  .desc { grid-column: 1; color: var(--ink-3); font-size: 0.95rem; min-height: 1.7em; }
+  .count { grid-column: 2; grid-row: 1; color: var(--ink-3); font-size: 0.95rem; }
+  .count :global(.sounding) { font-size: 1.6rem; color: var(--ink-2); }
+  a:hover strong { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  a:hover .count :global(.sounding) { color: var(--mark); }
+</style>

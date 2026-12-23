@@ -1,0 +1,35 @@
+---
+import type { Post } from '../lib/posts'
+import Sounding from './Sounding.astro'
+interface Props { post: Post; excerpt?: boolean; heading?: 'h2' | 'h3' }
+const { post, excerpt = false, heading: Heading = 'h3' } = Astro.props
+---
+<li class="row">
+  <a href={post.url}>
+    <span class="row-depth"><Sounding depth={post.depth} /></span>
+    <span class="row-main">
+      <Heading>{post.title}</Heading>
+      {excerpt && post.excerpt && <span class="row-excerpt">{post.excerpt}</span>}
+    </span>
+    <span class="row-cat">{post.categories.join('、')}</span>
+    <time datetime={post.dateText}>{post.dateText}</time>
+  </a>
+</li>
+<style>
+  .row { border-top: 1px solid var(--line); }
+  .row:last-child { border-bottom: 1px solid var(--line); }
+  a { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr) 8rem 6rem; gap: 4px 20px; align-items: baseline; padding: 18px 0; text-decoration: none; }
+  .row-depth { font-size: 1.75rem; color: var(--ink-3); transition: color 0.2s; }
+  .row-main :is(h2, h3) { font-size: 1.14rem; line-height: 1.5; transition: translate 0.35s var(--ease); }
+  .row-excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 4px; font-size: 0.94rem; color: var(--ink-2); max-width: 46em; }
+  .row-cat, time { font: 500 0.94rem var(--label); color: var(--ink-3); }
+  time { text-align: right; font-variant-numeric: tabular-nums; }
+  a:hover .row-depth { color: var(--mark); }
+  a:hover :is(h2, h3) { translate: 8px 0; }
+  @media (max-width: 760px) {
+    a { grid-template-columns: 3.6rem minmax(0, 1fr) auto; gap: 4px 12px; padding: 16px 0; }
+    .row-depth { font-size: 1.45rem; grid-row: span 2; }
+    .row-main { grid-column: 2 / -1; }
+    .row-main :is(h2, h3) { font-size: 1.05rem; }
+  }
+</style>
