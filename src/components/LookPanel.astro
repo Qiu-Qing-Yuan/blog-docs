@@ -1,0 +1,187 @@
+---
+/** 天光与染色：调明暗、挑天气、开海浪声、换颜色、看位置、切语言。脚本在 src/scripts/console.ts */
+import { both } from '../lib/i18n'
+import { papers, ranges } from '../lib/palette.mjs'
+import T from './T.astro'
+
+const modes = [
+  { value: 'auto', zh: '自动', en: 'Auto' },
+  { value: 'manual', zh: '手动', en: 'Manual' },
+  { value: 'off', zh: '关闭', en: 'Off' }
+]
+const skies = [
+  { value: 'auto', zh: '跟随当地', en: 'Yours' },
+  { value: 'clear', zh: '晴', en: 'Clear' },
+  { value: 'cloud', zh: '云', en: 'Cloud' },
+  { value: 'rain', zh: '雨', en: 'Rain' },
+  { value: 'snow', zh: '雪', en: 'Snow' },
+  { value: 'fog', zh: '雾', en: 'Fog' },
+  { value: 'gale', zh: '大风', en: 'Gale' },
+  { value: 'off', zh: '不显示', en: 'None' }
+]
+const sliders = [
+  { name: 'hue', zh: '染料', en: 'Dye', ...ranges.hue, step: 1 },
+  { name: 'dye', zh: '染得浓淡', en: 'Strength', ...ranges.dye, step: 0.01 },
+  { name: 'gilt', zh: '描线', en: 'Line colour', ...ranges.gilt, step: 1 },
+  { name: 'shine', zh: '描线浓淡', en: 'Line strength', ...ranges.shine, step: 0.01 }
+]
+/** 色块上的几道等深线 */
+const swatch = ['M-4 40C8 30 14 44 26 36S40 20 52 26', 'M-4 51C10 42 18 55 30 47S44 32 52 37', 'M-4 28C6 20 12 31 22 25S36 8 52 14']
+---
+<div class="look" id="look" popover data-look role="dialog" aria-labelledby="look-title">
+  <header>
+    <h2 id="look-title"><T zh="天光与染色" en="Light and dye" /></h2>
+    <button type="button" class="close" popovertarget="look" popovertargetaction="hide"><T zh="关闭" en="Close" /></button>
+  </header>
+
+  <section class="light" aria-labelledby="light-title">
+    <div class="dial">
+      <svg viewBox="0 0 480 168" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="dial-sky" x2="0" y2="1"><stop stop-color="var(--sky-high)" /><stop offset="1" stop-color="var(--sky-low)" /></linearGradient></defs>
+        <rect width="480" height="96" fill="url(#dial-sky)" />
+        <rect class="water" y="96" width="480" height="72" />
+        <path class="track up" data-track clip-path="url(#dial-up)" />
+        <path class="track" data-track />
+        <path class="edge" d="M0 96H480" />
+      </svg>
+      <span class="body" data-body aria-hidden="true"></span>
+      {[0, 6, 12, 18].map((h) => <span class="hour" style={`left:${(h / 24) * 100}%`} aria-hidden="true">{h}</span>)}
+      <span class="turn" data-rise aria-hidden="true"></span><span class="turn" data-set aria-hidden="true"></span>
+      <input type="range" min="0" max="1435" step="5" value="720" data-hour {...both({ 'aria-label': ['拖动太阳，选一个时辰', 'Drag the sun to choose a time of day'] })} />
+    </div>
+    <p class="now"><b data-clock>12:00</b><span data-next></span></p>
+    <div class="line">
+      <fieldset class="pick" data-modes>
+        <legend class="sr"><T zh="明暗怎么变" en="How the light changes" /></legend>
+        {modes.map((m) => <label><input type="radio" name="light" value={m.value} /><T zh={m.zh} en={m.en} /></label>)}
+      </fieldset>
+      <button type="button" class="plain" data-play><T zh="快进一天" en="Play a day" /></button>
+    </div>
+    <p class="hint" id="light-title" data-hint></p>
+  </section>
+
+  <section class="air">
+    <fieldset class="chips">
+      <legend><T zh="首页的天气" en="Weather on the homepage" /></legend>
+      {skies.map((s) => <label><input type="radio" name="weather" value={s.value} /><T zh={s.zh} en={s.en} /></label>)}
+    </fieldset>
+    <label class="check"><input type="checkbox" data-sound-check /><T zh="海浪声，潜到水下会闷下来" en="Sound of the sea, muffled once you dive" /></label>
+    <p class="hint"><T zh="天气来自 " en="Weather by " /><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a><T zh="，只发送推算出的城市坐标。" en=", which only receives the coordinates of the city." /></p>
+  </section>
+
+  <section class="dyes">
+    <div class="papers">
+      {papers.map(({ zh, en, set: [hue, dye, gilt, shine] }, i) => (
+        <button type="button" data-paper={i} style={`--hue:${hue};--dye:${dye};--gilt:${gilt};--shine:${shine}`} {...both({ 'aria-label': [zh, en], title: [zh, en] })}>
+          <svg viewBox="0 0 48 62" aria-hidden="true">{swatch.map((d) => <path d={d} />)}</svg>
+        </button>
+      ))}
+    </div>
+    <p class="named" data-named></p>
+    {sliders.map((s) => (
+      <label class="slider">
+        <T zh={s.zh} en={s.en} />
+        <input type="range" class={`range ${s.name}`} min={s.min} max={s.max} step={s.step} data-slide={s.name} />
+      </label>
+    ))}
+    <p class="acts">
+      <button type="button" class="plain" data-shuffle><T zh="随机染一张" en="Surprise me" /></button>
+      <button type="button" class="plain" data-reset><T zh="恢复磁青" en="Back to indigo" /></button>
+    </p>
+  </section>
+
+  <section class="where">
+    <p data-where></p>
+    <label class="check"><input type="checkbox" data-locate /><T zh="按网络地址推算我的位置" en="Work out my location from my IP address" /></label>
+    <p class="hint"><T zh="由 ipwho.is 等公开服务推算到城市，结果只存在这个浏览器里。关掉后按系统时区估计。" en="Public services such as ipwho.is find the city. The result stays in this browser. When this is off, your time zone is used instead." /></p>
+  </section>
+
+  <section class="tongue">
+    <fieldset class="pick" data-langs>
+      <legend class="sr"><T zh="界面语言" en="Interface language" /></legend>
+      <label><input type="radio" name="lang" value="zh" /><span lang="zh-CN">中文</span></label>
+      <label><input type="radio" name="lang" value="en" /><span lang="en">English</span></label>
+    </fieldset>
+  </section>
+</div>
+
+<style>
+  .look { position: fixed; inset: calc(var(--header) + 4px) max(12px, calc(var(--gutter) - 12px)) auto auto; width: min(428px, calc(100vw - 24px)); max-height: calc(100dvh - var(--header) - 20px); margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 32px 80px -20px color-mix(in oklab, var(--sea-5) 70%, transparent); scrollbar-width: thin; scrollbar-color: var(--line) transparent; transition: opacity 0.25s, translate 0.35s var(--ease), display 0.35s allow-discrete, overlay 0.35s allow-discrete; opacity: 0; translate: 0 -10px; }
+  .look:popover-open { opacity: 1; translate: 0; }
+  @starting-style { .look:popover-open { opacity: 0; translate: 0 -10px; } }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 20px; }
+  h2 { font-size: 1.12rem; }
+  button { background: none; border: 0; }
+  .close { min-height: 44px; padding: 0 12px; color: var(--ink-2); }
+  .close:hover, .plain:hover { color: var(--mark); }
+  section { padding: 16px 20px; border-top: 1px solid var(--line); }
+  .light { padding-top: 0; border: 0; }
+
+  .dial { position: relative; height: 168px; margin: 0 -20px; overflow: hidden; }
+  .dial svg { display: block; width: 100%; height: 100%; }
+  .water { fill: var(--sea-3); }
+  .track { fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-dasharray: 1 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .track.up { stroke: var(--mark); stroke-dasharray: none; stroke-width: 1.2; clip-path: inset(0 0 72px 0); }
+  .edge { stroke: var(--gold); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .body { position: absolute; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 1px var(--mark), 0 0 0 5px color-mix(in oklab, var(--gold) 26%, transparent), 0 0 34px 6px color-mix(in oklab, var(--gold) 55%, transparent); }
+  /* 落到海平线以下的太阳只剩一圈轮廓 */
+  .body.sunk { background: var(--sea-4); box-shadow: 0 0 0 1.4px var(--gold); }
+  .hour { position: absolute; bottom: 5px; translate: 8px; font: italic 0.88rem var(--serif); color: oklch(0.81 calc(0.022 * var(--dye)) var(--hue)); }
+  .turn { position: absolute; top: 72px; translate: -50%; padding: 0 6px; font: italic 0.92rem var(--serif); color: var(--ink-2); }
+  .dial input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: grab; touch-action: pan-y; }
+  .dial input:active { cursor: grabbing; }
+  .dial:has(:focus-visible) { outline: 2px solid var(--mark); outline-offset: -2px; }
+  .now { display: flex; align-items: baseline; gap: 14px; margin-top: 12px; color: var(--ink-2); }
+  .now b { font: 600 1.9rem/1.2 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
+  .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+  .hint { margin-top: 8px; font-size: 0.92rem; line-height: 1.6; color: var(--ink-3); }
+
+  .pick { display: inline-flex; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; }
+  .pick label { position: relative; display: grid; place-items: center; min-width: 64px; min-height: 40px; padding: 0 14px; color: var(--ink-2); cursor: pointer; }
+  .pick label + label { border-left: 1px solid var(--line); }
+  .pick input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .pick label:has(:checked) { color: var(--ink); font-weight: 600; background: var(--raise); box-shadow: inset 0 -2px var(--mark); }
+  .pick label:has(:focus-visible) { outline: 2px solid var(--mark); outline-offset: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 0; border: 0; }
+  .chips legend { padding: 0; font: 600 1rem/1.5 var(--serif); }
+  .chips label { position: relative; display: inline-flex; align-items: center; min-height: 40px; color: var(--ink-3); cursor: pointer; border-bottom: 1px solid transparent; }
+  .chips input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .chips label:hover { color: var(--ink); }
+  .chips label:has(:checked) { color: var(--ink); font-weight: 600; border-color: var(--mark); }
+  .chips label:has(:focus-visible) { outline: 2px solid var(--mark); outline-offset: 2px; }
+  .air .check { margin-top: 6px; }
+  .hint a { text-decoration-color: var(--mark); }
+  .plain { min-height: 40px; padding: 0; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 1px; text-underline-offset: 0.4em; }
+
+  .papers { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+  .papers button { position: relative; aspect-ratio: 48 / 62; padding: 0; overflow: hidden; border-radius: 2px 3px 3px 2px; background: oklch(0.3 calc(0.062 * var(--dye)) var(--hue)); box-shadow: 0 2px 5px color-mix(in oklab, var(--sea-5) 40%, transparent); transition: translate 0.3s var(--ease); }
+  .papers button::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 9%; background: linear-gradient(90deg, oklch(0 0 0 / 0.3), transparent); }
+  .papers button:hover { translate: 0 -3px; }
+  .papers button[aria-pressed='true'] { outline: 2px solid var(--mark); outline-offset: 3px; }
+  .papers svg { display: block; width: 100%; height: 100%; }
+  .papers path { fill: none; stroke: oklch(0.8 calc(0.074 * var(--shine)) var(--gilt)); stroke-width: 1.2; }
+  .named { margin: 10px 0 6px; font: 600 1rem/1.5 var(--serif); }
+  .slider { display: grid; grid-template-columns: 6.4em minmax(0, 1fr); align-items: center; gap: 12px; min-height: 40px; color: var(--ink-2); }
+  .range { appearance: none; width: 100%; height: 40px; margin: 0; background: none; cursor: pointer; touch-action: pan-y; }
+  .range::-webkit-slider-runnable-track { height: 12px; border-radius: 6px; background: var(--strip); }
+  .range::-moz-range-track { height: 12px; border-radius: 6px; background: var(--strip); }
+  .range::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: -5px; border: 3px solid var(--paper); border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 1.5px var(--ink); }
+  .range::-moz-range-thumb { box-sizing: border-box; width: 22px; height: 22px; border: 3px solid var(--paper); border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 1.5px var(--ink); }
+  .range:focus-visible { outline: 2px solid var(--mark); outline-offset: 0; border-radius: 6px; }
+  .hue { --strip: linear-gradient(90deg in oklch longer hue, oklch(0.5 0.11 0), oklch(0.5 0.11 360)); --dot: oklch(0.5 0.11 var(--hue)); }
+  .dye { --strip: linear-gradient(90deg in oklab, oklch(0.42 0 0), oklch(0.42 0.115 var(--hue))); --dot: oklch(0.42 calc(0.068 * var(--dye)) var(--hue)); }
+  .gilt { --strip: linear-gradient(90deg in oklch longer hue, oklch(0.76 0.105 0), oklch(0.76 0.105 360)); --dot: oklch(0.76 0.105 var(--gilt)); }
+  .shine { --strip: linear-gradient(90deg in oklab, oklch(0.76 0 0), oklch(0.76 0.111 var(--gilt))); --dot: oklch(0.76 calc(0.074 * var(--shine)) var(--gilt)); }
+  .acts { display: flex; gap: 0 24px; margin-top: 4px; }
+
+  .check { display: flex; align-items: center; gap: 10px; min-height: 40px; color: var(--ink-2); cursor: pointer; }
+  .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--mark); }
+  .where .hint, .air .hint { margin-top: 0; }
+
+  @media (max-width: 600px) {
+    .look { inset: auto 0 0; width: 100%; max-width: none; max-height: 86dvh; border-width: 1px 0 0; border-radius: 12px 12px 0 0; translate: 0 24px; padding-bottom: env(safe-area-inset-bottom); }
+    @starting-style { .look:popover-open { translate: 0 24px; } }
+    header { position: sticky; top: 0; z-index: 2; background: var(--paper); }
+    .dial { height: 148px; }
+  }
+</style>

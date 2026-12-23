@@ -70,5 +70,5 @@
 .link-cards small { color: var(--ink-3); font-size: 0.84rem; }
 
 .viewer { max-width: 96vw; max-height: 94vh; margin: auto; padding: 0; background: #fff; border: 0; cursor: zoom-out; }
-.viewer::backdrop { background: oklch(0.14 0.03 264 / 0.86); }
+.viewer::backdrop { background: color-mix(in oklab, var(--sea-5) 86%, transparent); }
 .viewer img { display: block; max-width: 96vw; max-height: 94vh; object-fit: contain; }

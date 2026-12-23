@@ -7,8 +7,10 @@ import Comments from './Comments.astro'
 import PageHead from './PageHead.astro'
 import PaperMeta from './PaperMeta.astro'
 import Plate from './Plate.astro'
+import T from './T.astro'
 import Toc from './Toc.astro'
 import { termUrl, type Post } from '../lib/posts'
+import { both, termEn } from '../lib/i18n'
 import { lastUpdated } from '../lib/history'
 import { site, withBase } from '../lib/site'
 
@@ -18,23 +20,25 @@ const { Content, headings } = await render(post.entry)
 const file = post.entry.filePath!
 const updated = lastUpdated(file)
 const path = withBase(post.path)
-const neighbours = [{ label: '上一篇', post: older }, { label: '下一篇', post: newer }]
+const neighbours = [{ label: '上一篇', en: 'Previous', post: older }, { label: '下一篇', en: 'Next', post: newer }]
+const translate = `https://translate.google.com/translate?sl=zh-CN&tl=en&u=${encodeURIComponent(new URL(path, Astro.site).href)}`
 ---
 <Base
   title={post.title}
+  titleEn={post.en.title}
   description={post.entry.data.description || post.excerpt}
   image={withBase(`/og/${post.id}.png`)}
   article={{ published: post.dateText, modified: updated, tags: post.tags }}
 >
   <article data-post data-depth={post.depth} data-pagefind-body>
-    <PageHead title={post.title} category={post.categories[0]} depth={post.depth} tall transition={post.research ? 'lead-cover' : undefined}>
-      {post.draft && <p class="draft" slot="before">草稿，只在本地可见</p>}
+    <PageHead title={post.title} en={post.en.title} category={post.categories[0]} depth={post.depth} tall transition={post.research ? 'lead-cover' : undefined}>
+      {post.draft && <p class="draft" slot="before"><T zh="草稿，只在本地可见" en="Draft, only visible locally" /></p>}
       <div class="meta" data-pagefind-ignore>
         <time datetime={post.dateText}>{post.dateText}</time>
-        <span>{post.categories.map((c, i) => <>{i > 0 && '、'}<a href={termUrl('category', c)}>{c}</a></>)}</span>
-        <span>约 {post.minutes} 分钟</span>
-        <span>{post.words.toLocaleString('en-US')} 字</span>
-        <span><span class="waline-pageview-count" data-path={path}>…</span> 次浏览</span>
+        <span>{post.categories.map((c, i) => <>{i > 0 && <T zh="、" en=", " />}<a href={termUrl('category', c)}><T zh={c} en={termEn(c).name} /></a></>)}</span>
+        <span><T zh={`约 ${post.minutes} 分钟`} en={`${post.minutes} min read`} /></span>
+        <span><T zh={`${post.words.toLocaleString('en-US')} 字`} en={`${post.words.toLocaleString('en-US')} characters`} /></span>
+        <span><span class="waline-pageview-count" data-path={path}>…</span><T zh=" 次浏览" en=" views" /></span>
       </div>
       <PaperMeta post={post} />
     </PageHead>
@@ -42,23 +46,26 @@ const neighbours = [{ label: '上一篇', post: older }, { label: '下一篇', p
     <div class="post">
       <div class="body">
         <Toc headings={headings} depth={post.depth} />
-        <div class="prose"><Content /></div>
+        <div class="prose" lang="zh-CN">
+          <p class="untranslated" data-en lang="en" data-pagefind-ignore>This post is written in Chinese. <a href={translate} target="_blank" rel="noopener noreferrer">Read it through Google Translate</a></p>
+          <Content />
+        </div>
       </div>
 
       <footer class="post-end" data-pagefind-ignore>
-        {post.tags.length > 0 && <p class="tags"><span>标签</span>{post.tags.map((t) => <a href={termUrl('tag', t)}>{t}</a>)}</p>}
+        {post.tags.length > 0 && <p class="tags"><span><T zh="标签" en="Tags" /></span>{post.tags.map((t) => <a href={termUrl('tag', t)}><T zh={t} en={termEn(t).name} /></a>)}</p>}
         <p class="source">
-          {updated && <span>最后更新于 {updated}</span>}
-          <a href={`${site.repo}/edit/${site.branch}/${file}`} target="_blank" rel="noopener noreferrer">在 GitHub 上编辑此页</a>
+          {updated && <span><T zh={`最后更新于 ${updated}`} en={`Last updated ${updated}`} /></span>}
+          <a href={`${site.repo}/edit/${site.branch}/${file}`} target="_blank" rel="noopener noreferrer"><T zh="在 GitHub 上编辑此页" en="Edit this page on GitHub" /></a>
         </p>
       </footer>
     </div>
-    <nav class="post-end next sea-zone" aria-label="相邻文章" data-pagefind-ignore>
-      {neighbours.map(({ label, post: item }) => item && (
+    <nav class="post-end next sea-zone" {...both({ 'aria-label': ['相邻文章', 'Nearby posts'] })} data-pagefind-ignore>
+      {neighbours.map(({ label, en, post: item }) => item && (
         <a href={item.url}>
           <Plate title={item.title} category={item.categories[0]} width={800} height={260} cell={14} />
-          <small>{label}</small>
-          <strong>{item.title}</strong>
+          <small><T zh={label} en={en} /></small>
+          <strong><T zh={item.title} en={item.en.title} /></strong>
         </a>
       ))}
     </nav>
@@ -82,7 +89,7 @@ const neighbours = [{ label: '上一篇', post: older }, { label: '下一篇', p
   .next a { position: relative; isolation: isolate; display: grid; align-content: end; gap: 6px; min-height: 172px; padding: 26px 30px; border-radius: 6px; overflow: hidden; text-decoration: none; }
   .next a > :global(.plate) { z-index: -1; transition: scale 0.9s var(--ease); }
   .next a:hover > :global(.plate) { scale: 1.05; }
-  .next a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, oklch(0.2 0.04 264 / 0.72), transparent 85%); }
+  .next a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, color-mix(in oklab, var(--sea-4) 72%, transparent), transparent 85%); }
   .next a > :global(.plate) { z-index: -2; }
   .next small { font-size: 0.92rem; color: var(--mark); }
   .next strong { font: 600 1.3rem/1.5 var(--serif); }

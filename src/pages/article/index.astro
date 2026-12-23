@@ -1,23 +1,28 @@
 ---
 import Base from '../../layouts/Base.astro'
+import ArchiveTabs from '../../components/ArchiveTabs.astro'
 import DepthProfile from '../../components/DepthProfile.astro'
 import PageHead from '../../components/PageHead.astro'
 import PostRow from '../../components/PostRow.astro'
+import T from '../../components/T.astro'
 import { getPosts, getTerms, type Post } from '../../lib/posts'
+import { fill, pageText } from '../../lib/site'
 const posts = await getPosts()
 const terms = await getTerms('category')
+const { title, intro } = pageText('article')
 const years = [...Map.groupBy(posts, (p: Post) => p.dateText.slice(0, 4))]
 ---
-<Base title="文章" description={`全部 ${posts.length} 篇文章`}>
-  <PageHead title="文章" bare>
-    <p>共 {posts.length} 篇，每 100 字记 1 米水深。每根线是一篇文章，线越长，文章越长。</p>
+<Base title={title.zh} titleEn={title.en} description={`全部 ${posts.length} 篇文章`}>
+  <PageHead title={title.zh} en={title.en} bare>
+    <ArchiveTabs slot="before" />
+    <p><T {...fill(intro, { count: posts.length })} /></p>
     <DepthProfile posts={posts} />
   </PageHead>
   <div class="page">
     <fieldset data-filter hidden>
-      <legend class="sr">按分类筛选</legend>
-      <label><input type="radio" name="category" value="" checked />全部<span>{posts.length}</span></label>
-      {terms.map((t) => <label><input type="radio" name="category" value={t.name} />{t.name}<span>{t.posts.length}</span></label>)}
+      <legend class="sr"><T zh="按分类筛选" en="Filter by category" /></legend>
+      <label><input type="radio" name="category" value="" checked /><T zh="全部" en="All" /><span class="n">{posts.length}</span></label>
+      {terms.map((t) => <label><input type="radio" name="category" value={t.name} /><T zh={t.name} en={t.en.name} /><span class="n">{t.posts.length}</span></label>)}
     </fieldset>
     {years.map(([year, list]) => (
       <section class="year">

@@ -1,6 +1,8 @@
 ---
+import { termEn } from '../lib/i18n'
 import type { Post } from '../lib/posts'
 import Sounding from './Sounding.astro'
+import T from './T.astro'
 interface Props { post: Post; excerpt?: boolean; heading?: 'h2' | 'h3' }
 const { post, excerpt = false, heading: Heading = 'h3' } = Astro.props
 ---
@@ -8,10 +10,10 @@ const { post, excerpt = false, heading: Heading = 'h3' } = Astro.props
   <a href={post.url}>
     <span class="row-depth"><Sounding depth={post.depth} /></span>
     <span class="row-main">
-      <Heading>{post.title}</Heading>
-      {excerpt && post.excerpt && <span class="row-excerpt">{post.excerpt}</span>}
+      <Heading><T zh={post.title} en={post.en.title} /></Heading>
+      {excerpt && post.excerpt && <span class="row-excerpt"><T zh={post.excerpt} en={post.en.excerpt} /></span>}
     </span>
-    <span class="row-cat">{post.categories.join('、')}</span>
+    <span class="row-cat"><T zh={post.categories.join('、')} en={post.categories.map((c) => termEn(c).name).join(', ')} /></span>
     <time datetime={post.dateText}>{post.dateText}</time>
   </a>
 </li>

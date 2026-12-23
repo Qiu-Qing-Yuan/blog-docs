@@ -1,0 +1,20 @@
+---
+/** 归档页之间的切换：同样的文章，按测深、分类、标签和时间看 */
+import { both } from '../lib/i18n'
+import { pageText, withBase } from '../lib/site'
+import T from './T.astro'
+const pages = ['article', 'category', 'tag', 'timeline'] as const
+const current = `${Astro.url.pathname.replace(/\/$/, '')}/`
+---
+<nav class="archive" data-pagefind-ignore {...both({ 'aria-label': ['换一种方式看文章', 'Other ways to browse'] })}>
+  {pages.map((name) => {
+    const url = withBase(`/${name}/`)
+    return <a href={url} aria-current={current === url ? 'page' : current.startsWith(url) ? 'true' : undefined}><T {...pageText(name).title} /></a>
+  })}
+</nav>
+<style>
+  .archive { display: flex; flex-wrap: wrap; gap: 0 26px; }
+  a { display: inline-flex; align-items: center; min-height: 40px; color: var(--ink-3); text-decoration: none; border-bottom: 1px solid transparent; transition: color 0.2s, border-color 0.2s; }
+  a:hover { color: var(--ink); }
+  a[aria-current] { color: var(--ink); font-weight: 600; border-color: var(--mark); }
+</style>

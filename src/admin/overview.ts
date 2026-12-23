@@ -1,7 +1,7 @@
-/** 概览页：发布状态、写作入口、文章浏览量、最近评论 */
+/** 概览页：发布状态、写作入口、来访、文章浏览量、最近评论 */
 import CMS from '@sveltia/cms'
 import { site } from '../lib/site-info'
-import { loadComments, loadDeploy, loadOverview, loadViews, type Comment, type Deploy, type PostInfo } from './data'
+import { loadComments, loadDeploy, loadOverview, loadViews, loadVisits, type Comment, type Deploy, type PostInfo, type Visits } from './data'
 import css from './overview.css?inline'
 
 const { createElement: h, useEffect, useState } = CMS.React
@@ -48,6 +48,19 @@ function Ranking({ posts }: { posts: Loaded<Ranked[]> }) {
       h('i', { style: { width: `${(post.views / max) * 100}%` } }))))
 }
 
+function VisitsPanel({ visits }: { visits: Loaded<Visits> }) {
+  if (visits === 'loading') return h('p', { className: 'ov-note' }, '正在读取来访统计…')
+  if (visits === 'failed') return h('p', { className: 'ov-note' }, '来访统计暂时读不到，请稍后重新打开这一页。')
+  const { total, places, days, top } = visits
+  if (!total) return h('p', { className: 'ov-note' }, '还没有记录。上线以后，每位读者每天记一次。')
+  const max = Math.max(1, ...days.map((d) => d.count))
+  return h('div', { className: 'ov-visits' },
+    h('p', null, h('b', null, total.toLocaleString('en-US')), ` 人次，来自 ${places} 个地区。今天 ${days.at(-1)!.count}，近三十天 ${days.reduce((sum, d) => sum + d.count, 0).toLocaleString('en-US')}。`),
+    h('div', { className: 'ov-days', role: 'img', 'aria-label': `近三十天每天的来访，最多一天 ${max} 人次` }, days.map(({ day, count }) =>
+      h('span', { key: day, title: `${day}：${count}` }, h('i', { style: { height: `${(count / max) * 100}%` } })))),
+    h('p', { className: 'ov-top' }, top.map((r) => h('span', { key: r.name }, r.name, h('b', null, r.count.toLocaleString('en-US'))))))
+}
+
 function Comments({ comments }: { comments: Loaded<Comment[]> }) {
   if (comments === 'loading') return h('p', { className: 'ov-note' }, '正在读取评论…')
   if (comments === 'failed') return h('p', { className: 'ov-note' }, '评论暂时读不到，请稍后重新打开这一页。')
@@ -62,9 +75,11 @@ function OverviewPage() {
   const [deploy, setDeploy] = useState<Loaded<Deploy>>('loading')
   const [posts, setPosts] = useState<Loaded<Ranked[]>>('loading')
   const [comments, setComments] = useState<Loaded<Comment[]>>('loading')
+  const [visits, setVisits] = useState<Loaded<Visits>>('loading')
 
   useEffect(() => {
     loadComments().then(setComments, () => setComments('failed'))
+    loadVisits().then(setVisits, () => setVisits('failed'))
     loadOverview()
       .then(async ({ posts }) => {
         const views = await loadViews(posts.map((p) => p.url))
@@ -94,8 +109,16 @@ function OverviewPage() {
     h(DeployStatus, { deploy }),
     h('nav', { className: 'ov-actions', 'aria-label': '常用操作' },
       link('#/collections/posts/new', '写文章', 'ov-primary'),
+      link('#/collections/log/new', '记一条日志', 'ov-second'),
+      link('#/collections/_singletons/entries/voyage', '标记去过的城市'),
+      link('#/collections/_singletons/entries/profile', '改个人简介'),
+      link('#/collections/_singletons/entries/site', '站点设置'),
       link(`${site.origin}${site.base}/`, '打开博客'),
       link(new URL('ui', site.walineServer).href, '管理评论')),
+    h('section', { className: 'ov-wide' },
+      h('h2', null, '来访'),
+      h(VisitsPanel, { visits }),
+      link(`${site.origin}${site.base}/visits/`, '看灯火地图')),
     h('div', { className: 'ov-columns' },
       h('section', null,
         h('h2', null, '浏览最多的文章'),

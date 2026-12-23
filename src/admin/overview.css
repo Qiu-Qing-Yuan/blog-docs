@@ -12,6 +12,7 @@
 .ov .ov-actions { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; margin: 24px 0 44px; }
 .ov .ov-actions a { display: inline-flex; align-items: center; min-height: 44px; }
 .ov .ov-actions .ov-primary { padding: 0 26px; border-radius: 6px; background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none; }
+.ov .ov-actions .ov-second { padding: 0 26px; border: 1px solid var(--mark); border-radius: 6px; font-weight: 600; text-decoration: none; }
 .ov .ov-actions .ov-primary:hover { background: var(--ink-2); color: var(--paper); }
 
 .ov .ov-columns { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 44px clamp(32px, 5vw, 80px); max-width: 1200px; }
@@ -24,4 +25,14 @@
 .ov .ov-comments li { padding: 12px 0; border-top: 1px solid var(--line); }
 .ov .ov-comments p { overflow-wrap: anywhere; }
 .ov .ov-comments span { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--ink-3); }
+.ov .ov-wide { max-width: 1200px; margin-bottom: 44px; }
+.ov .ov-wide > .ov-note { margin: 6px 0; }
+.ov .ov-visits b { font: italic 400 1.2em var(--serif); font-variant-numeric: lining-nums; color: var(--ink); }
+.ov .ov-visits > p:first-child b { font-size: 34px; line-height: 1.4; }
+.ov .ov-days { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; height: 84px; margin: 14px 0 12px; border-bottom: 1px solid var(--line); }
+.ov .ov-days span { display: flex; align-items: flex-end; }
+.ov .ov-days i { width: 100%; min-height: 1px; background: var(--mark); border-radius: 2px 2px 0 0; }
+.ov .ov-days span:hover i { background: var(--ink); }
+.ov .ov-top { display: flex; flex-wrap: wrap; gap: 4px 26px; margin-bottom: 8px !important; color: var(--ink-2); }
+.ov .ov-top b { margin-left: 8px; }
 @media (max-width: 860px) { .ov .ov-columns { grid-template-columns: minmax(0, 1fr); } }

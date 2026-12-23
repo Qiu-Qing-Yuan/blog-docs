@@ -3,32 +3,58 @@
  * 配色取自“磁青纸泥金”：古人用靛蓝染的纸、金粉调的墨抄写经卷。
  * 浅色底是月白，海面以下是磁青，唯一的强调色是哑光的泥金，只用来画线、写数字和标记，不做大面积底色。
  */
+/*
+ * 所有颜色都由下面六个数推出来，所以换色只要改数，不用逐个改颜色：
+ *   --hue   纸和海水的色相      --dye    染得浓淡，1 是原色
+ *   --gilt  描金的色相          --shine  描金的浓淡
+ *   --dim   天光：浅色主题里越大越暗，深色主题里越大越亮，日出日落前后最大
+ *   --warm  日出日落时的暖意，0 到 1
+ * 前四个由访客在“天光与染色”里调，后两个随太阳高度变化，都由 src/lib/look-boot.js 写到 <html> 上。
+ * 改这里的明度后要运行 scripts/check-contrast.mjs，确认各种组合下文字都看得清。
+ */
 :root {
+  --hue: 262;
+  --dye: 1;
+  --gilt: 82;
+  --shine: 1;
+  --dim: 0;
+  --warm: 0;
+
   color-scheme: light;
-  --paper: oklch(0.966 0.005 262);
-  --raise: oklch(0.938 0.009 262);
-  --ink: oklch(0.24 0.045 264);
-  --ink-2: oklch(0.41 0.036 264);
-  --ink-3: oklch(0.52 0.03 264);
-  --line: oklch(0.875 0.013 262);
-  --mark: oklch(0.5 0.088 74);
-  --code-bg: oklch(0.944 0.008 262);
-  --sea-1: oklch(0.46 0.078 254);
-  --sea-2: oklch(0.345 0.068 258);
-  --sea-3: oklch(0.262 0.052 261);
-  --sea-4: oklch(0.215 0.044 262);
-  --sea-5: oklch(0.168 0.034 264);
-  --foam: oklch(0.955 0.008 262);
-  --gold: oklch(0.8 0.074 82);
+  --paper: color-mix(in oklab, oklch(calc(0.966 - var(--dim)) calc(0.005 * var(--dye)) var(--hue)), oklch(calc(0.966 - var(--dim)) 0.034 66) calc(var(--warm) * 60%));
+  --raise: color-mix(in oklab, oklch(calc(0.938 - var(--dim)) calc(0.009 * var(--dye)) var(--hue)), oklch(calc(0.938 - var(--dim)) 0.036 66) calc(var(--warm) * 60%));
+  --ink: oklch(calc(0.24 - var(--dim) * 0.6) calc(0.045 * var(--dye)) calc(var(--hue) + 2));
+  --ink-2: oklch(calc(0.41 - var(--dim)) calc(0.036 * var(--dye)) calc(var(--hue) + 2));
+  --ink-3: oklch(calc(0.51 - var(--dim) * 1.3) calc(0.03 * var(--dye)) calc(var(--hue) + 2));
+  --line: oklch(calc(0.875 - var(--dim) * 1.2) calc(0.013 * var(--dye)) var(--hue));
+  --mark: oklch(calc(0.5 - var(--dim) * 1.3) calc(0.088 * var(--shine)) calc(var(--gilt) - 8));
+  --code-bg: color-mix(in oklab, oklch(calc(0.944 - var(--dim)) calc(0.008 * var(--dye)) var(--hue)), oklch(calc(0.944 - var(--dim)) 0.036 66) calc(var(--warm) * 60%));
+  --sea-1: oklch(calc(0.46 - var(--dim) * 0.8) calc(0.078 * var(--dye)) calc(var(--hue) - 8));
+  --sea-2: oklch(calc(0.345 - var(--dim) * 0.7) calc(0.068 * var(--dye)) calc(var(--hue) - 4));
+  --sea-3: oklch(calc(0.262 - var(--dim) * 0.6) calc(0.052 * var(--dye)) calc(var(--hue) - 1));
+  --sea-4: oklch(calc(0.215 - var(--dim) * 0.5) calc(0.044 * var(--dye)) var(--hue));
+  --sea-5: oklch(calc(0.168 - var(--dim) * 0.4) calc(0.034 * var(--dye)) calc(var(--hue) + 2));
+  --foam: oklch(0.955 calc(0.008 * var(--dye)) var(--hue));
+  /* 落在 --foam 上的字，两种主题都一样 */
+  --on-foam: oklch(0.24 calc(0.045 * var(--dye)) calc(var(--hue) + 2));
+  --gold: oklch(0.8 calc(0.074 * var(--shine)) var(--gilt));
+  /* 首页海面以上的天空：天顶和海平线两头的颜色 */
+  --sky-high: oklch(calc(0.925 - var(--dim) * 1.5) calc((0.026 + var(--warm) * 0.018) * var(--dye)) calc(var(--hue) - 4));
+  --sky-low: color-mix(in oklab, oklch(calc(0.975 - var(--dim) * 0.6) calc(0.005 * var(--dye)) var(--hue)), oklch(0.89 0.088 60) calc(var(--warm) * 88%));
+  /* 首页的船：帆布、船身和描它们的线（ship.ts） */
+  --sail: color-mix(in oklab, var(--gold) 26%, oklch(0.95 calc(0.006 * var(--dye)) var(--hue)));
+  --sail-line: oklch(0.42 calc(0.06 * var(--shine)) calc(var(--gilt) - 8));
+  --hull: var(--sea-4);
+  --hull-line: oklch(0.7 calc(0.078 * var(--shine)) var(--gilt));
 
   --astro-code-foreground: var(--ink);
   --astro-code-background: var(--code-bg);
-  --astro-code-token-comment: oklch(0.53 0.02 262);
-  --astro-code-token-keyword: oklch(0.42 0.12 268);
-  --astro-code-token-string: oklch(0.47 0.085 74);
-  --astro-code-token-string-expression: oklch(0.47 0.085 74);
-  --astro-code-token-function: oklch(0.44 0.09 245);
-  --astro-code-token-constant: oklch(0.45 0.085 190);
+  --astro-code-token-comment: oklch(calc(0.51 - var(--dim) * 1.3) 0.02 var(--hue));
+  --astro-code-token-keyword: oklch(calc(0.42 - var(--dim)) 0.12 268);
+  --astro-code-token-string: oklch(calc(0.47 - var(--dim)) 0.085 74);
+  --astro-code-token-string-expression: oklch(calc(0.47 - var(--dim)) 0.085 74);
+  --astro-code-token-function: oklch(calc(0.44 - var(--dim)) 0.09 245);
+  --astro-code-token-constant: oklch(calc(0.45 - var(--dim)) 0.085 190);
   --astro-code-token-parameter: var(--ink-2);
   --astro-code-token-punctuation: var(--ink-2);
   --astro-code-token-link: var(--mark);
@@ -44,23 +70,34 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect x='-10' y='-10' width='240' height='240' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E");
 }
 
+:root[data-lang='en'] {
+  --serif: 'Chenqian Latin Marks', 'Chenqian Latin', 'Chenqian Song', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', 'SimSun', serif;
+  --sans: 'Chenqian Text Marks', 'Chenqian Text', 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+}
+
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --paper: oklch(0.172 0.024 264);
-  --raise: oklch(0.222 0.031 263);
-  --ink: oklch(0.915 0.01 262);
-  --ink-2: oklch(0.765 0.022 262);
-  --ink-3: oklch(0.65 0.028 262);
-  --line: oklch(0.3 0.034 262);
+  --paper: color-mix(in oklab, oklch(calc(0.172 + var(--dim)) calc(0.024 * var(--dye)) calc(var(--hue) + 2)), oklch(calc(0.172 + var(--dim)) 0.05 338) calc(var(--warm) * 22%));
+  --raise: color-mix(in oklab, oklch(calc(0.222 + var(--dim)) calc(0.031 * var(--dye)) calc(var(--hue) + 1)), oklch(calc(0.222 + var(--dim)) 0.055 338) calc(var(--warm) * 22%));
+  --ink: oklch(0.915 calc(0.01 * var(--dye)) var(--hue));
+  --ink-2: oklch(calc(0.765 + var(--dim) * 0.6) calc(0.022 * var(--dye)) var(--hue));
+  --ink-3: oklch(calc(0.655 + var(--dim)) calc(0.028 * var(--dye)) var(--hue));
+  --line: oklch(calc(0.3 + var(--dim)) calc(0.034 * var(--dye)) var(--hue));
   --mark: var(--gold);
-  --code-bg: oklch(0.208 0.029 263);
-  --sea-1: oklch(0.38 0.068 255);
-  --sea-2: oklch(0.29 0.058 259);
-  --sea-3: oklch(0.225 0.045 261);
-  --sea-4: oklch(0.185 0.036 262);
-  --sea-5: oklch(0.142 0.026 264);
+  --code-bg: color-mix(in oklab, oklch(calc(0.208 + var(--dim)) calc(0.029 * var(--dye)) calc(var(--hue) + 1)), oklch(calc(0.208 + var(--dim)) 0.052 338) calc(var(--warm) * 22%));
+  --sea-1: oklch(calc(0.38 + var(--dim)) calc(0.068 * var(--dye)) calc(var(--hue) - 7));
+  --sea-2: oklch(calc(0.29 + var(--dim)) calc(0.058 * var(--dye)) calc(var(--hue) - 3));
+  --sea-3: oklch(calc(0.225 + var(--dim) * 0.8) calc(0.045 * var(--dye)) calc(var(--hue) - 1));
+  --sea-4: oklch(calc(0.185 + var(--dim) * 0.7) calc(0.036 * var(--dye)) var(--hue));
+  --sea-5: oklch(calc(0.142 + var(--dim) * 0.6) calc(0.026 * var(--dye)) calc(var(--hue) + 2));
+  --sail: color-mix(in oklab, var(--gold) 24%, oklch(0.36 calc(0.05 * var(--dye)) var(--hue)));
+  --sail-line: oklch(0.86 calc(0.074 * var(--shine)) var(--gilt));
+  --hull: var(--sea-5);
+  --hull-line: var(--gold);
+  --sky-high: oklch(calc(0.138 + var(--dim) * 1.6) calc(0.036 * var(--dye)) calc(var(--hue) + 4));
+  --sky-low: color-mix(in oklab, oklch(calc(0.215 + var(--dim) * 1.4) calc(0.05 * var(--dye)) var(--hue)), oklch(0.47 0.115 40) calc(var(--warm) * 78%));
 
-  --astro-code-token-comment: oklch(0.64 0.022 262);
+  --astro-code-token-comment: oklch(calc(0.64 + var(--dim)) 0.022 var(--hue));
   --astro-code-token-keyword: oklch(0.77 0.085 275);
   --astro-code-token-string: oklch(0.82 0.07 84);
   --astro-code-token-string-expression: oklch(0.82 0.07 84);
@@ -80,7 +117,6 @@
   src: url('/blog-docs/fonts/serif-900.woff2') format('woff2');
   font-weight: 900;
   font-display: swap;
-  unicode-range: U+6C89, U+6F5C;
 }
 @font-face {
   font-family: 'Chenqian Latin';
@@ -99,6 +135,20 @@
 @font-face {
   font-family: 'Chenqian Text';
   src: url('/blog-docs/fonts/latin-sans.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  size-adjust: 107%;
+}
+/* 引号、省略号和破折号平时取中文全角字形，英文界面换成西文字形 */
+@font-face {
+  font-family: 'Chenqian Latin Marks';
+  src: url('/blog-docs/fonts/latin-serif-marks.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chenqian Text Marks';
+  src: url('/blog-docs/fonts/latin-sans-marks.woff2') format('woff2');
   font-weight: 400 700;
   font-display: swap;
   size-adjust: 107%;

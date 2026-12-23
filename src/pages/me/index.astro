@@ -1,0 +1,284 @@
+---
+/**
+ * 个人简介：船在水面下了锚，往下滚动就沿着锚链一路潜到海底。
+ * 总水深是全部文章的水深加起来，写得越多，这片海越深。内容在 docs/profile.yml，空着的段落不显示。
+ */
+import Base from '../../layouts/Base.astro'
+import Comments from '../../components/Comments.astro'
+import Plate from '../../components/Plate.astro'
+import T from '../../components/T.astro'
+import { createChart } from '../../lib/chart'
+import { dayTextEn, plural } from '../../lib/i18n'
+import { getPosts, getTerms } from '../../lib/posts'
+import { features, isOutside, linkTo, profile, withBase } from '../../lib/site'
+import { dayText } from '../../lib/voyage'
+
+const posts = await getPosts()
+const total = Math.max(1, Math.round(posts.reduce((sum, p) => sum + p.depth, 0)))
+const waters = (await getTerms('category'))
+  .map((t) => ({ ...t, depth: Math.round(t.posts.reduce((sum, p) => sum + p.depth, 0)) }))
+  .sort((a, b) => b.depth - a.depth)
+const deepest = waters[0]?.depth ?? 1
+const paragraphs = (text: string) => text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+const { name, line, intro, interests, projects, milestones, contacts, ending } = profile
+const chart = createChart({ seed: 'me', width: 1600, height: 960, cell: 16, levels: 8, scale: 2.4, stretch: 1.3, slope: 0.9 })
+/** 海底：三层起伏的山脊 */
+const ridge = (seed: number, base: number, high: number) => {
+  const y = (x: number) => base - high * (0.5 + 0.5 * Math.sin(x * 0.0037 + seed) * Math.cos(x * 0.0021 + seed * 2.3)) - high * 0.16 * Math.sin(x * 0.017 + seed * 5)
+  return Array.from({ length: 81 }, (_, i) => `${i * 20} ${y(i * 20).toFixed(1)}`).join('L')
+}
+/** 按句子换行，放不下时在逗号处断开 */
+const sentences = (text: string) => text.split(/(?<=[。！？.!?])\s*/).filter(Boolean).map((s) => s.split(/(?<=[，、；])/))
+const links = [120, 96, 72, 48, 24, 0]
+---
+<Base title="个人简介" titleEn="The author" description={line.zh || intro.zh} plain>
+  <section class="hero" data-hero aria-labelledby="me-name">
+    <i class="tide" data-tone="sea"></i>
+    <div class="pin" data-hero-pin>
+      <div class="sky">
+        <canvas class="heaven" data-heaven aria-hidden="true"></canvas>
+        <canvas class="air" data-clouds aria-hidden="true"></canvas>
+        <div class="who" data-quote>
+          <img src={linkTo(profile.avatar)} width="88" height="88" alt="" />
+          <h1 id="me-name"><T {...name} /></h1>
+          {line.zh && <p><T {...line} /></p>}
+        </div>
+        {features.ship && <div class="ship" data-ship aria-hidden="true"><canvas></canvas></div>}
+        <canvas class="air veil" data-veil aria-hidden="true"></canvas>
+      </div>
+      <div class="sea sea-zone" data-hero-sea>
+        <svg class="contours" viewBox="0 0 1600 960" preserveAspectRatio="xMidYMid slice" aria-hidden="true">{chart.paths.map((d, i) => <path d={d} class={i % 3 === 0 ? 'major' : undefined} fill-rule="evenodd" />)}</svg>
+        <canvas class="glade" data-glade aria-hidden="true"></canvas>
+        {features.ship && <canvas class="wake" data-wake aria-hidden="true"></canvas>}
+        <p class="cue"><a class="text-link" href="#deep"><T zh={`往下潜 ${total.toLocaleString('en-US')} 米`} en={`Dive ${total.toLocaleString('en-US')} metres`} /></a><span><T zh="我写过的字，每 100 个算 1 米。" en="One metre for every 100 characters I have written." /></span></p>
+      </div>
+      <svg class="surface" data-hero-line aria-hidden="true"><path fill="none" /></svg>
+      {features.ship && <svg class="surface chain" aria-hidden="true"><path class="wire" data-chain /><path class="link" data-chain /><path class="hole" data-chain /></svg>}
+    </div>
+  </section>
+
+  <div class="deep sea-zone" id="deep" data-deep data-total={total}>
+    <canvas class="creatures" data-creatures aria-hidden="true"></canvas>
+    <div class:list={['rope', { loose: !features.ship }]} data-rope aria-hidden="true">
+      <svg class="chain"><line class="wire" x1="50%" x2="50%" y2="100%" /><line class="link" x1="50%" x2="50%" y2="100%" /><line class="hole" x1="50%" x2="50%" y2="100%" /></svg>
+      <div class="bell" data-bell>
+        <svg viewBox="0 0 46 68"><path d="M23 0v9" /><circle cx="23" cy="11" r="3" /><path class="case" d="M8 30a15 15 0 0 1 30 0v18a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6Z" /><circle class="glass" cx="23" cy="33" r="8.5" /><path d="M23 24.500v17M14.500 33h17M11 47h24M14 54v7M32 54v7M10 61h26" /></svg>
+        <p><b><span data-metres>0</span><small><T zh="米" en="m" /></small></b><span data-zone></span></p>
+      </div>
+    </div>
+
+    <div class="column">
+      {intro.zh && (
+        <section class="intro" data-rise>
+          <h2 class="sr"><T zh="自我介绍" en="About me" /></h2>
+          <div data-zh>{paragraphs(intro.zh).map((p) => <p>{p}</p>)}</div>
+          <div data-en lang="en">{paragraphs(intro.en).map((p) => <p>{p}</p>)}</div>
+        </section>
+      )}
+      {!intro.zh && import.meta.env.DEV && <p class="todo">自我介绍还空着，在后台的“个人简介”里写几句，这里就会显示。这行提示只在本地出现。</p>}
+
+      {(interests.length > 0 || waters.length > 0) && (
+        <section aria-labelledby="waters-title">
+          <h2 id="waters-title" data-rise><T zh="量过的水域" en="Waters sounded" /></h2>
+          {interests.length > 0 && <p class="interests" data-rise>{interests.map((w) => <span><T {...w} /></span>)}</p>}
+          <ul class="waters" data-rise>
+            {waters.map((t) => (
+              <li><a href={t.url}>
+                <span class="water"><T zh={t.name} en={t.en.name} /></span>
+                <span class="lead" style={`--w:${Math.max(1.5, (t.depth / deepest) * 100).toFixed(1)}%`}><i></i></span>
+                <span class="far"><b>{t.depth}</b><T zh={` 米，${t.posts.length} 篇`} en={` m, ${plural(t.posts.length, 'post')}`} /></span>
+              </a></li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {projects.length > 0 && (
+        <section aria-labelledby="works-title">
+          <h2 id="works-title" data-rise><T zh="造过的东西" en="Things I have built" /></h2>
+          <div class="works">
+            {projects.map((p) => (
+              <article data-rise>
+                <a class="face" href={linkTo(p.link || p.code || '#')} tabindex="-1" aria-hidden="true" {...(isOutside(p.link || p.code || '') && { target: '_blank', rel: 'noopener noreferrer' })}>
+                  {p.image ? <img src={linkTo(p.image)} alt="" loading="lazy" decoding="async" /> : <Plate title={p.name} category={p.tools?.split(/[,，、]/)[0] ?? ''} width={520} height={340} cell={11} />}
+                </a>
+                <div>
+                  <h3>{p.link || p.code ? <a href={linkTo((p.link || p.code)!)} target="_blank" rel="noopener noreferrer">{p.name}</a> : p.name}{p.year && <small>{p.year}</small>}</h3>
+                  {p.text.zh && <p><T {...p.text} /></p>}
+                  {p.tools && <p class="tools">{p.tools}</p>}
+                  {p.code && p.link && <a class="text-link" href={p.code} target="_blank" rel="noopener noreferrer"><T zh="看代码" en="See the code" /></a>}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {milestones.length > 0 && (
+        <section class="path" aria-labelledby="path-title">
+          <h2 id="path-title" data-rise><T zh="一路过来" en="The way here" /></h2>
+          <ol>
+            {milestones.map((m) => (
+              <li data-rise>
+                <time datetime={m.date}><T zh={dayText(m.date)} en={dayTextEn(m.date)} /></time>
+                <p><T {...m.text} /></p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <section class="floor" aria-labelledby="floor-title">
+        <h2 id="floor-title" data-rise><span data-zh>{sentences(ending.zh || '到底了。').map((s) => <span class="say">{s.map((part) => <span class="say">{part}</span>)}</span>)}</span><span data-en lang="en">{sentences(ending.en || 'This is the seabed.').map((s) => <span class="say">{s} </span>)}</span></h2>
+        <p class="calls" data-rise>
+          {contacts.map((c) => <a class="text-link" href={linkTo(c.link)} {...(isOutside(c.link) && { target: '_blank', rel: 'noopener noreferrer me' })}>{c.name}</a>)}
+          <a class="text-link" href={withBase('/article/')}><T zh={`读我写的 ${posts.length} 篇文章`} en={`Read my ${posts.length} posts`} /></a>
+          <button type="button" class="text-link" data-surface><T zh="浮回水面" en="Back to the surface" /></button>
+        </p>
+      </section>
+      <div class="guest"><Comments path={withBase('/me/')} title={{ zh: '留一句话', en: 'Leave a word' }} /></div>
+    </div>
+
+    <div class="bed" aria-hidden="true">
+      <svg class="ridges" viewBox="0 0 1600 220" preserveAspectRatio="none">
+        {[[1.2, 120, 90], [3.4, 160, 74], [5.1, 200, 52]].map(([seed, base, high], i) => links.map((dip, n) => <path class={`r${i}`} d={`M${ridge(seed, base + dip * 0.34, high)}L1600 220L0 220Z`} style={`--n:${links.length - n}`} />))}
+      </svg>
+      <svg class="anchor" viewBox="0 0 120 150"><circle cx="60" cy="14" r="9" /><path d="M60 23V126M34 40H86" /><path class="flukes" d="M60 134C34 132 16 116 10 90L2 100M10 90L23 98M60 134C86 132 104 116 110 90L118 100M110 90L97 98" /></svg>
+    </div>
+  </div>
+</Base>
+
+<script>import '../../scripts/me'</script>
+
+<style>
+  .hero { --wl: 63%; height: 150svh; margin-top: calc(var(--header) * -1); background: var(--sea-3); }
+  .tide { position: absolute; top: 54svh; }
+  .pin { position: sticky; top: 0; height: 100svh; min-height: 600px; overflow: hidden; background: var(--sea-3); }
+  .sky, .sea { position: absolute; inset: 0; }
+  .sky { background: linear-gradient(var(--sky-high), var(--sky-low) var(--wl), var(--sky-low) 82%, var(--sea-3) 82%); }
+  .heaven { position: absolute; inset: 0 0 auto; width: 100%; height: var(--wl); touch-action: pan-y; }
+  .heaven[data-near] { cursor: grab; }
+  .air { position: absolute; inset: 0 0 auto; width: 100%; height: var(--wl); pointer-events: none; }
+  .veil { height: calc(var(--wl) + 24px); }
+  .glade { position: absolute; left: 0; top: var(--wl); width: 100%; height: calc(100% - var(--wl)); pointer-events: none; }
+  .sea { clip-path: inset(var(--wl) 0 0 0); background: var(--grain), linear-gradient(var(--sea-1) 52%, var(--sea-2) 74%, var(--sea-3)); will-change: clip-path; }
+  .contours { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: linear-gradient(#000 74%, transparent); }
+  .contours path { fill: color-mix(in oklab, var(--sea-5) 7%, transparent); stroke: var(--gold); stroke-opacity: 0.2; stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+  .contours .major { stroke-opacity: 0.46; }
+  .surface { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .surface > path:only-child { stroke: var(--gold); stroke-width: 1.2; }
+  .ship, .wake { --ship: min(43vw, 74svh, 680px); position: absolute; left: 0; top: 0; width: var(--ship); transform-origin: 52% 81.3%; will-change: transform; pointer-events: none; }
+  .ship { view-transition-name: ship; }
+  .ship canvas { display: block; width: 100%; aspect-ratio: 300 / 268; }
+  .wake { aspect-ratio: 300 / 142; transform-origin: 52% 8.5%; }
+
+  .who { position: absolute; left: max(var(--gutter), calc(50vw - 720px + var(--gutter))); bottom: calc(100% - var(--wl) + clamp(36px, 7svh, 84px)); max-width: min(46%, 34rem); }
+  .who img { display: block; border-radius: 50%; box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--mark); }
+  h1 { margin-top: 24px; font-size: clamp(3.4rem, 8.2vw, 7.2rem); line-height: 1.08; letter-spacing: 0.02em; color: var(--ink); }
+  .who p { margin-top: 14px; font-size: clamp(1.05rem, 1.35vw, 1.25rem); color: var(--ink-2); }
+  .cue { position: absolute; left: max(var(--gutter), calc(50vw - 720px + var(--gutter))); bottom: clamp(24px, 5svh, 52px); display: grid; gap: 2px; justify-items: start; }
+  .cue a { font-size: 1.15rem; }
+  .cue span { font-size: 0.94rem; color: var(--ink-3); }
+
+  /* 锚链：一条细线上套着一节节空心的环 */
+  .chain { overflow: visible; }
+  .chain :is(path, line) { fill: none; stroke: var(--gold); stroke-linecap: round; }
+  .chain .wire { stroke-width: 1.3; stroke-opacity: 0.8; }
+  .chain .link { stroke-width: 7; stroke-dasharray: 8 14; }
+  .chain .hole { stroke-width: 4.4; stroke-dasharray: 8 14; stroke: var(--sea-3); }
+
+  .deep { --chain: 63%; position: relative; background: var(--grain), linear-gradient(var(--sea-3), var(--sea-4) 38%, var(--sea-5) 82%); overflow: clip; }
+  .creatures { position: sticky; top: 0; display: block; width: 100%; height: 100svh; margin-bottom: -100svh; pointer-events: none; }
+  .rope { position: absolute; z-index: 1; top: 0; bottom: 118px; left: calc(var(--chain) - 23px); width: 46px; pointer-events: none; }
+  .rope > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .rope.loose > svg { mask-image: linear-gradient(transparent, #000 220px); }
+  .rope .hole { stroke: var(--sea-4); }
+  .bell { position: sticky; top: calc(50svh - 34px); width: 46px; height: 68px; }
+  .bell svg { display: block; width: 46px; height: 68px; fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-linecap: round; }
+  .bell .case { fill: var(--sea-4); }
+  .bell .glass { fill: var(--gold); filter: drop-shadow(0 0 9px var(--gold)); }
+  .bell p { position: absolute; left: 62px; top: 8px; display: grid; gap: 4px; white-space: nowrap; font-size: 0.92rem; line-height: 1.2; color: var(--ink-3); }
+  .bell b { font: italic 400 2.5rem/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
+  .bell small { margin-left: 5px; font: 400 0.95rem var(--sans); color: var(--ink-2); }
+
+  .column { position: relative; width: calc(var(--chain) - 7vw); max-width: 1000px; margin-left: max(0px, calc(50vw - 720px)); padding: clamp(72px, 14svh, 160px) 0 clamp(80px, 12svh, 140px) var(--gutter); }
+  .column > section { padding-bottom: clamp(120px, 24svh, 240px); }
+  h2 { font-size: clamp(2rem, 3.8vw, 3.2rem); line-height: 1.25; }
+  .intro p { max-width: 24em; font: 600 clamp(1.35rem, 2.1vw, 1.9rem)/1.85 var(--serif); text-wrap: pretty; }
+  .intro p + p { margin-top: 1em; }
+  .intro [lang='en'] p { max-width: 30em; line-height: 1.6; }
+  .todo { color: var(--ink-3); }
+
+  .interests { display: flex; flex-wrap: wrap; gap: 4px 34px; margin-top: 28px; font: 600 clamp(1.2rem, 1.9vw, 1.6rem)/1.6 var(--serif); color: var(--mark); }
+  .waters { margin-top: 34px; }
+  .waters a { display: grid; grid-template-columns: 7.4em minmax(0, 1fr) 8.4em; align-items: center; gap: 18px; min-height: 44px; text-decoration: none; }
+  .water { color: var(--ink); }
+  .far { font-size: 0.92rem; color: var(--ink-3); }
+  .far b { font: italic 400 1.28rem/1 var(--serif); font-variant-numeric: lining-nums; color: var(--ink-2); }
+  .lead i { position: relative; display: block; width: var(--w); height: 2px; background: linear-gradient(90deg, color-mix(in oklab, var(--gold) 30%, transparent), var(--gold)); transform-origin: left; transition: scale 1.3s var(--ease); }
+  .lead i::after { content: ''; position: absolute; right: -7px; top: 50%; width: 13px; height: 9px; translate: 0 -50%; background: var(--gold); clip-path: polygon(0 50%, 34% 0, 100% 50%, 34% 100%); }
+  .waters a:hover :is(.water, .far b) { color: var(--mark); }
+
+  .works { display: grid; gap: clamp(44px, 6vw, 80px); margin-top: 44px; }
+  .works article { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(22px, 3vw, 44px); align-items: center; }
+  .face { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 3px; box-shadow: 0 24px 50px -22px var(--sea-5), 0 0 0 1px var(--line); transition: translate 0.5s var(--ease); }
+  .works article:hover .face { translate: 0 -6px; }
+  .face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  h3 { font-size: clamp(1.5rem, 2.3vw, 2rem); }
+  h3 a { text-decoration: none; background: linear-gradient(var(--mark), var(--mark)) 0 100% / 0 1px no-repeat; transition: background-size 0.6s var(--ease); }
+  h3 a:hover { background-size: 100% 1px; }
+  h3 small { margin-left: 14px; font: italic 400 1.1rem var(--serif); color: var(--mark); }
+  .works p { margin-top: 12px; color: var(--ink-2); }
+  .works .tools { font-size: 0.92rem; color: var(--ink-3); }
+
+  /* 经历挂在锚链上，像测深绳上的一个个标记 */
+  .path ol { margin: 40px 0 0; padding: 0; list-style: none; }
+  .path li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: end; min-height: 104px; padding-bottom: 14px; }
+  .path li::before { content: ''; position: absolute; left: 0; right: calc(-7vw + 9px); bottom: 0; height: 1px; background: var(--line); }
+  .path p { font: 600 clamp(1.15rem, 1.7vw, 1.45rem)/1.6 var(--serif); }
+  .path li::after { content: ''; position: absolute; right: calc(-7vw + 5px); bottom: -4px; width: 9px; height: 9px; background: var(--gold); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .path time { order: 1; font: italic 400 1.2rem/1.75 var(--serif); white-space: nowrap; color: var(--mark); }
+
+  .say { display: inline-block; }
+  .calls { display: flex; flex-wrap: wrap; gap: 0 32px; margin-top: 26px; }
+  .calls button { padding: 0; border: 0; background: none; }
+  .column > .floor { padding-bottom: 24px; }
+  .guest { --paper: var(--sea-4); --raise: color-mix(in oklab, var(--sea-3) 80%, transparent); --code-bg: var(--sea-4); }
+  .guest :global(.comments) { margin: 0; padding: clamp(32px, 5vw, 56px) 0 0; }
+
+  .bed { position: relative; height: 220px; }
+  .ridges { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ridges path { fill: color-mix(in oklab, var(--sea-5) calc(60% + var(--i, 0) * 1%), oklch(0.08 0.02 var(--hue))); stroke: var(--gold); stroke-opacity: calc(0.09 * var(--n)); stroke-width: 0.9; vector-effect: non-scaling-stroke; }
+  .anchor { position: absolute; left: calc(var(--chain) - 48px); bottom: 14px; width: 96px; height: 120px; fill: none; stroke: var(--gold); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; rotate: 9deg; transform-origin: 50% 0; }
+
+  :global([data-rising]) [data-rise] { opacity: 0; translate: 0 26px; transition: opacity 0.9s ease, translate 1.1s var(--ease); }
+  :global([data-rising]) [data-rise][data-risen] { opacity: 1; translate: none; }
+  :global([data-rising]) .waters[data-rise]:not([data-risen]) .lead i { scale: 0 1; }
+
+  @media (max-width: 900px) {
+    .hero { --wl: 60%; height: 140svh; }
+    .ship, .wake { --ship: min(76vw, 46svh); }
+    .who { bottom: auto; top: calc(var(--header) + 14px); max-width: calc(100% - var(--gutter) * 2); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; align-items: center; }
+    .who img { width: 62px; height: 62px; }
+    h1 { margin: 0; font-size: clamp(2.7rem, 13vw, 4.4rem); }
+    .who p { grid-column: 1 / -1; }
+    .cue { left: 76px; }
+    .deep { --chain: 32px; }
+    .column { width: auto; margin: 0; padding: 72px var(--gutter) 72px 76px; }
+    .bell { scale: 0.86; }
+    .bell p { left: -14px; top: 74px; padding: 6px 10px 7px; border-radius: 6px; background: color-mix(in oklab, var(--sea-5) 82%, transparent); }
+    .bell b { font-size: 1.5rem; }
+    .bell [data-zone] { display: none; }
+    .works article { grid-template-columns: minmax(0, 1fr); }
+    .waters a { grid-template-columns: 5.2em minmax(0, 1fr) auto; gap: 12px; }
+    .path li { grid-template-columns: minmax(0, 1fr); gap: 2px; min-height: 0; padding: 18px 0; }
+    .path li::before { left: -36px; right: 0; }
+    .path li::after { left: -49px; right: auto; }
+    .path time { order: -1; }
+    .bed { height: 160px; }
+    .rope { bottom: 90px; }
+    .anchor { left: calc(var(--chain) - 32px); width: 64px; height: 80px; bottom: 22px; }
+  }
+  @media (max-width: 480px) { .far :global(span) { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .hero { height: auto; } .pin { position: relative; } :global([data-rising]) [data-rise] { opacity: 1; translate: none; } }
+</style>

@@ -1,0 +1,23 @@
+---
+/** 海况：浪高随等级增大的一小段波浪 */
+import { seaStates, seaStatesEn } from '../lib/geo'
+import T from './T.astro'
+interface Props { sea: number }
+const { sea } = Astro.props
+const W = 64, H = 24
+const points = Array.from({ length: 65 }, (_, i) => {
+  const height = 0.35 + sea * 1.12
+  const x = (i / 64) * W
+  const y = H / 2 + Math.sin(x * 0.36) * height * (0.75 + 0.25 * Math.sin(x * 0.11 + sea))
+  return `${x.toFixed(1)} ${y.toFixed(1)}`
+})
+---
+<span class="swell">
+  <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><path d={`M${points.join('L')}`} /></svg>
+  <span><T zh={seaStates[sea]} en={seaStatesEn[sea]} /><span class="sr"><T zh={`，海况 ${sea} 级`} en={`, sea state ${sea}`} /></span></span>
+</span>
+<style>
+  .swell { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
+  svg { width: 52px; height: 20px; overflow: visible; }
+  path { fill: none; stroke: var(--mark); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+</style>

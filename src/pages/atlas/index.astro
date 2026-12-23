@@ -1,0 +1,251 @@
+---
+import Base from '../../layouts/Base.astro'
+import T from '../../components/T.astro'
+import { dms, moonName, moonPhase, nightOf } from '../../lib/geo'
+import { both, dayTextEn, englishPlace, plural } from '../../lib/i18n'
+import { dayText, getVoyage, type Stop } from '../../lib/voyage'
+import { pageText, withBase } from '../../lib/site'
+
+const { stops, legs, cities, countries, miles, sample } = await getVoyage()
+const { title, intro } = pageText('atlas')
+const wishes = stops.filter((s) => s.kind === 'wish')
+const kinds = { visited: ['去过', 'Visited'], lived: ['住过', 'Lived here'], wish: ['想去', 'Want to go'] }
+const en = stops.map(englishPlace)
+
+/** 星空画哪一晚：最近一次到访；日期只写到年，或者还没去过，就画今晚 */
+const nightDate = (stop: Stop) => stop.visits.findLast((d) => d.length > 4)
+function caption(stop: Stop): [zh: string, en: string] {
+  const date = nightDate(stop)
+  if (!date) return ['今晚九点，那里的天空', 'The sky there at nine tonight']
+  const phase = moonPhase(nightOf(date, stop.lon))
+  return [
+    `${dayText(date)}${date.length === 7 ? '中旬' : ''}，晚上九点的天空，${moonName(phase)}`,
+    `The sky at nine in the evening, ${date.length === 7 ? 'mid ' : ''}${dayTextEn(date)}. ${moonName(phase, 'en')}`
+  ]
+}
+/** 航程的终点，也就是最近停靠的地方；访客的连线接到这里 */
+const port = legs.length ? legs.at(-1)!.stop : stops.findIndex((s) => s.kind !== 'wish')
+const data = {
+  stops: stops.map((s, i) => { const date = nightDate(s); return { city: s.city, en: en[i].city, lat: s.lat, lon: s.lon, kind: s.kind, id: s.id, night: date ? nightOf(date, s.lon) : null } }),
+  route: legs.map((l) => l.stop),
+  dates: legs.map((l) => [dayText(l.date.slice(0, 7)), dayTextEn(l.date.slice(0, 7))]),
+  port
+}
+const years = [...Map.groupBy([...legs].reverse(), (l) => l.date.slice(0, 4))]
+const undated = stops.filter((s) => s.kind !== 'wish' && !s.visits.length)
+const summary = cities ? `去过 ${cities} 座城市，${countries} 个国家，航程 ${miles.toLocaleString('en-US')} 海里。` : '一只可以转动的地球，标着你此刻所在的地方。'
+const summaryEn = cities ? `${plural(cities, 'city', 'cities')} in ${plural(countries, 'country', 'countries')}, ${miles.toLocaleString('en-US')} nautical miles in all.` : 'A globe you can turn, marked with where you are now.'
+---
+<Base title={title.zh} titleEn={title.en} description={summary}>
+  <section class="stage sea-zone" data-tone="sea" data-atlas>
+    <canvas data-globe tabindex="0" role="img" {...both({ 'aria-label': [`可以转动的地球。${summary}方向键转动，加减号缩放。`, `A globe you can turn. ${summaryEn} Use the arrow keys to turn it, and plus or minus to zoom.`] })}></canvas>
+    <span class="here" data-here hidden><i></i><T zh="你在这里" en="You are here" /></span>
+    <div class="panel" data-intro>
+      <h1><T {...title} /></h1>
+      <p class="lead">
+        {cities > 0
+          ? <T {...intro} />
+          : <T zh="我还没有出过港，这张图先量你那里的水深。" en="I have not left harbour yet, so for now the chart sounds the waters near you." />}
+      </p>
+      {cities > 0 && (
+        <dl class="tally">
+          <div><dd class="sounding">{cities}</dd><dt><T zh="座城市" en={cities === 1 ? 'city' : 'cities'} /></dt></div>
+          <div><dd class="sounding">{countries}</dd><dt><T zh="个国家" en={countries === 1 ? 'country' : 'countries'} /></dt></div>
+          {miles > 0 && <div><dd class="sounding">{miles.toLocaleString('en-US')}</dd><dt><T zh="海里航程" en="nautical miles" /></dt></div>}
+        </dl>
+      )}
+      <div class="you" data-you hidden>
+        <p data-you-where></p>
+        <p data-you-far></p>
+      </div>
+      {sample && <p class="sample"><T zh="这里是示例数据，只在本地开发时显示。在后台的“足迹”里添加第一座城市后会自动消失。" en="Sample data, shown only in local development. It goes away once you add a city in the admin." /></p>}
+    </div>
+    {stops.map((stop, i) => (
+      <article class="panel card" data-stop={i} hidden {...both({ 'aria-label': [stop.city, en[i].city] })}>
+        <button type="button" class="back" data-close><T zh="返回海图" en="Back to the chart" /></button>
+        <h2><T zh={stop.city} en={en[i].city} /></h2>
+        <p class="where"><T zh={stop.country} en={en[i].country} /><i>{dms(stop.lat, stop.lon)}</i></p>
+        <p class="when"><T
+          zh={`${kinds[stop.kind][0]}${stop.dates.length > 0 ? `：${stop.dates.slice(-6).map(dayText).join('、')}` : ''}`}
+          en={`${kinds[stop.kind][1]}${stop.dates.length > 0 ? `: ${stop.dates.slice(-6).map(dayTextEn).join(', ')}` : ''}`}
+        /></p>
+        {stop.note && <p class="note" lang="zh-CN">{stop.note}</p>}
+        <figure><canvas class="sky" data-sky></canvas><figcaption><T zh={caption(stop)[0]} en={caption(stop)[1]} /></figcaption></figure>
+        {stop.photos.length > 0 && <div class="photos">{stop.photos.map((src) => <a href={src}><img src={src} {...both({ alt: [`${stop.city}的照片`, `Photo of ${en[i].city}`] })} loading="lazy" decoding="async" /></a>)}</div>}
+        {stop.logs.length > 0 && (
+          <ul class="logs">
+            {stop.logs.slice(0, 5).map((log) => <li><a href={log.url}><time datetime={log.date.toISOString().slice(0, 10)}>{log.date.toISOString().slice(0, 10)}</time><span lang="zh-CN">{log.text || '（图片）'}</span></a></li>)}
+          </ul>
+        )}
+      </article>
+    ))}
+    <div class="controls" data-controls hidden>
+      <button type="button" data-find hidden><T zh="飞到你那里" en="Fly to you" /></button>
+      <button type="button" data-unfold></button>
+      {legs.length > 1 && <button type="button" data-sail></button>}
+      <button type="button" class="round" data-zoom="1.5" {...both({ 'aria-label': ['放大', 'Zoom in'] })}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg></button>
+      <button type="button" class="round" data-zoom="0.667" {...both({ 'aria-label': ['缩小', 'Zoom out'] })}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" /></svg></button>
+    </div>
+    <p class="ticker" data-ticker aria-live="polite"></p>
+    <ul class="key">
+      {stops.length > 0 && (
+        <>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4" class="dot" /></svg><T zh="去过" en="Visited" /></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4" class="dot" /><circle cx="10" cy="10" r="7.5" /></svg><T zh="住过" en="Lived" /></li>
+          <li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="5.6" stroke-dasharray="2.6 2.3" /></svg><T zh="想去" en="Want to go" /></li>
+        </>
+      )}
+      <li><i></i><T zh="此刻是夜晚" en="Night now" /></li>
+    </ul>
+    <script type="application/json" data-chart set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+  </section>
+
+  {stops.length > 0 && (
+    <div class="page">
+      {legs.length > 0 && (
+        <section class="block" aria-labelledby="legs-title">
+          <div class="aside">
+            <h2 id="legs-title"><T zh="航程" en="Passages" /></h2>
+            <p><T zh="按记下的日期先后相连，距离取两城之间的大圆航线。" en="In order of date, with great-circle distances between ports." /></p>
+          </div>
+          <div>
+            {years.map(([year, list]) => (
+              <section class="year">
+                <h3>{year}</h3>
+                <ol>
+                  {list.map((leg) => {
+                    const stop = stops[leg.stop]
+                    return (
+                      <li>
+                        <a href={`#${stop.id}`} data-goto={leg.stop}>
+                          <time datetime={leg.date}>{leg.date.length > 4 && <T zh={dayText(leg.date).replace(/^\d+ 年 /, '')} en={dayTextEn(leg.date).replace(/ \d{4}$/, '')} />}</time>
+                          <strong><T zh={stop.city} en={en[leg.stop].city} /></strong>
+                          <span class="country"><T zh={stop.country} en={en[leg.stop].country} /></span>
+                          <i class="spot">{dms(stop.lat, stop.lon)}</i>
+                          <span class="miles">{leg.miles > 0 && <>{Math.round(leg.miles).toLocaleString('en-US')}<small><T zh=" 海里" en=" nmi" /></small></>}</span>
+                        </a>
+                      </li>
+                    )
+                  })}
+                </ol>
+              </section>
+            ))}
+          </div>
+        </section>
+      )}
+      {([['记不清日子的', 'Dates forgotten', undated], ['还没去的地方', 'Still to see', wishes]] as const).map(([title, titleEn, list]) => list.length > 0 && (
+        <section class="block">
+          <div class="aside"><h2><T zh={title} en={titleEn} /></h2></div>
+          <ul class="names">{list.map((s) => <li><a href={`#${s.id}`} data-goto={stops.indexOf(s)}><T zh={s.city} en={englishPlace(s).city} /><span><T zh={s.country} en={englishPlace(s).country} /></span></a></li>)}</ul>
+        </section>
+      ))}
+      <p class="credit"><T zh="岸线来自 Natural Earth，星官连线来自 Stellarium。" en="Coastlines from Natural Earth, Chinese constellations from Stellarium. " /><a href={withBase('/log/')}><T zh="去看航海日志" en="Read the log" /></a></p>
+    </div>
+  )}
+</Base>
+
+<script>import '../../scripts/atlas'</script>
+
+<style>
+  .stage { position: relative; isolation: isolate; height: 100svh; min-height: 680px; max-height: 1080px; margin-top: calc(var(--header) * -1); overflow: hidden; background: radial-gradient(70% 90% at 68% 46%, var(--sea-3), var(--sea-5)); }
+  .stage::after { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--grain); pointer-events: none; }
+  .stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+  /* 地球放大后不压住左边的文字 */
+  @media (min-width: 901px) { .stage > canvas { mask-image: linear-gradient(90deg, transparent max(16%, 250px), #000 max(36%, 460px)); } }
+  .stage > canvas:active { cursor: grabbing; }
+  .stage > canvas:focus-visible { outline-offset: -4px; }
+
+  .panel { position: absolute; z-index: 2; left: var(--gutter); top: calc(var(--header) + clamp(24px, 9svh, 96px)); width: min(27vw, 380px); min-width: 290px; pointer-events: none; }
+  .panel > :global(*) { pointer-events: auto; }
+  h1 { font-size: clamp(3rem, 6vw, 5.4rem); line-height: 1.1; letter-spacing: 0.04em; }
+  .lead { margin-top: 20px; color: var(--ink-2); }
+  .tally { display: flex; flex-wrap: wrap; gap: 18px 34px; margin-top: 36px; }
+  .tally div { display: flex; flex-direction: column; }
+  .tally dd { font-size: clamp(2.4rem, 3.8vw, 3.4rem); color: var(--mark); }
+  .tally dt { margin-top: 8px; font-size: 0.95rem; color: var(--ink-2); }
+  .you { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--ink-2); }
+  .you[hidden], .controls [hidden] { display: none; }
+  .you p { text-wrap: pretty; }
+  .you p:first-child { font-weight: 600; color: var(--ink); }
+  .sample { margin-top: 30px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.92rem; color: var(--ink-3); }
+
+  .card { top: calc(var(--header) + 12px); bottom: 24px; padding: 4px 14px 24px 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; pointer-events: auto; animation: rise 0.6s var(--ease); }
+  .card[hidden], [data-intro][hidden], .controls[hidden] { display: none; }
+  @keyframes rise { from { opacity: 0; translate: 0 14px; } }
+  .back { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 1px; text-underline-offset: 0.4em; }
+  .back:hover { color: var(--mark); }
+  .card h2 { font-size: clamp(2.4rem, 4vw, 3.5rem); line-height: 1.2; }
+  .where { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 6px; color: var(--ink-2); }
+  .where i, .spot { font-family: var(--serif); font-variant-numeric: lining-nums; color: var(--mark); }
+  .when { margin-top: 10px; color: var(--ink-2); }
+  .note { margin-top: 14px; font: 600 1.12rem/1.75 var(--serif); }
+  figure { margin-top: 22px; }
+  .sky { display: block; width: min(100%, 330px); aspect-ratio: 1; }
+  figcaption { margin-top: 10px; font-size: 0.92rem; color: var(--ink-3); }
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin-top: 22px; }
+  .photos img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
+  .logs { margin-top: 22px; }
+  .logs a { display: grid; gap: 2px; padding: 12px 0; border-top: 1px solid var(--line); text-decoration: none; }
+  .logs time { font: italic 0.98rem var(--serif); color: var(--mark); }
+  .logs span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--ink-2); }
+  .logs a:hover span { color: var(--ink); }
+
+  .controls { position: absolute; z-index: 2; right: var(--gutter); bottom: 22px; display: flex; align-items: center; gap: 8px; }
+  .controls button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--line); border-radius: 22px; background: color-mix(in oklab, var(--sea-5) 72%, transparent); color: var(--ink); transition: border-color 0.2s, color 0.2s; }
+  .controls button:hover { border-color: var(--mark); color: var(--mark); }
+  .controls .round { width: 44px; padding: 0; }
+  .controls svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+  .key { position: absolute; z-index: 2; left: var(--gutter); bottom: 30px; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 0.92rem; color: var(--ink-3); }
+  .key li { display: inline-flex; align-items: center; gap: 6px; }
+  .key svg { width: 18px; height: 18px; fill: none; stroke: var(--mark); stroke-width: 1.3; }
+  .key .dot { fill: var(--mark); stroke: none; }
+  .key i { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(90deg, var(--sea-1) 50%, var(--sea-5) 50%); box-shadow: 0 0 0 1px var(--line); }
+  .stage:has(.card:not([hidden])) .key { display: none; }
+  .ticker { position: absolute; z-index: 2; top: calc(var(--header) + 20px); right: var(--gutter); font: 600 1.3rem var(--serif); color: var(--mark); pointer-events: none; }
+
+  .block { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 28px clamp(32px, 5vw, 88px); }
+  .block + .block { margin-top: clamp(64px, 8vw, 112px); }
+  .aside { align-self: start; }
+  .block .aside h2 { font-size: clamp(1.9rem, 3.2vw, 2.7rem); }
+  .aside p { max-width: 20em; margin-top: 12px; color: var(--ink-2); }
+  .year { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: 20px; }
+  .year + .year { margin-top: 36px; }
+  .year h3 { padding-top: 12px; font: italic 400 1.7rem/1 var(--serif); color: var(--ink-3); }
+  ol { padding: 0; list-style: none; }
+  ol a { display: grid; grid-template-columns: 6.6rem minmax(5rem, 1fr) minmax(4rem, 0.7fr) 11rem 6.4rem; gap: 4px 16px; align-items: baseline; padding: 14px 0; border-top: 1px solid var(--line); text-decoration: none; }
+  ol li:last-child a { border-bottom: 1px solid var(--line); }
+  ol time, .country { color: var(--ink-3); }
+  ol strong { font: 600 1.24rem/1.5 var(--serif); }
+  .spot { font-size: 0.98rem; }
+  .miles { text-align: right; font: italic 1.15rem var(--serif); color: var(--ink-2); }
+  .miles small { font: normal 0.82rem var(--sans); color: var(--ink-3); }
+  ol a:hover strong, .names a:hover { color: var(--mark); }
+  .names { display: flex; flex-wrap: wrap; gap: 6px 40px; }
+  .names a { display: inline-flex; align-items: baseline; gap: 10px; padding: 10px 0; font: 600 1.4rem/1.5 var(--serif); text-decoration: none; }
+  .names span { font: 0.92rem var(--sans); color: var(--ink-3); }
+  .credit { margin-top: clamp(64px, 8vw, 112px); font-size: 0.92rem; color: var(--ink-3); }
+
+  @media (max-width: 1180px) {
+    ol a { grid-template-columns: 6.6rem minmax(0, 1fr) minmax(4rem, 0.6fr) 6.4rem; }
+    ol .spot { display: none; }
+  }
+  @media (max-width: 900px) {
+    .stage { height: auto; min-height: 0; max-height: none; padding: calc(var(--header) + 20px) var(--gutter) 28px; background: linear-gradient(var(--sea-3), var(--sea-5)); }
+    .stage > canvas { position: relative; inset: auto; order: 0; display: block; width: 100vw; height: 100vw; max-height: min(560px, 62svh); scroll-margin-top: 60px; margin: 12px calc(var(--gutter) * -1) 0; }
+    .panel { position: relative; left: auto; top: auto; width: auto; min-width: 0; }
+    .stage { display: flex; flex-direction: column; }
+    [data-intro] { order: -1; }
+    .card { bottom: auto; order: 3; margin-top: 12px; padding: 0; overflow: visible; }
+    .controls { position: relative; right: auto; bottom: auto; order: 1; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+    .key { position: relative; left: auto; bottom: auto; order: 2; justify-content: center; margin-top: 18px; }
+    .ticker { position: relative; top: auto; right: auto; order: -1; min-height: 1.5em; margin: 8px 0 -10px; font-size: 1.1rem; text-align: center; }
+    .tally { margin-top: 22px; }
+    .sky { width: min(100%, 360px); margin: 0 auto; }
+    figcaption { text-align: center; }
+    .block { grid-template-columns: minmax(0, 1fr); }
+    .year { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    ol a { grid-template-columns: 5.6rem minmax(0, 1fr) auto; }
+    ol .country { display: none; }
+  }
+</style>
+<script>import '../../scripts/atlas'</script>

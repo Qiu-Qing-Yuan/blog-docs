@@ -1,8 +1,10 @@
 ---
 import { createChart, hash, random } from '../lib/chart'
 import type { Post } from '../lib/posts'
-import { profile, site } from '../lib/site'
+import { features, site, withBase } from '../lib/site'
 import Sounding from './Sounding.astro'
+import { both } from '../lib/i18n'
+import T from './T.astro'
 
 interface Props { posts: Post[] }
 const { posts } = Astro.props
@@ -13,7 +15,7 @@ const chart = createChart({ seed: 'chen-qian-2', width: W, height: H, cell: 16, 
 const rand = random(hash('soundings'))
 const blocked = [
   { x0: 0, x1: 57, y0: 0, y1: 101 },
-  { x0: 57, x1: 101, y0: 57, y1: 76 },
+  { x0: 57, x1: 101, y0: 51, y1: 76 },
   { x0: 82, x1: 101, y0: 0, y1: 44 }
 ]
 const placed: { x: number; y: number }[] = []
@@ -36,31 +38,39 @@ const soundings = ranked.map((post, i) => {
   <i class="tide" data-tone="sea"></i>
   <div class="pin" data-hero-pin>
     <div class="sky">
-      {profile.quote && <p class="quote">{profile.quote.split(/(?<=[，。])/).map((part) => <span>{part}</span>)}</p>}
-      <h1 class="title" id="hero-name"><span>沉</span><span>潜</span><span class="sr">，{site.tagline}</span></h1>
+      <canvas class="heaven" data-heaven aria-hidden="true"></canvas>
+      <canvas class="air" data-clouds aria-hidden="true"></canvas>
+      {site.quote.zh && <p class="quote" data-zh data-quote>{site.quote.zh.split(/(?<=[，。])/).map((part) => <span>{part}</span>)}</p>}
+      {site.quote.en && <p class="quote-en" data-en lang="en" data-quote>{site.quote.en}</p>}
+      <h1 class="title" id="hero-name">{[...site.name.zh].map((c) => <span>{c}</span>)}<span class="sr">，{site.tagline}</span></h1>
+      {features.ship && <a class="ship" href={withBase('/me/')} data-ship {...both({ 'aria-label': ['登船，看个人简介', 'Come aboard and meet the author'] })}><canvas></canvas><span class="aboard"><T zh="登船看看" en="Come aboard" /></span></a>}
+      <canvas class="air veil" data-veil aria-hidden="true"></canvas>
+      <p class="sky-note" data-sky-note><span data-words></span><button type="button" class="text-link" data-sound></button><button type="button" class="text-link" data-back hidden><T zh="回到此刻" en="Back to now" /></button></p>
     </div>
 
     <div class="sea sea-zone" data-hero-sea>
       <svg class="contours" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         {chart.paths.map((d, i) => <path d={d} class={i % 3 === 0 ? 'major' : undefined} fill-rule="evenodd" />)}
       </svg>
+      <canvas class="glade" data-glade aria-hidden="true"></canvas>
+      {features.ship && <canvas class="wake" data-wake aria-hidden="true"></canvas>}
       <svg class="sea-name" viewBox="0 0 640 150" aria-hidden="true">
         <path id="sea-curve" d="M10 96C130 40 250 40 340 74S540 128 636 62" fill="none" />
         <text><textPath href="#sea-curve" textLength="600">{site.tagline}</textPath></text>
       </svg>
-      <div class="title" aria-hidden="true"><span>沉</span><span>潜</span></div>
+      <div class="title" aria-hidden="true">{[...site.name.zh].map((c) => <span>{c}</span>)}</div>
       <div class="soundings" aria-hidden="true">
         {soundings.map(({ post, x, y }) => (
           <a href={post.url} tabindex="-1" style={`left:${x.toFixed(1)}%;top:${y.toFixed(1)}%`} class={x > 76 ? 'flip' : undefined}>
-            <Sounding depth={post.depth} label={false} /><span class="tip">{post.title}</span>
+            <Sounding depth={post.depth} label={false} /><span class="tip"><T zh={post.title} en={post.en.title} /></span>
           </a>
         ))}
       </div>
       <div class="foot">
-        <p class="lead">{site.description}</p>
-        <p class="links"><a class="text-link" href="#papers">读论文笔记</a><a class="text-link" href="#notes">翻工程笔记</a></p>
+        <p class="lead"><T {...site.about} /></p>
+        <p class="links"><a class="text-link" href="#papers"><T zh="读论文笔记" en="Paper notes" /></a><a class="text-link" href="#notes"><T zh="翻工程笔记" en="Engineering notes" /></a></p>
       </div>
-      <p class="legend">每个数字是一篇文章的水深：每 100 字记 1 米，越长的文章沉得越低。</p>
+      <p class="legend"><T zh="每个数字是一篇文章的水深：每 100 字记 1 米，越长的文章沉得越低。" en="Each number is a post’s depth, one metre for every 100 characters. The longer the post, the deeper it lies." /></p>
     </div>
     <svg class="surface" data-hero-line aria-hidden="true"><path fill="none" /></svg>
   </div>
@@ -70,11 +80,29 @@ const soundings = ranked.map((post, i) => {
   .hero { --wl: 55%; height: 155svh; margin-top: calc(var(--header) * -1); background: var(--sea-3); }
   /* 页头从这里开始换成深色：海面此时已升过页头 */
   .tide { position: absolute; top: 48svh; }
-  .pin { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; background: var(--paper); transition: background-color 0.35s ease; }
+  .pin { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; background: var(--sea-3); }
   .sky, .sea { position: absolute; inset: 0; }
-  .sea { clip-path: inset(var(--wl) 0 0 0); background: var(--grain), radial-gradient(60% 34% at 74% 50%, color-mix(in oklab, var(--sea-1) 74%, var(--foam)) , transparent), linear-gradient(var(--sea-1) 40%, var(--sea-2) 66%, var(--sea-3)); will-change: clip-path; }
+  .sky { background: linear-gradient(var(--sky-high), var(--sky-low) var(--wl), var(--sky-low) 82%, var(--sea-3) 82%); }
+  /* 画布盖住海面以上，再多出一点，浪谷里也有天 */
+  .heaven { position: absolute; inset: 0 0 auto; width: 100%; height: var(--wl); touch-action: pan-y; }
+  .air { position: absolute; inset: 0 0 auto; width: 100%; height: var(--wl); pointer-events: none; }
+  .veil { height: calc(var(--wl) + 24px); }
+  .ship, .wake { --ship: min(27vw, 47svh, 420px); position: absolute; left: 0; top: 0; width: var(--ship); transform-origin: 52% 81.3%; will-change: transform; }
+  .ship { display: block; color: var(--ink); text-decoration: none; view-transition-name: ship; }
+  .ship:focus-visible { outline-offset: -8px; }
+  .ship canvas { display: block; width: 100%; aspect-ratio: 300 / 268; }
+  .wake { aspect-ratio: 300 / 142; transform-origin: 52% 8.5%; pointer-events: none; }
+  .aboard { position: absolute; left: 50%; bottom: calc(100% - 14px); translate: -50% 8px; padding: 4px 14px; font: 600 1rem/1.6 var(--serif); white-space: nowrap; color: var(--on-foam); background: var(--foam); border-radius: 4px; box-shadow: 0 6px 20px color-mix(in oklab, var(--sea-5) 22%, transparent); opacity: 0; transition: opacity 0.25s, translate 0.35s var(--ease); pointer-events: none; }
+  .ship:is(:hover, :focus-visible) .aboard { opacity: 1; translate: -50% 0; }
+  .glade { position: absolute; left: 0; top: var(--wl); width: 100%; height: calc(100% - var(--wl)); pointer-events: none; }
+  .heaven[data-near] { cursor: grab; }
+  .heaven[data-grab] { cursor: grabbing; }
+  .sky-note { position: absolute; left: var(--gutter); top: calc(var(--header) + 14px); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; max-width: calc(100% - var(--gutter) * 2 - 6rem); min-height: 1.6em; font-size: 0.95rem; color: var(--ink-2); pointer-events: none; }
+  .sky-note button { min-height: 32px; padding: 0; border: 0; background: none; font-size: inherit; pointer-events: auto; }
+  .sky-note [hidden], [data-calm] .sky-note { display: none; }
+  .sea { clip-path: inset(var(--wl) 0 0 0); background: var(--grain), radial-gradient(60% 34% at 74% 50%, color-mix(in oklab, var(--sea-1) 78%, var(--foam)), transparent), linear-gradient(var(--sea-1) 40%, var(--sea-2) 66%, var(--sea-3)); will-change: clip-path; }
 
-  .title { position: absolute; top: var(--wl); left: calc(var(--gutter) - 0.04em); display: flex; font: 900 min(27vw, 50svh)/1 var(--serif); letter-spacing: -0.03em; translate: 0 -62%; user-select: none; }
+  .title { position: absolute; top: var(--wl); left: calc(var(--gutter) - 0.04em); display: flex; font: 900 min(27vw, 50svh)/1 var(--serif); letter-spacing: -0.03em; translate: 0 -62%; user-select: none; pointer-events: none; }
   .title span:nth-child(2) { translate: 0 0.17em; }
   .sky .title { color: var(--ink); }
   /* 水下的字略微错位、放大，像折射 */
@@ -82,10 +110,11 @@ const soundings = ranked.map((post, i) => {
 
   .quote { position: absolute; top: calc(var(--header) + clamp(24px, 5svh, 56px)); right: var(--gutter); writing-mode: vertical-rl; font: 600 clamp(1rem, 1.35vw, 1.3rem)/2 var(--serif); letter-spacing: 0.18em; color: var(--ink-2); }
   .quote span { display: block; }
+  .quote-en { position: absolute; top: calc(var(--header) + clamp(16px, 4svh, 44px)); right: var(--gutter); max-width: 19em; font: italic 400 clamp(1.05rem, 1.4vw, 1.35rem)/1.6 var(--serif); text-align: right; text-wrap: balance; color: var(--ink-2); }
   .quote span + span { margin-top: 2.4em; }
 
   .contours { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: linear-gradient(#000 70%, transparent); }
-  .contours path { fill: oklch(0.14 0.04 264 / 0.07); stroke: var(--gold); stroke-opacity: 0.24; stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+  .contours path { fill: color-mix(in oklab, var(--sea-5) 7%, transparent); stroke: var(--gold); stroke-opacity: 0.24; stroke-width: 0.8; vector-effect: non-scaling-stroke; }
   .contours .major { stroke-opacity: 0.6; }
 
   .sea-name { position: absolute; right: 4%; top: 61%; width: 38%; overflow: visible; }
@@ -93,7 +122,7 @@ const soundings = ranked.map((post, i) => {
 
   .soundings a { position: absolute; display: grid; place-items: center; min-width: 36px; min-height: 32px; translate: -50% -50%; font-size: clamp(1.05rem, 1.35vw, 1.35rem); color: var(--gold); text-decoration: none; transition: color 0.2s; }
   .soundings a:hover { color: var(--foam); z-index: 2; }
-  .tip { position: absolute; left: 100%; top: 50%; translate: 4px -50%; padding: 5px 12px; font: 400 0.92rem/1.5 var(--sans); white-space: nowrap; color: oklch(0.24 0.045 264); background: var(--foam); border-radius: 4px; opacity: 0; visibility: hidden; transition: opacity 0.18s; pointer-events: none; }
+  .tip { position: absolute; left: 100%; top: 50%; translate: 4px -50%; padding: 5px 12px; font: 400 0.92rem/1.5 var(--sans); white-space: nowrap; color: var(--on-foam); background: var(--foam); border-radius: 4px; opacity: 0; visibility: hidden; transition: opacity 0.18s; pointer-events: none; }
   .flip .tip { left: auto; right: 100%; translate: -4px -50%; }
   .soundings a:hover .tip { opacity: 1; visibility: visible; }
 
@@ -106,51 +135,24 @@ const soundings = ranked.map((post, i) => {
 
   @media (max-width: 860px) {
     .soundings, .legend { display: none; }
-    .title { font-size: min(43vw, 40svh); }
+    .title { font-size: min(36vw, 40svh); }
+    .ship, .wake { --ship: clamp(118px, 33vw, 280px); }
     .sea-name { left: var(--gutter); right: auto; top: 68%; width: min(78%, 400px); }
     .foot { max-width: calc(100% - var(--gutter) * 2); }
+    /* 英文引文是横排的，窄屏上要让到说明行下面 */
+    .quote-en { top: calc(var(--header) + 104px); max-width: 15em; }
+    :global([data-lang='en']) .sky-note { max-width: calc(100% - var(--gutter) * 2); }
   }
   @media (max-height: 620px) and (min-width: 861px) { .title { font-size: min(24vw, 42svh); } }
   @media (prefers-reduced-motion: reduce) { .hero { height: auto; } .pin { position: relative; } }
 </style>
 
 <script>
-  const hero = document.querySelector<HTMLElement>('[data-hero]')
-  const pin = document.querySelector<HTMLElement>('[data-hero-pin]')
-  const sea = document.querySelector<HTMLElement>('[data-hero-sea]')
-  const line = document.querySelector<SVGPathElement>('[data-hero-line] path')
+  import { compose, render } from '../scripts/heaven'
+  import { float } from '../scripts/sea'
+  import { onWeather } from '../scripts/weather'
 
-  if (hero && pin && sea && line && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const STEPS = 36
-    let visible = true, last = 0, eased = 0
-    const draw = (now: number) => {
-      if (!visible || document.hidden) return
-      requestAnimationFrame(draw)
-      if (now - last < 30) return
-      last = now
-      const w = pin.clientWidth, h = pin.clientHeight
-      const track = hero.offsetHeight - h
-      const target = Math.min(1, Math.max(0, scrollY / Math.max(1, track)))
-      eased += (target - eased) * 0.28
-      // 从 55% 升到画面之外，整页潜入水中
-      const level = h * (0.55 - 0.62 * eased)
-      const swell = 5 + 9 * Math.sin(Math.min(1, eased * 1.4) * Math.PI)
-      const t = now / 1000
-      const points: string[] = []
-      for (let i = 0; i <= STEPS; i++) {
-        const x = (i / STEPS) * w
-        const y = level + Math.sin(x * 0.0062 + t * 0.9) * swell + Math.sin(x * 0.0147 - t * 1.25) * swell * 0.42
-        points.push(`${x.toFixed(0)}px ${y.toFixed(1)}px`)
-      }
-      sea.style.clipPath = `polygon(${points.join(',')},100% 100%,0 100%)`
-      line.setAttribute('d', 'M' + points.map((p) => p.replaceAll('px', '')).join('L'))
-    }
-    new IntersectionObserver(([entry]) => {
-      const was = visible
-      visible = entry.isIntersecting
-      if (visible && !was) requestAnimationFrame(draw)
-    }).observe(hero)
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && visible) requestAnimationFrame(draw) })
-    requestAnimationFrame(draw)
-  }
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!
+  onWeather(compose)
+  float({ hero, level: 0.55, at: (w) => (w < 861 ? 0.835 : 0.755), onFrame: (now) => render(now) })
 </script>

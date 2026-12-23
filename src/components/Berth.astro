@@ -1,0 +1,75 @@
+---
+/**
+ * 首页海面下的第一段：最近停靠在哪座城市、最近一条日志，以及访客离那里多远。
+ * 还没有足迹和日志时，只在推算出访客位置后出现，写访客自己在哪。脚本在 src/scripts/berth.ts
+ */
+import { dms } from '../lib/geo'
+import { both, englishPlace } from '../lib/i18n'
+import { features, withBase } from '../lib/site'
+import { getVoyage } from '../lib/voyage'
+import Moon from './Moon.astro'
+import Swell from './Swell.astro'
+import T from './T.astro'
+
+const { logs, stops, legs, cities, countries } = await getVoyage()
+const log = logs[0]
+const index = legs.length ? legs.at(-1)!.stop : stops.findIndex((s) => s.kind !== 'wish')
+const stop = stops[index]
+const day = log?.date.toISOString().slice(0, 10)
+const data = { port: index, stops: stops.map((s) => ({ city: s.city, en: englishPlace(s).city, lat: s.lat, lon: s.lon, kind: s.kind })) }
+---
+<section class="berth sea-zone" data-berth hidden={!log && !stop} {...both({ 'aria-label': ['近况', 'Lately'] })}>
+  <div class="wrap">
+    <a class="map" href={withBase('/atlas/')} tabindex="-1" aria-hidden="true" data-berth-map><canvas></canvas><span class="here" data-here hidden><i></i><T zh="你" en="You" /></span></a>
+    <div class="text">
+      {stop && <h2><T zh="最近停靠在" en="Last port of call" /><strong><T zh={stop.city} en={englishPlace(stop).city} /></strong></h2>}
+      {stop && <p class="spot">{dms(stop.lat, stop.lon)}</p>}
+      {!stop && log && <h2><T zh="最近的日志" en="Latest log entry" /></h2>}
+      {!stop && !log && <h2 class="yours" data-yours></h2>}
+      <p class="from" data-from hidden></p>
+      {log && (
+        <a class="log" href={log.url}>
+          <p class="words" lang="zh-CN">{log.text || '（一张照片）'}</p>
+          <p class="meta"><time datetime={day}>{day}</time><Moon time={log.date.getTime() - 8 * 3_600_000} />{log.sea != null && <Swell sea={log.sea} />}</p>
+        </a>
+      )}
+      <p class="links">
+        {log && <a class="text-link" href={withBase('/log/')}><T zh="翻航海日志" en="Read the log" /></a>}
+        <a class="text-link" href={withBase('/atlas/')}>
+          {cities
+            ? <T zh={`看去过的 ${cities} 座城市${countries > 1 ? `，${countries} 个国家` : ''}`} en={`See ${cities} ${cities > 1 ? 'cities' : 'city'}${countries > 1 ? ` in ${countries} countries` : ''}`} />
+            : <T zh="在海图上看" en="See it on the chart" />}
+        </a>
+        {features.visits && <a class="text-link" href={withBase('/visits/')} data-callers><T zh="还有谁来过" en="Who else came by" /></a>}
+      </p>
+    </div>
+  </div>
+  <script type="application/json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+</section>
+
+<script>import '../scripts/berth'</script>
+
+<style>
+  .berth { background: var(--grain), var(--sea-3); }
+  .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 7vw, 120px); align-items: center; max-width: 1440px; margin: 0 auto; padding: clamp(56px, 7vw, 104px) var(--gutter) clamp(8px, 2vw, 32px); }
+  .map { position: relative; order: 1; display: block; width: min(100%, 420px); aspect-ratio: 1; justify-self: end; transition: scale 0.6s var(--ease); }
+  .map:hover { scale: 1.03; }
+  canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+  h2 { font-size: 1.15rem; font-weight: 600; letter-spacing: 0.06em; color: var(--mark); }
+  h2 strong { display: block; margin-top: 10px; font-size: clamp(2.6rem, 5.4vw, 4.6rem); line-height: 1.15; letter-spacing: 0.02em; color: var(--ink); }
+  /* 访客的城市名可能不在标题字体里，用正文字体；大字留给坐标 */
+  .yours { font-family: var(--sans); letter-spacing: 0; }
+  .yours :global(strong) { display: block; margin-top: 12px; font: italic 400 clamp(2.4rem, 5vw, 4.4rem)/1.12 var(--serif); font-variant-numeric: lining-nums; color: var(--ink); }
+  .yours :global(strong span) { display: block; }
+  .spot { margin-top: 10px; font: italic 1.1rem var(--serif); font-variant-numeric: lining-nums; color: var(--mark); }
+  .from { margin-top: 14px; color: var(--ink-2); }
+  .log { display: block; max-width: 36rem; margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); text-decoration: none; }
+  .words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; font-size: 1.14rem; line-height: 1.85; }
+  .log:hover .words { text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 1px; text-underline-offset: 0.35em; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 12px; color: var(--ink-3); }
+  .links { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 20px; }
+  @media (max-width: 760px) {
+    .wrap { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .map { order: 0; width: min(82%, 330px); justify-self: center; }
+  }
+</style>

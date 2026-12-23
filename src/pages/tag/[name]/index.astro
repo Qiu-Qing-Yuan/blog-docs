@@ -1,18 +1,21 @@
 ---
 import Base from '../../../layouts/Base.astro'
+import ArchiveTabs from '../../../components/ArchiveTabs.astro'
 import PageHead from '../../../components/PageHead.astro'
 import PostRow from '../../../components/PostRow.astro'
+import T from '../../../components/T.astro'
+import { plural } from '../../../lib/i18n'
 import { getTerms, type Term } from '../../../lib/posts'
-import { withBase } from '../../../lib/site'
 export async function getStaticPaths() {
   return (await getTerms('tag')).map((term) => ({ params: { name: term.slug }, props: { term } }))
 }
 interface Props { term: Term }
 const { term } = Astro.props
 ---
-<Base title={`${term.name} · 标签`} description={term.description || `标签“${term.name}”下的 ${term.posts.length} 篇文章`}>
-  <PageHead title={term.name}>
-    <p>{[term.description, `共 ${term.posts.length} 篇`].filter(Boolean).join('，')}。<a href={withBase('/tag/')}>查看全部标签</a></p>
+<Base title={`${term.name} · 标签`} titleEn={`${term.en.name} · Tags`} description={term.description || `标签“${term.name}”下的 ${term.posts.length} 篇文章`}>
+  <PageHead title={term.name} en={term.en.name}>
+    <ArchiveTabs slot="before" />
+    <p><T zh={`${[term.description, `共 ${term.posts.length} 篇`].filter(Boolean).join('，')}。`} en={`${term.en.description ? `${term.en.description}, ` : ''}${plural(term.posts.length, 'post')}.`} /></p>
   </PageHead>
   <div class="page">
     <ul class="rows">{term.posts.map((post) => <PostRow post={post} excerpt heading="h2" />)}</ul>

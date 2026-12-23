@@ -1,6 +1,7 @@
 ---
+import { both } from '../lib/i18n'
 interface Props { depth: number; label?: boolean }
 const { depth, label = true } = Astro.props
 const [whole, tenth] = depth.toFixed(1).split('.')
 ---
-<span class="sounding" role={label ? 'img' : undefined} aria-label={label ? `水深 ${depth} 米` : undefined}>{whole}{tenth !== '0' && depth < 100 && <sub>{tenth}</sub>}</span>
+<span class="sounding" role={label ? 'img' : undefined} {...(label ? both({ 'aria-label': [`水深 ${depth} 米`, `${depth} metres deep`] }) : {})}>{whole}{tenth !== '0' && depth < 100 && <sub>{tenth}</sub>}</span>

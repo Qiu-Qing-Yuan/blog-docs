@@ -1,0 +1,48 @@
+---
+/** 漂流瓶：捞起来是随机一篇旧文章 */
+import { getPosts } from '../lib/posts'
+import T from './T.astro'
+const posts = (await getPosts()).map((p) => [p.url, p.title, p.dateText, p.en.title])
+---
+<section class="bottle" data-bottle hidden>
+  <svg viewBox="0 0 120 60" aria-hidden="true">
+    <g class="float"><path d="M22 32c0-6 5-9 11-9h34c6 0 8-4 13-4h9v14h-9c-5 0-7-4-13-4" /><path d="M22 32c0 6 5 9 11 9h34c6 0 8-4 13-4" /><path d="M91 18h5v16h-5zM38 28l20 1-1 8-20-1z" /></g>
+    <path class="water" d="M0 46c10-5 20-5 30 0s20 5 30 0 20-5 30 0 20 5 30 0M10 55c10-4 18-4 27 0s18 4 27 0 18-4 27 0" />
+  </svg>
+  <div>
+    <p data-note><T zh="海面上漂来一只瓶子，里面塞着一篇旧文章。" en="A bottle drifts by with an old post inside." /></p>
+    <p class="acts"><button type="button" class="text-link" data-fish><T zh="捞起来看看" en="Fish it out" /></button><a class="text-link" data-open hidden><T zh="打开它" en="Open it" /></a></p>
+  </div>
+  <script type="application/json" set:html={JSON.stringify(posts).replace(/</g, '\\u003c')} />
+</section>
+<style>
+  .bottle { display: flex; align-items: center; gap: clamp(20px, 4vw, 48px); margin-top: clamp(56px, 8vw, 104px); }
+  .bottle[hidden], [data-open][hidden] { display: none; }
+  svg { flex: none; width: 132px; fill: none; stroke: var(--mark); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .float { transform-origin: 60px 40px; animation: bob 5s ease-in-out infinite alternate; }
+  @keyframes bob { from { transform: rotate(-9deg) translateY(2px); } to { transform: rotate(-3deg) translateY(-3px); } }
+  p { font: 600 1.16rem/1.7 var(--serif); }
+  .acts { display: flex; gap: 26px; font: 1rem var(--sans); }
+  button { padding: 0; border: 0; background: none; }
+  @media (max-width: 520px) { svg { width: 96px; } }
+</style>
+<script>
+  import { words } from '../scripts/lang'
+  const box = document.querySelector<HTMLElement>('[data-bottle]')!
+  const posts: [url: string, title: string, date: string, en: string][] = JSON.parse(box.querySelector('script')!.textContent!)
+  const note = box.querySelector<HTMLElement>('[data-note]')!
+  const fish = box.querySelector<HTMLButtonElement>('[data-fish]')!
+  const link = box.querySelector<HTMLAnchorElement>('[data-open]')!
+  let last = -1
+  fish.addEventListener('click', () => {
+    let next = Math.floor(Math.random() * posts.length)
+    if (next === last) next = (next + 1) % posts.length
+    last = next
+    const [url, title, date, en] = posts[next]
+    note.replaceChildren(...words(`${date} 封好的：《${title}》`, `Sealed on ${date}: ${en}`))
+    link.href = url
+    link.hidden = false
+    fish.replaceChildren(...words('扔回去，再捞一只', 'Throw it back and try again'))
+  })
+  box.hidden = posts.length < 2
+</script>

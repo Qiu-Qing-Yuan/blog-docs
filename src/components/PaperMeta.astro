@@ -1,25 +1,26 @@
 ---
 import type { Post } from '../lib/posts'
-import { scores } from '../lib/site-info'
+import { scores, scoresEn } from '../lib/site-info'
+import T from './T.astro'
 interface Props { post: Post; compact?: boolean }
 const { post, compact = false } = Astro.props
 const { paper, difficulty, rating } = post.entry.data
-const marks = [['难度', difficulty, scores.difficulty], ['推荐', rating, scores.rating]] as const
+const marks = [['难度', 'Difficulty', difficulty, scores.difficulty, scoresEn.difficulty], ['推荐', 'Rating', rating, scores.rating, scoresEn.rating]] as const
 ---
 {paper && (
   <dl class="paper">
-    {!compact && <div><dt>论文</dt><dd class="paper-title" lang="en">{paper.title}</dd></div>}
-    {paper.authors && <div><dt>作者</dt><dd>{paper.authors}</dd></div>}
-    {(paper.venue || paper.year) && <div><dt>发表</dt><dd>{[paper.venue, paper.year].filter(Boolean).join(' ')}</dd></div>}
-    {marks.map(([name, value, labels]) => value && (
-      <div><dt>{name}</dt><dd>{labels[value - 1]}<span class="scale" role="img" aria-label={`${value} / 5`}>{[1, 2, 3, 4, 5].map((n) => <i class:list={{ on: n <= value }} />)}</span></dd></div>
+    {!compact && <div><dt><T zh="论文" en="Paper" /></dt><dd class="paper-title" lang="en">{paper.title}</dd></div>}
+    {paper.authors && <div><dt><T zh="作者" en="Authors" /></dt><dd>{paper.authors}</dd></div>}
+    {(paper.venue || paper.year) && <div><dt><T zh="发表" en="Published" /></dt><dd>{[paper.venue, paper.year].filter(Boolean).join(' ')}</dd></div>}
+    {marks.map(([name, en, value, labels, labelsEn]) => value && (
+      <div><dt><T zh={name} en={en} /></dt><dd><T zh={labels[value - 1]} en={labelsEn[value - 1]} /><span class="scale" role="img" aria-label={`${value} / 5`}>{[1, 2, 3, 4, 5].map((n) => <i class:list={{ on: n <= value }} />)}</span></dd></div>
     ))}
   </dl>
 )}
 {paper && (paper.pdf || paper.code) && (
   <p class="paper-links">
-    {paper.pdf && <a class="text-link" href={paper.pdf} target="_blank" rel="noopener noreferrer">阅读原文</a>}
-    {paper.code && <a class="text-link" href={paper.code} target="_blank" rel="noopener noreferrer">查看代码</a>}
+    {paper.pdf && <a class="text-link" href={paper.pdf} target="_blank" rel="noopener noreferrer"><T zh="阅读原文" en="Read the paper" /></a>}
+    {paper.code && <a class="text-link" href={paper.code} target="_blank" rel="noopener noreferrer"><T zh="查看代码" en="See the code" /></a>}
   </p>
 )}
 <style>

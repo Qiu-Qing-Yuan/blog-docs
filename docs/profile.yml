@@ -1,25 +1,62 @@
-author: 沉潜
-authorAvatar: /images/logo.png
-motto: 沉心潜研，探索 AI/ML/NLP/CV 前沿
-# 首页竖排引文
-quote: 操千曲而后晓声，观千剑而后识器。
-# 页脚链接
-socialLinks:
-  - name: GitHub
-    link: https://github.com/Qiu-Qing-Yuan
-  - name: 本站源码
-    link: https://github.com/Qiu-Qing-Yuan/blog-docs
-# 学术工具
-tools:
-  - name: arXiv 论文库
-    link: https://arxiv.org/
-  - name: Papers with Code
-    link: https://paperswithcode.com/
-  - name: Google Scholar
-    link: https://scholar.google.com/
-  - name: Semantic Scholar
-    link: https://www.semanticscholar.org/
-  - name: Connected Papers
-    link: https://www.connectedpapers.com/
-  - name: Hugging Face
-    link: https://huggingface.co/
+# 个人简介，在后台的“个人简介”里修改。空着的部分不会显示在页面上。
+
+name: { zh: 沉潜, en: Chenqian }
+avatar: /images/logo.png
+# 名字下面的一句话
+line:
+  zh: 沉心潜研，探索 AI/ML/NLP/CV 前沿
+  en: Reading closely at the edge of AI, ML, NLP and CV
+
+# 自我介绍，可以分几段，段落之间空一行
+intro:
+  zh: |-
+    我读人工智能方向的论文，把问题、方法和自己的理解写下来，也记录部署、运维和开发里解决过的问题。
+
+    “沉潜”两个字，是说沉下心来，往深处去。
+  en: |-
+    I read papers on artificial intelligence and write down the problem, the method and what I make of them. I also keep notes on problems solved while deploying, running and building things.
+
+    The name Chenqian means settling down and going deep.
+
+# 关注的方向
+interests:
+  - { zh: 自然语言处理, en: Natural language processing }
+  - { zh: 深度学习, en: Deep learning }
+  - { zh: 计算机视觉, en: Computer vision }
+  - { zh: 强化学习, en: Reinforcement learning }
+  - { zh: 机器学习, en: Machine learning }
+
+projects:
+  - name: Paper Insight
+    link: https://paper-insight-seven.vercel.app/
+    code: https://github.com/Qiu-Qing-Yuan/paper-insight
+    year: "2026"
+    text:
+      zh: 汇集 ACL、ICML、EMNLP、NeurIPS 等顶会论文的分析平台，可以浏览、搜索，看词云和统计图表。
+      en: A platform that gathers papers from ACL, ICML, EMNLP, NeurIPS and other conferences, with browsing, search, word clouds and charts.
+    tools: Vue 3, TypeScript, ECharts, Express
+  - name: 沉潜
+    link: https://qiu-qing-yuan.github.io/blog-docs/
+    code: https://github.com/Qiu-Qing-Yuan/blog-docs
+    year: "2022"
+    text:
+      zh: 就是你正在看的这个网站。水深、海图、天光和这艘船，都是在浏览器里现算现画的。
+      en: The site you are reading. The depths, the chart, the daylight and this ship are all worked out and drawn in your browser.
+    tools: Astro, TypeScript, Canvas
+
+# 经历，从新到旧
+milestones:
+  - date: 2026-05
+    text: { zh: Paper Insight 上线, en: Launched Paper Insight }
+  - date: 2024-12
+    text: { zh: 写下第一篇论文笔记，读的是 Attention Is All You Need, en: "Wrote the first paper note, on Attention Is All You Need" }
+  - date: 2022-11
+    text: { zh: 建起这个博客, en: Started this blog }
+
+contacts:
+  - { name: GitHub, link: https://github.com/Qiu-Qing-Yuan }
+
+# 海底的一句话
+ending:
+  zh: 到底了。上去换口气，或者留句话再走。
+  en: This is the seabed. Go up for air, or leave a word before you go.

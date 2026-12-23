@@ -3,11 +3,12 @@ import type { APIRoute } from 'astro'
 import sharp from 'sharp'
 import { createPlate, GOLD } from '../../lib/chart'
 import { getPosts } from '../../lib/posts'
+import { site } from '../../lib/site'
 
 export async function getStaticPaths() {
   const posts = await getPosts()
   return [
-    { params: { slug: 'site' }, props: { title: '沉潜', category: 'NLP' } },
+    { params: { slug: 'site' }, props: { title: site.name.zh, category: 'NLP' } },
     ...posts.map((p) => ({ params: { slug: p.id }, props: { title: p.title, category: p.categories[0] ?? '' } }))
   ]
 }

@@ -1,0 +1,87 @@
+# 老文章的英文标题和摘要，在后台的“英文翻译”里修改；界面切到英文时使用。
+# 新文章的英文写在文章自己的“发布设置”里。没有翻译的文章，英文界面会显示中文原名。
+# 不写进老文章的文件里，是因为改动文件会改变它的“最后更新”日期。
+
+# 左边是 docs/posts 下的文件路径，不带 .md
+posts:
+  ai/nlp/attention-is-all-you-need:
+    title: "Reading notes: Attention Is All You Need"
+    excerpt: The paper introduces the Transformer, built entirely on attention with no recurrence or convolution. It set the best results of its time in machine translation and became the base for BERT, GPT and other large models.
+  design-pattern/README:
+    title: The 23 design patterns in Java
+    excerpt: Design patterns are proven solutions to problems that keep coming up in software design. This post covers UML, the design principles and each of the 23 patterns.
+  devops/docker/install:
+    title: Installing Docker on CentOS 7
+    excerpt: Docker packs an application and everything it needs into a portable container. Here are the install steps and the commands used most.
+  devops/gitlab/README:
+    title: GitLab, GitHub and Gitee compared
+    excerpt: GitLab is a web-based Git server with a wiki and issue tracking. How it differs from GitHub and Gitee.
+  devops/nginx/README:
+    title: What nginx is and how it performs
+    excerpt: nginx is a fast HTTP server and reverse proxy. Its strengths and weaknesses, and how it compares with Tomcat and Apache.
+  devops/nginx/cache:
+    title: Caching with nginx
+    excerpt: How a web cache sits between browsers and the application server, how negotiated and forced caching work, and how to configure both.
+  devops/nginx/gzip:
+    title: Compressing assets with nginx gzip
+    excerpt: Gzip can shrink CSS, JavaScript, XML and HTML to 30% of their size or less. What each setting does and how to turn it on.
+  devops/nginx/install:
+    title: Three ways to install nginx, and adding modules
+    excerpt: Installing nginx on Linux with yum, from source, and with Docker.
+  devops/nginx/kill:
+    title: Why killed nginx processes keep coming back
+    excerpt: The master process starts a new worker whenever one dies, so killing workers never ends. Two ways to stop nginx properly.
+  devops/nginx/location:
+    title: How nginx matches location blocks
+    excerpt: Prefix and regular expression locations, and the order nginx checks them in.
+  devops/nginx/log:
+    title: nginx logging in detail
+    excerpt: How to set up the access log and the error log, and how to define your own format.
+  devops/redis/README:
+    title: Ways to install Redis
+    excerpt: Redis is an in-memory key-value store that can also save to disk. Installing it with yum and from source, with the main settings and commands.
+  linux/command:
+    title: Everyday Linux commands
+    excerpt: A reference for the commands I look up most, covering system information, files, processes, ports and logs.
+  linux/nohup:
+    title: Running jobs in the background with nohup
+    excerpt: Keep a process running after you log out, and send its output to a file.
+  mysql/install:
+    title: Ways to install MySQL
+    excerpt: Installing MySQL 8 with Docker and by other routes, including the config files and data folders.
+  node/README:
+    title: Ways to install Node.js
+    excerpt: Installing Node.js from the installer and with nvm, plus the npm commands you need.
+  node/pm2:
+    title: Deploying with PM2
+    excerpt: PM2 keeps Node processes running, watches them and spreads the load. The deployment steps and everyday commands.
+  node/tools:
+    title: Handy Node.js helpers
+    excerpt: Small helpers for Node.js that save time and avoid common traps.
+  nuxt/README:
+    title: Starting a Nuxt project
+    excerpt: Nuxt.js is a framework for server-rendered Vue apps. Creating a project, proxying requests, shared styles and other common settings.
+  nuxt/deploy:
+    title: Deploying a Nuxt project
+    excerpt: Deploying Nuxt with server rendering on or off, using nohup or PM2.
+  other/algoliaSearch:
+    title: Adding Algolia search to a VuePress blog
+    excerpt: Algolia is a hosted search service that answers in milliseconds. How to connect it and crawl the site.
+  other/blogDocs:
+    title: Building a blog with VuePress
+    excerpt: What I ran into while building the first version of this blog on VuePress 2.
+  other/firends:
+    title: Friends
+    excerpt: Good blogs built with VuePress. New links are welcome.
+  other/githubPages:
+    title: Deploying to GitHub Pages and mirroring to Gitee
+    excerpt: Using GitHub Actions to deploy a static site to GitHub Pages and keep a copy on Gitee Pages.
+  other/hotlinking:
+    title: Getting around referer-based hotlink protection
+    excerpt: Some sites block embedded resources by checking the referer. How to handle that from HTML.
+  other/internetResource:
+    title: Useful tools and resources
+    excerpt: Links to image libraries, music, reading and online tools.
+  other/walineServer:
+    title: Hosting the Waline server yourself
+    excerpt: Waline is a simple, safe comment system with its own server. How to deploy that server on your own machine.

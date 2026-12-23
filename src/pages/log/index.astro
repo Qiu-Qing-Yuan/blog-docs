@@ -1,0 +1,41 @@
+---
+import '../../styles/prose.css'
+import Base from '../../layouts/Base.astro'
+import Bottle from '../../components/Bottle.astro'
+import LogEntry from '../../components/LogEntry.astro'
+import PageHead from '../../components/PageHead.astro'
+import SeaRecord from '../../components/SeaRecord.astro'
+import T from '../../components/T.astro'
+import { fill, pageText, withBase } from '../../lib/site'
+import { getVoyage } from '../../lib/voyage'
+
+const { logs, stops, sample } = await getVoyage()
+const { title, intro } = pageText('log')
+const about = fill(intro, { count: logs.length })
+const years = [...Map.groupBy(logs, (l) => l.date.toISOString().slice(0, 4))]
+---
+<Base title={title.zh} titleEn={title.en} description={logs.length ? `随手记下的 ${logs.length} 条日志。${logs[0].text.slice(0, 80)}` : '还没有日志。'} noindex={!logs.length}>
+  <PageHead title={title.zh} en={title.en} bare>
+    {logs.length > 0
+      ? <p><T zh={about.zh} en={`${about.en} `} />{stops.length > 0 && <a href={withBase('/atlas/')}><T zh="去看海图" en="See the chart" /></a>}</p>
+      : <p class="empty"><T zh="还没有出过港，第一条日志写下后会出现在这里。" en="Still in harbour. The first entry will appear here." /></p>}
+    {sample && <p><T zh="这里是示例数据，只在本地开发时显示。在后台写下第一条日志后会自动消失。" en="Sample data, shown only in local development. It goes away once you write an entry in the admin." /></p>}
+    {logs.some((l) => l.sea != null) && <SeaRecord logs={logs} />}
+  </PageHead>
+  <div class="page">
+    {years.map(([year, list]) => (
+      <section class="year">
+        <h2>{year}</h2>
+        <div>{list.map((log) => <LogEntry log={log} />)}</div>
+      </section>
+    ))}
+    <Bottle />
+  </div>
+</Base>
+<style>
+  .empty { padding-bottom: 48px; }
+  .year { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 24px; }
+  .year + .year { margin-top: 48px; }
+  h2 { position: sticky; top: calc(var(--header) + 20px); align-self: start; padding-top: 24px; font: italic 400 2.3rem/1.1 var(--serif); color: var(--ink-3); }
+  @media (max-width: 1000px) { .year { grid-template-columns: minmax(0, 1fr); gap: 8px; } h2 { position: static; } }
+</style>

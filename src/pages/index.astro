@@ -1,19 +1,23 @@
 ---
 import Base from '../layouts/Base.astro'
+import Berth from '../components/Berth.astro'
 import Hero from '../components/Hero.astro'
 import PaperMeta from '../components/PaperMeta.astro'
 import PostRow from '../components/PostRow.astro'
+import T from '../components/T.astro'
 import Volume from '../components/Volume.astro'
 import { getPosts, getTerms, pinnedFirst } from '../lib/posts'
-import { withBase } from '../lib/site'
+import { fill, pageText, withBase } from '../lib/site'
 
 const posts = await getPosts()
 const [lead, ...papers] = posts.filter((p) => p.research)
 const notes = pinnedFirst(posts.filter((p) => !p.research))
+const texts = { papers: pageText('papers'), notes: pageText('notes') }
 const areas = (await getTerms('category')).filter((c) => c.posts.some((p) => !p.research))
 ---
 <Base plain>
   <Hero posts={posts} />
+  <Berth />
 
   <section class="papers sea-zone" id="papers" aria-labelledby="papers-title">
     <div class="wrap">
@@ -21,9 +25,9 @@ const areas = (await getTerms('category')).filter((c) => c.posts.some((p) => !p.
         <article class="lead">
           <a class="cover" href={lead.url} tabindex="-1" aria-hidden="true"><Volume post={lead} /></a>
           <div class="text">
-            <h2 id="papers-title">论文笔记</h2>
-            <h3><a href={lead.url}>{lead.title}</a></h3>
-            <p class="excerpt">{lead.excerpt}</p>
+            <h2 id="papers-title"><T {...texts.papers.title} /></h2>
+            <h3><a href={lead.url}><T zh={lead.title} en={lead.en.title} /></a></h3>
+            <p class="excerpt"><T zh={lead.excerpt} en={lead.en.excerpt} /></p>
             <PaperMeta post={lead} compact />
           </div>
         </article>
@@ -31,7 +35,7 @@ const areas = (await getTerms('category')).filter((c) => c.posts.some((p) => !p.
       {papers.length > 0 && (
         <ul class="shelf">
           {papers.slice(0, 5).map((post) => (
-            <li><a href={post.url}><Volume post={post} size="small" /><strong>{post.title}</strong><time datetime={post.dateText}>{post.dateText}</time></a></li>
+            <li><a href={post.url}><Volume post={post} size="small" /><strong><T zh={post.title} en={post.en.title} /></strong><time datetime={post.dateText}>{post.dateText}</time></a></li>
           ))}
         </ul>
       )}
@@ -41,15 +45,15 @@ const areas = (await getTerms('category')).filter((c) => c.posts.some((p) => !p.
   <section class="notes sea-zone" id="notes" aria-labelledby="notes-title">
     <div class="wrap split">
       <div class="aside">
-        <h2 id="notes-title">工程笔记</h2>
-        <p>部署、运维和开发里踩过的坑，共 {notes.length} 篇。</p>
+        <h2 id="notes-title"><T {...texts.notes.title} /></h2>
+        {texts.notes.intro.zh && <p><T {...fill(texts.notes.intro, { count: notes.length })} /></p>}
         <ul class="areas">
-          {areas.map((c) => <li><a href={c.url}>{c.name}<span>{c.posts.length}</span></a></li>)}
+          {areas.map((c) => <li><a href={c.url}><T zh={c.name} en={c.en.name} /><span class="n">{c.posts.length}</span></a></li>)}
         </ul>
       </div>
       <div>
         <ul class="rows">{notes.slice(0, 8).map((post, i) => <PostRow post={post} excerpt={i < 3} />)}</ul>
-        <a class="text-link all" href={withBase('/article/')}>查看全部 {posts.length} 篇文章</a>
+        <a class="text-link all" href={withBase('/article/')}><T zh={`查看全部 ${posts.length} 篇文章`} en={`See all ${posts.length} posts`} /></a>
       </div>
     </div>
   </section>
@@ -84,11 +88,15 @@ const areas = (await getTerms('category')).filter((c) => c.posts.some((p) => !p.
   .areas { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-top: 22px; }
   .areas a { display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 0; color: var(--ink-2); text-decoration: none; transition: color 0.2s; }
   .areas a:hover { color: var(--mark); }
-  .areas span { font: italic 0.95rem var(--serif); color: var(--mark); }
+  .areas .n { font: italic 0.95rem var(--serif); color: var(--mark); }
   .all { margin-top: 28px; }
   @media (max-width: 900px) {
-    .lead, .split { grid-template-columns: minmax(0, 1fr); }
-    .cover { width: min(66vw, 300px); justify-self: start; }
+    .lead { grid-template-columns: min(38vw, 320px) minmax(0, 1fr); gap: clamp(28px, 5vw, 48px); }
+    .split { grid-template-columns: minmax(0, 1fr); }
     .aside { position: static; }
+  }
+  @media (max-width: 680px) {
+    .lead { grid-template-columns: minmax(0, 1fr); }
+    .cover { width: min(66vw, 300px); justify-self: start; }
   }
 </style>

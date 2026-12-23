@@ -1,0 +1,74 @@
+---
+/** 一条航海日志：左边日期和月相，右边正文、停泊地和海况 */
+import { render } from 'astro:content'
+import { dms, moonName, moonPhase } from '../lib/geo'
+import { both, englishPlace } from '../lib/i18n'
+import { withBase } from '../lib/site'
+import type { Log } from '../lib/voyage'
+import Moon from './Moon.astro'
+import Swell from './Swell.astro'
+import T from './T.astro'
+
+interface Props { log: Log }
+const { log } = Astro.props
+const Content = log.entry && (await render(log.entry)).Content
+// 日志里的时间没有时区，按东八区换算月相
+const time = log.date.getTime() - 8 * 3_600_000
+const part = (options: Intl.DateTimeFormatOptions, locale = 'zh-CN') => new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
+
+/** 农历，例如“冬月十二” */
+const lunar = (() => {
+  const parts = part({ month: 'long', day: 'numeric' }, 'zh-CN-u-ca-chinese').formatToParts(log.date)
+  const month = parts.find((p) => p.type === 'month')?.value.replace('十一月', '冬月').replace('十二月', '腊月')
+  const day = Number(parts.find((p) => p.type === 'day')?.value)
+  if (!month || !day) return ''
+  const digits = '一二三四五六七八九十'
+  return month + (day <= 10 ? `初${digits[day - 1]}` : day < 20 ? `十${digits[day - 11]}` : day === 20 ? '二十' : day < 30 ? `廿${digits[day - 21]}` : '三十')
+})()
+const iso = log.date.toISOString()
+---
+<article class="entry" id={log.id}>
+  <header>
+    <time datetime={iso.slice(0, 16)}><b>{log.date.getUTCDate()}</b><span><T zh={`${log.date.getUTCMonth() + 1} 月${part({ weekday: 'long' }).format(log.date)}`} en={`${part({ weekday: 'short' }, 'en-US').format(log.date)}, ${part({ month: 'short' }, 'en-US').format(log.date)}`} /></span></time>
+    <p class="moon-line" {...both({ title: [moonName(moonPhase(time)), moonName(moonPhase(time), 'en')] })}><Moon time={time} /><T zh={lunar} en={moonName(moonPhase(time), 'en')} /></p>
+  </header>
+  <div class="body">
+    {log.draft && <p class="draft"><T zh="草稿，只在本地可见" en="Draft, only visible locally" /></p>}
+    <div class="prose" lang="zh-CN">{Content ? <Content /> : <Fragment set:html={log.html} />}</div>
+    <footer>
+      {log.place && <a href={withBase(`/atlas/#${encodeURIComponent(log.place.city)}`)}><T zh={log.place.city} en={englishPlace(log.place).city} /><i>{dms(log.place.lat, log.place.lon)}</i></a>}
+      {log.sea != null && <Swell sea={log.sea} />}
+      <a class="clock" href={`#${log.id}`} {...both({ title: ['这条日志的链接', 'Link to this entry'] })}>{iso.slice(11, 16)}</a>
+    </footer>
+  </div>
+</article>
+<style>
+  .entry { display: grid; grid-template-columns: 9.5rem minmax(0, 44rem); gap: 12px clamp(20px, 3vw, 48px); padding: 30px 0 34px; border-top: 1px solid var(--line); }
+  .entry:target { border-color: var(--mark); box-shadow: 0 -1px var(--mark); }
+  time { display: flex; flex-direction: column; }
+  b { font: italic 400 3.3rem/1 var(--serif); font-variant-numeric: lining-nums; color: var(--ink); }
+  time span { margin-top: 10px; color: var(--ink-2); }
+  .moon-line { display: flex; align-items: center; gap: 7px; margin-top: 4px; font-size: 0.95rem; color: var(--ink-3); }
+  .draft { margin-bottom: 8px; font-size: 0.92rem; color: var(--mark); }
+  .prose { max-width: none; font-size: 1.1rem; line-height: 1.9; }
+  .prose :global(> :first-child) { margin-top: 0; }
+  .prose :global(> :last-child) { margin-bottom: 0; }
+  /* 竖图和大图不要占满整屏 */
+  .prose :global(img) { width: auto; max-width: 100%; max-height: min(34rem, 78svh); }
+  /* 连着放的几张照片排成一行 */
+  .prose :global(p:has(> img ~ img)) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 6px; }
+  .prose :global(p:has(> img ~ img) > img) { width: 100% !important; height: 100%; max-height: none; aspect-ratio: 4 / 3; margin: 0; object-fit: cover; }
+  .prose :global(p:has(> img ~ img) > br) { display: none; }
+  footer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; margin-top: 16px; color: var(--ink-2); }
+  footer a { display: inline-flex; align-items: baseline; gap: 9px; min-height: 36px; padding: 5px 0; font-weight: 600; text-decoration: none; }
+  footer a:hover { color: var(--mark); }
+  footer i { font-family: var(--serif); font-weight: 400; font-variant-numeric: lining-nums; color: var(--mark); }
+  footer .clock { font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  @media (max-width: 760px) {
+    .entry { grid-template-columns: minmax(0, 1fr); padding: 24px 0 26px; }
+    header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+    time { flex-direction: row; align-items: baseline; gap: 12px; }
+    b { font-size: 2.7rem; }
+    time span, .moon-line { margin: 0; }
+  }
+</style>

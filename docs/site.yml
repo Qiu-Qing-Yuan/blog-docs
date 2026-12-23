@@ -1,0 +1,95 @@
+# 站点设置，在后台的“站点设置”里修改；直接改这个文件也可以。
+# zh 是中文界面显示的文字，en 是英文界面显示的，en 留空就显示中文。
+# 大括号里的词会换成数字，例如 {count} 是数量。
+
+title: { zh: 沉潜, en: Chenqian }
+tagline: Deep Dive into AI
+description:
+  zh: 沉心潜研，探索人工智能前沿，记录学术思考与工程实践
+  en: Reading AI papers closely, and keeping notes on research and engineering
+motto:
+  zh: 沉心潜研，探索 AI/ML/NLP/CV 前沿
+  en: Reading closely at the edge of AI, ML, NLP and CV
+# 首页竖排引文，出自《文心雕龙》
+quote:
+  zh: 操千曲而后晓声，观千剑而后识器。
+  en: Play a thousand tunes, and you will know music. See a thousand swords, and you will know blades.
+
+# 页头的导航，从左到右。没有日志时，“日志”会自动隐藏
+nav:
+  - { page: article, name: { zh: 文章, en: Posts } }
+  - { page: log, name: { zh: 日志, en: Log } }
+  - { page: atlas, name: { zh: 海图, en: Chart } }
+  - { page: visits, name: { zh: 来访, en: Visitors } }
+  - { page: me, name: { zh: 简介, en: Me } }
+  - { page: about, name: { zh: 关于, en: About } }
+
+# 访客第一次打开时的样子，之后以访客自己的选择为准
+look:
+  paper: 磁青泥金
+  light: auto
+  weather: auto
+
+# 首页海面上的船、来访统计、评论
+features:
+  ship: true
+  visits: true
+  comments: true
+
+# 页脚
+links:
+  - { name: { zh: 本站源码, en: Source code }, link: https://github.com/Qiu-Qing-Yuan/blog-docs }
+  - { name: { zh: 朋友圈, en: Friends }, link: /posts/other/firends.html }
+tools:
+  - { name: { zh: arXiv 论文库, en: arXiv }, link: https://arxiv.org/ }
+  - { name: { zh: Papers with Code }, link: https://paperswithcode.com/ }
+  - { name: { zh: Google Scholar }, link: https://scholar.google.com/ }
+  - { name: { zh: Semantic Scholar }, link: https://www.semanticscholar.org/ }
+  - { name: { zh: Connected Papers }, link: https://www.connectedpapers.com/ }
+  - { name: { zh: Hugging Face }, link: https://huggingface.co/ }
+
+# 各个页面的标题和标题下面的一句话
+pages:
+  papers:
+    title: { zh: 论文笔记, en: Paper notes }
+  notes:
+    title: { zh: 工程笔记, en: Engineering notes }
+    intro:
+      zh: 部署、运维和开发里踩过的坑，共 {count} 篇。
+      en: Problems met while deploying, running and building things, in {count} posts.
+  article:
+    title: { zh: 文章, en: Posts }
+    intro:
+      zh: 共 {count} 篇，每 100 字记 1 米水深。每根线是一篇文章，线越长，文章越长。
+      en: "{count} posts, one metre of depth for every 100 characters. Each line is a post, and the longer the line, the longer the post."
+  category:
+    title: { zh: 分类, en: Categories }
+    intro: { zh: "共 {count} 个分类。", en: "{count} categories." }
+  tag:
+    title: { zh: 标签, en: Tags }
+    intro: { zh: "共 {count} 个标签。", en: "{count} tags." }
+  timeline:
+    title: { zh: 时间轴, en: Timeline }
+    intro:
+      zh: 文章和网站的每一次变化，来自本站的 Git 提交。
+      en: Every change to the posts and the site, taken from its Git history.
+  log:
+    title: { zh: 航海日志, en: Ship’s log }
+    intro:
+      zh: 随手记下的 {count} 条。海况是那天的心情，浪越高，越不太平。
+      en: "{count} short entries. The sea state is the mood of the day, and the higher the waves, the rougher it was."
+  atlas:
+    title: { zh: 海图, en: Chart }
+    intro:
+      zh: 走过的地方才量得出深浅，所以只有它们周围画着等深线。别处先留一道岸线。
+      en: You can only sound the waters you have sailed, so the depth lines appear around places I have been. Elsewhere there is just a coastline.
+  visits:
+    title: { zh: 来访, en: Visitors }
+    intro:
+      zh: 每一盏灯，都是有人读过这里的地方。来的人越多，灯越亮。
+      en: Every light is a place where someone has read this site. The more visits, the brighter it burns.
+  lost:
+    title: { zh: 这里没有测深记录, en: No soundings here }
+    intro:
+      zh: 页面可能已经移动，或者网址有误。
+      en: The page may have moved, or the address may be wrong.

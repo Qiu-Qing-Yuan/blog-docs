@@ -1,6 +1,7 @@
 /* 后台外观：外框是磁青，写作区是月白纸面。选择器用的是 CMS 5.19.0 的类名，升级后要对照检查 */
 @import '@fontsource/jetbrains-mono/latin-400.css';
 @import '../styles/tokens.css';
+@import './editor/editor.css';
 
 :root:root {
   --sui-color-accent: var(--mark);
@@ -123,26 +124,15 @@
   .content-editor .item-list > section.field:is([data-key-path$='.title'], [data-key-path$='.authors']) { grid-column: 1 / -1; }
 }
 
-/* 正文 */
+/* 正文：编辑器自己的样式在 editor/editor.css */
 .content-editor section.field[data-key-path='body'] {
   padding-top: 20px;
   > header { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  /* CMS 在手机上把编辑器设成整屏宽，会撑破左右留白 */
-  .text-editor:not(:modal) { width: auto; margin: 0; }
-  .text-editor .toolbar.toolbar.toolbar { background: var(--paper); border: solid var(--line); border-width: 1px 0; border-radius: 0; }
-  .text-editor .toolbar .inner { padding-inline: 0; }
-  .text-area { margin: 0; }
-  .text-area :is(textarea, .clone) { padding: 28px 2px 40vh; font: 15.5px/1.95 var(--mono); font-variant-ligatures: none; border: 0; }
-  .text-area .clone { background: none; color: var(--ink); }
-  .text-area .clone span[style] { color: var(--ink-3) !important; }
-  .text-area .clone span.bold[style] { color: var(--mark) !important; }
 }
 
 @media (width < 768px) {
   .content-editor [data-mode='preview'] > .inner > .header .inner { justify-content: flex-end; }
   .content-editor section.field[data-key-path='title'] input { font-size: 24px; }
-  .content-editor .content:has(> .field-groups) .text-editor:not(:modal) .toolbar.toolbar { top: 49px; }
-  .content-editor section.field[data-key-path='body'] .text-editor .toolbar.toolbar.toolbar { margin-inline: calc(var(--pad) * -1); padding-inline: 8px; }
 }
 
 /* ── 登录页 ── */

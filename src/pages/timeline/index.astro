@@ -1,36 +1,41 @@
 ---
 import Base from '../../layouts/Base.astro'
+import ArchiveTabs from '../../components/ArchiveTabs.astro'
 import PageHead from '../../components/PageHead.astro'
+import T from '../../components/T.astro'
+import { monthEn } from '../../lib/i18n'
 import { getChanges, type Change, type ChangeKind } from '../../lib/history'
 import { getDraftFiles } from '../../lib/posts'
-import { site } from '../../lib/site'
+import { pageText, site } from '../../lib/site'
+const { title, intro } = pageText('timeline')
 const kinds: Record<ChangeKind, string> = { post: '文章', site: '网站', taxonomy: '分类标签', settings: '站点设置' }
+const kindsEn: Record<ChangeKind, string> = { post: 'Posts', site: 'Site', taxonomy: 'Categories and tags', settings: 'Settings' }
 const changes = getChanges(await getDraftFiles())
 const months = [...Map.groupBy(changes, (c: Change) => c.date.slice(0, 7))]
 const count = (kind: ChangeKind) => changes.filter((c) => c.kind === kind).length
 // 读者先看到文章的变化，网站自身的改动点一下再看
 const first = count('post') ? 'post' : 'all'
 ---
-<Base title="时间轴" description="记录网站与文章的每一次变化">
-  <PageHead title="时间轴"><p>文章和网站的每一次变化，来自本站的 Git 提交。</p></PageHead>
+<Base title={title.zh} titleEn={title.en} description={intro.zh}>
+  <PageHead title={title.zh} en={title.en}><ArchiveTabs slot="before" /><p><T {...intro} /></p></PageHead>
   <div class="page">
     <div class="log">
       <fieldset>
-        <legend class="sr">按类型筛选</legend>
-        {(Object.keys(kinds) as ChangeKind[]).filter(count).map((k) => <label><input type="radio" name="kind" value={k} checked={k === first} />{kinds[k]}<span>{count(k)}</span></label>)}
-        <label><input type="radio" name="kind" value="all" checked={first === 'all'} />全部<span>{changes.length}</span></label>
+        <legend class="sr"><T zh="按类型筛选" en="Filter by type" /></legend>
+        {(Object.keys(kinds) as ChangeKind[]).filter(count).map((k) => <label><input type="radio" name="kind" value={k} checked={k === first} /><T zh={kinds[k]} en={kindsEn[k]} /><span class="n">{count(k)}</span></label>)}
+        <label><input type="radio" name="kind" value="all" checked={first === 'all'} /><T zh="全部" en="All" /><span class="n">{changes.length}</span></label>
       </fieldset>
-      {changes.length === 0 && <p>还没有可显示的提交记录。</p>}
+      {changes.length === 0 && <p><T zh="还没有可显示的提交记录。" en="No commits to show yet." /></p>}
       {months.map(([month, list]) => (
         <section>
-          <h2>{Number(month.slice(5))} 月<small>{month.slice(0, 4)}</small></h2>
+          <h2><T zh={`${Number(month.slice(5))} 月`} en={monthEn(month.slice(5))} /><small>{month.slice(0, 4)}</small></h2>
           <ol>
             {list.map((c) => (
               <li data-kind={c.kind}>
-                <time datetime={c.date}>{Number(c.date.slice(8))} 日 {c.time}</time>
+                <time datetime={c.date}><T zh={`${Number(c.date.slice(8))} 日 ${c.time}`} en={`${Number(c.date.slice(8))}, ${c.time}`} /></time>
                 <span class="what">{c.title}</span>
-                <span class="kind">{kinds[c.kind]}</span>
-                <a href={`${site.repo}/commit/${c.hash}`} target="_blank" rel="noopener noreferrer" aria-label={`查看提交 ${c.hash}`}>{c.hash}</a>
+                <span class="kind"><T zh={kinds[c.kind]} en={kindsEn[c.kind]} /></span>
+                <a href={`${site.repo}/commit/${c.hash}`} target="_blank" rel="noopener noreferrer" aria-label={`commit ${c.hash}`}>{c.hash}</a>
               </li>
             ))}
           </ol>

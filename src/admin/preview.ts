@@ -5,13 +5,9 @@ import katexCss from 'katex/dist/katex.min.css?inline'
 import proseCss from '../styles/prose.css?inline'
 import previewCss from './preview.css?inline'
 import { createPlate } from '../lib/chart'
-import { scores, site } from '../lib/site-info'
+import { scores } from '../lib/site-info'
 import { countWords, toPlainText } from '../lib/vuepress-compat'
-import { renderBody } from './render'
-
-declare global {
-  interface Window { DOMPurify: { sanitize: (html: string, options?: object) => string } }
-}
+import { renderSafe, resolveWith, type GetAsset } from './html'
 
 const { createElement: h, useEffect, useMemo, useRef, useState } = CMS.React
 
@@ -19,28 +15,7 @@ interface Paper { title?: string; authors?: string; venue?: string; year?: numbe
 interface PostData { title?: string; description?: string; date?: string; category?: string[]; draft?: boolean; paper?: Paper; difficulty?: number; rating?: number; body?: string }
 interface PreviewProps {
   entry: { get: (key: string) => { toJS: () => PostData } }
-  getAsset: (path: string) => { url: string } | undefined
-}
-
-/** 默认规则会去掉 blob: 地址，而刚粘贴、还没保存的图片用的就是它 */
-const SANITIZE = { ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto|tel|blob):|[^a-z]|[a-z+.-]+(?:[^a-z+.\-:]|$))/i }
-
-type Resolve = (src: string) => string
-
-/** 仓库里的图片换成可以显示的地址，宽表格加上滚动容器 */
-function finish(html: string, resolve: Resolve) {
-  const template = document.createElement('template')
-  template.innerHTML = html
-  template.content.querySelectorAll('img').forEach((img) => {
-    const src = img.getAttribute('src') ?? ''
-    if (/^\/(?!\/)/.test(src)) img.src = resolve(src)
-  })
-  template.content.querySelectorAll('table').forEach((table) => {
-    const box = Object.assign(document.createElement('div'), { className: 'table-scroll' })
-    table.replaceWith(box)
-    box.append(table)
-  })
-  return template.innerHTML
+  getAsset: GetAsset
 }
 
 function PostPreview({ entry, getAsset }: PreviewProps) {
@@ -48,19 +23,15 @@ function PostPreview({ entry, getAsset }: PreviewProps) {
   const { title = '', body = '', category = [], paper } = data
   const [html, setHtml] = useState('')
 
-  // 还没上线的图片取后台里的文件，其余取线上地址。文件读取完成后 CMS 会重新渲染，地址随之变化
-  const resolve: Resolve = (src) => {
-    const path = src.startsWith(`${site.base}/`) ? src : site.base + src
-    const url = getAsset(path)?.url ?? path
-    return url.startsWith('/') ? location.origin + url : url
-  }
+  // 图片文件读取完成后 CMS 会重新渲染，地址随之变化
+  const resolve = resolveWith(getAsset)
   const images = [...body.matchAll(/(?:\]\(|src=["'])(\/[^\s)"']+)/g)].map((m) => resolve(m[1])).join()
 
   // 长文章每次按键都重排会卡，停顿一下再渲染
   useEffect(() => {
     const timer = setTimeout(() => {
       try {
-        setHtml(window.DOMPurify.sanitize(finish(renderBody(body), resolve), SANITIZE))
+        setHtml(renderSafe(body, resolve))
       } catch (error) {
         setHtml(`<p>正文暂时无法预览：${String((error as Error).message).replace(/[&<]/g, '')}</p>`)
       }
@@ -111,5 +82,5 @@ export function registerPreview() {
     const absolute = css.replace(/url\((["']?)\/(?!\/)/g, `url($1${location.origin}/`)
     CMS.registerPreviewStyle(absolute, { raw: true })
   }
-  for (const name of ['posts', 'about']) CMS.registerPreviewTemplate(name, PostPreview as never)
+  for (const name of ['posts', 'about', 'about-en']) CMS.registerPreviewTemplate(name, PostPreview as never)
 }

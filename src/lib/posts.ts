@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content'
+import { englishPosts, termEn } from './i18n'
 import { withBase } from './site'
 
 export interface Post {
@@ -6,6 +7,8 @@ export interface Post {
   url: string
   path: string
   title: string
+  /** 英文界面里的标题和摘要；没有翻译时是原文 */
+  en: { title: string; excerpt: string }
   date: Date
   dateText: string
   categories: string[]
@@ -33,16 +36,19 @@ async function load(): Promise<Post[]> {
     .map((entry) => {
       const { data, id } = entry
       const path = `/posts/${id.endsWith('index') && (id === 'index' || id.endsWith('/index')) ? id.slice(0, -5) : `${id}.html`}`
+      const translated = englishPosts[entry.filePath!.replace(/^docs\/posts\/|\.md$/g, '')]
+      const excerpt = data.excerpt || data.description || ''
       return {
         id,
         path,
         url: withBase(path),
         title: data.title,
+        en: { title: data.titleEn || translated?.title || data.title, excerpt: data.descriptionEn || translated?.excerpt || excerpt },
         date: data.date,
         dateText: formatDate(data.date),
         categories: data.category,
         tags: data.tag,
-        excerpt: data.excerpt || data.description || '',
+        excerpt,
         words: data.words,
         depth: Math.max(0.1, Math.round(data.words / 10) / 10),
         minutes: Math.max(1, Math.round(data.words / 350)),
@@ -70,7 +76,7 @@ export async function getPostRoutes() {
   return posts.map((post, i) => ({ id: post.id, props: { post, newer: posts[i - 1], older: posts[i + 1] } }))
 }
 
-export interface Term { name: string; slug: string; url: string; description: string; posts: Post[] }
+export interface Term { name: string; en: { name: string; description: string }; slug: string; url: string; description: string; posts: Post[] }
 
 /** 与旧站一致的网址规则：小写、空格换成连字符 */
 export const termUrl = (kind: 'category' | 'tag', name: string) => withBase(`/${kind}/${termSlug(name)}/`)
@@ -85,6 +91,6 @@ export async function getTerms(kind: 'category' | 'tag'): Promise<Term[]> {
     for (const name of kind === 'category' ? post.categories : post.tags) groups.set(name, [...(groups.get(name) ?? []), post])
   }
   return [...groups]
-    .map(([name, list]) => ({ name, slug: termSlug(name), url: termUrl(kind, name), description: described.get(name) ?? '', posts: list }))
+    .map(([name, list]) => ({ name, en: termEn(name), slug: termSlug(name), url: termUrl(kind, name), description: described.get(name) ?? '', posts: list }))
     .sort((a, b) => b.posts.length - a.posts.length || a.name.localeCompare(b.name, 'zh-CN'))
 }

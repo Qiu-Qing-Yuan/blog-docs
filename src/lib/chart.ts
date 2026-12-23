@@ -1,5 +1,6 @@
 /** 等深线图案：在构建时由种子生成静态 SVG 路径，浏览器端零脚本 */
 import { contours } from 'd3-contour'
+import { base } from './palette.mjs'
 
 export function hash(text: string): number {
   let h = 2166136261
@@ -116,9 +117,12 @@ export function createPlate(title: string, category: string, { width = 640, heig
   const rand = random(seed)
   const [hue, chroma] = DYES[(seed >>> 3) % DYES.length]
   const chart = createChart({ seed: title, width, height, cell, within, levels: LEVELS, scale: 1.7 + rand() * 1.3, stretch: 0.9 + rand() * 1.1 })
+  // 网页上的封面在 Plate.astro 里用同一条规律，改的时候一起改
   const shade = (depth: number) => oklch(0.335 - 0.017 * depth, chroma * (1 - 0.035 * depth), hue)
   return {
     width, height,
+    /** 网页上的封面跟着访客调的染料变：色相记成与默认值的差 */
+    dye: { shift: hue - base.hue, chroma },
     base: shade(0),
     deepest: chart.deepest,
     layers: chart.paths.map((d, i) => ({ d, fill: shade(i + 1), major: i % 3 === 1 }))

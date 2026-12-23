@@ -1,0 +1,164 @@
+---
+/** 来访页：每个来过的地方一盏灯，加上近三十天的潮水、一天里的钟点和读得最多的文章。脚本在 src/scripts/visits.ts */
+import Base from '../../layouts/Base.astro'
+import T from '../../components/T.astro'
+import { both } from '../../lib/i18n'
+import { getPosts } from '../../lib/posts'
+import { features, pageText } from '../../lib/site'
+
+const posts = await getPosts()
+const { title, intro } = pageText('visits')
+const data = posts.map((p) => ({ zh: p.title, en: p.en.title, url: p.url, path: p.url }))
+---
+<Base title={title.zh} titleEn={title.en} description={intro.zh} noindex={!features.visits}>
+  <section class="stage sea-zone" data-tone="sea" data-visits-stage>
+    <canvas data-globe tabindex="0" role="img" {...both({ 'aria-label': ['可以转动的地球，每个有人来过的地方亮着一盏灯，下面有同样内容的列表。方向键转动，加减号缩放。', 'A globe you can turn, with a light at every place visitors came from. The same data is listed below. Use the arrow keys to turn it, and plus or minus to zoom.'] })}></canvas>
+    <span class="here" data-here hidden><i></i><T zh="你在这里" en="You are here" /></span>
+    <div class="panel">
+      <h1><T {...title} /></h1>
+      <p class="lead"><T {...intro} /></p>
+      <p class="big" data-state="loading"><strong class="sounding" data-total>0</strong><span data-total-note><T zh="正在点灯…" en="Lighting the lamps…" /></span></p>
+      <dl class="tally" data-tally hidden>
+        <div><dd class="sounding" data-today></dd><dt><T zh="今天" en="today" /></dt></div>
+        <div><dd class="sounding" data-regions></dd><dt><T zh="个地区" en="regions" /></dt></div>
+        <div><dd class="sounding" data-countries></dd><dt><T zh="个国家" en="countries" /></dt></div>
+      </dl>
+      <p class="you" data-yours hidden></p>
+      <p class="sample" data-sample hidden><T zh="这里是示例数据，只在本地开发时显示。上线后从零开始记。" en="Sample data, shown only in local development. The live site starts from zero." /></p>
+    </div>
+    <div class="controls" data-controls hidden>
+      <button type="button" data-unfold></button>
+      <button type="button" class="round" data-zoom="1.5" {...both({ 'aria-label': ['放大', 'Zoom in'] })}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg></button>
+      <button type="button" class="round" data-zoom="0.667" {...both({ 'aria-label': ['缩小', 'Zoom out'] })}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" /></svg></button>
+    </div>
+  </section>
+
+  <section class="tide sea-zone" data-tide-block hidden aria-labelledby="tide-title">
+    <div class="wrap">
+      <h2 id="tide-title"><T zh="近三十天的潮水" en="Thirty days of tide" /></h2>
+      <p class="tide-note" data-tide-note></p>
+    </div>
+    <div class="water" data-tide></div>
+  </section>
+
+  <div class="page">
+    <section class="block" data-list-block hidden aria-labelledby="from-title">
+      <div class="aside">
+        <h2 id="from-title"><T zh="从哪里来" en="Where from" /></h2>
+        <p><T zh="中国细到省，其他地方到国家。点一行，地球会转过去。" en="By province within China, and by country elsewhere. Pick one and the globe turns to it." /></p>
+      </div>
+      <div>
+        <ol class="bars" data-list></ol>
+        <button type="button" class="text-link more" data-more hidden></button>
+      </div>
+    </section>
+
+    <section class="block" data-hours-block hidden aria-labelledby="hours-title">
+      <div class="aside">
+        <h2 id="hours-title"><T zh="几点来的" en="What time" /></h2>
+        <p data-hours-note></p>
+      </div>
+      <div class="rose" data-rose></div>
+    </section>
+
+    <section class="block" aria-labelledby="top-title">
+      <div class="aside">
+        <h2 id="top-title"><T zh="读得最多的" en="Most read" /></h2>
+        <p data-views><T zh="正在读取浏览量…" en="Loading view counts…" /></p>
+      </div>
+      <ol class="bars posts" data-top></ol>
+    </section>
+
+    <p class="credit"><T
+      zh="每个浏览器每天只算一次来访，只记下是哪个省或国家、哪一天、当地几点，三样分开计数，对不出是谁。关掉“天光与染色”里的定位后，地区记为“未知”。浏览量另由 Waline 统计。"
+      en="Each browser counts once a day. Only the province or country, the date and the local hour are added up, each on its own, so no visit can be traced to a person. If you turn location off under “Light and dye”, the region is counted as unknown. Page views are counted separately by Waline."
+    /></p>
+  </div>
+  <script type="application/json" data-posts set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+</Base>
+
+<style>
+  .stage { position: relative; height: 100svh; min-height: 620px; max-height: 1000px; margin-top: calc(var(--header) * -1); overflow: hidden; background: var(--grain), radial-gradient(80% 90% at 70% 45%, var(--sea-2), var(--sea-4) 70%); }
+  .stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+  .stage > canvas:active { cursor: grabbing; }
+  .panel { position: absolute; z-index: 2; left: max(var(--gutter), calc(50vw - 720px + var(--gutter))); top: calc(var(--header) + clamp(28px, 7svh, 84px)); width: min(33vw, 420px); min-width: 340px; pointer-events: none; }
+  h1 { font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1.15; }
+  .lead { margin-top: 16px; color: var(--ink-2); }
+  .big { display: grid; gap: 8px; margin-top: clamp(22px, 5svh, 52px); }
+  .big strong { font-size: clamp(4.4rem, 9.5vw, 8.4rem); line-height: 0.86; letter-spacing: -0.02em; color: var(--mark); transition: opacity 0.4s; }
+  .big[data-state='loading'] strong { opacity: 0.25; }
+  .big[data-state='quiet'] strong { display: none; }
+  .big span { color: var(--ink-2); }
+  .tally { display: flex; gap: 34px; margin-top: 26px; }
+  .tally dd { font-size: 2rem; color: var(--ink); }
+  .tally dt { margin-top: 5px; font-size: 0.92rem; color: var(--ink-3); }
+  .tally div { display: flex; flex-direction: column; }
+  .you { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--ink-2); }
+  .sample { margin-top: 14px; font-size: 0.88rem; color: var(--ink-3); }
+  [hidden] { display: none !important; }
+  .controls { position: absolute; z-index: 2; right: var(--gutter); bottom: 26px; display: flex; gap: 8px; }
+  .controls button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--line); border-radius: 22px; background: color-mix(in oklab, var(--sea-5) 72%, transparent); color: var(--ink); transition: border-color 0.2s, color 0.2s; }
+  .controls button:hover { border-color: var(--mark); color: var(--mark); }
+  .controls .round { width: 44px; padding: 0; }
+  .controls svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+
+  /* 潮水：来的人越多，水位越高 */
+  .tide { position: relative; background: var(--sea-4); }
+  .tide .wrap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 28px; max-width: 1440px; margin: 0 auto; padding: 44px var(--gutter) 0; }
+  .tide h2 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+  .tide-note { color: var(--ink-2); }
+  .water { position: relative; height: clamp(200px, 30svh, 290px); margin-top: 12px; }
+  .water :global(svg) { display: block; width: 100%; height: 100%; }
+  .water :global(.fill) { fill: url(#tide-fill); }
+  .water :global(.line) { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .water :global(.wave) { fill: none; stroke: var(--gold); stroke-opacity: 0.18; }
+  .water :global(.at) { stroke: var(--foam); stroke-opacity: 0.55; }
+  .water :global(.dot) { fill: var(--gold); stroke: var(--sea-4); stroke-width: 2; }
+  .water :global(text) { font: italic 400 15px var(--serif); fill: var(--ink-2); }
+  .water :global(.tip) { position: absolute; top: 0; left: 0; padding: 7px 13px; font-size: 0.92rem; line-height: 1.5; white-space: nowrap; color: var(--on-foam); background: var(--foam); border-radius: 5px; pointer-events: none; }
+
+  .block { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 28px clamp(32px, 5vw, 88px); }
+  .block + .block { margin-top: clamp(72px, 9vw, 128px); }
+  .aside { align-self: start; }
+  .aside h2 { font-size: clamp(1.9rem, 3.2vw, 2.7rem); }
+  .aside p { max-width: 20em; margin-top: 12px; color: var(--ink-2); }
+
+  .bars { margin: 0; padding: 0; list-style: none; }
+  .bars[data-list] { columns: 2; column-gap: clamp(32px, 4vw, 64px); }
+  .bars :global(li) { break-inside: avoid; }
+  .bars :global(li[hidden]) { display: none; }
+  .bars :global(:is(button, a)) { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: baseline; width: 100%; min-height: 48px; padding: 11px 0 12px; border: 0; background: none; text-align: left; text-decoration: none; color: var(--ink); }
+  .bars :global(:is(button, a)::after) { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); }
+  .bars :global(i) { position: absolute; left: 0; bottom: 0; z-index: 1; width: var(--w); height: 3px; border-radius: 0 2px 2px 0; background: var(--mark); transform-origin: left; animation: grow 0.9s var(--ease) backwards; }
+  @keyframes grow { from { transform: scaleX(0); } }
+  .bars :global(b) { font: italic 400 1.16rem var(--serif); font-variant-numeric: lining-nums; color: var(--ink-2); }
+  .bars :global(.name small) { margin-left: 10px; font-size: 0.86rem; color: var(--ink-3); }
+  .bars :global([data-mine] .name)::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 9px; border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 3px color-mix(in oklab, var(--mark) 28%, transparent); translate: 0 -2px; }
+  .bars :global(:is(button, a):hover .name) { color: var(--mark); }
+  .posts :global(.name) { font: 600 1.12rem/1.5 var(--serif); }
+  .more { margin-top: 14px; padding: 0; border: 0; background: none; }
+
+  .rose { display: grid; justify-items: center; }
+  .rose :global(svg) { width: min(100%, 520px); overflow: visible; }
+  .rose :global(.petal) { fill: color-mix(in oklab, var(--mark) 62%, transparent); stroke: var(--mark); stroke-width: 1; transition: fill 0.2s; }
+  .rose :global(g:is(:hover, :focus-visible) .petal) { fill: var(--mark); }
+  .rose :global(g:focus) { outline: none; }
+  .rose :global(.hit) { fill: transparent; }
+  .rose :global(.ring) { fill: none; stroke: var(--line); }
+  .rose :global(.night) { fill: none; stroke: var(--ink); stroke-opacity: 0.5; stroke-width: 5; }
+  .rose :global(.day) { fill: none; stroke: var(--mark); stroke-opacity: 0.55; stroke-width: 5; }
+  .rose :global(text) { font: 400 15px var(--serif); fill: var(--ink-2); text-anchor: middle; dominant-baseline: central; }
+  .rose :global(.core) { font: italic 400 34px var(--serif); fill: var(--ink); }
+  .rose :global(.unit) { font: 400 13px var(--sans); fill: var(--ink-3); }
+  .credit { max-width: 46em; margin-top: clamp(72px, 9vw, 128px); font-size: 0.92rem; color: var(--ink-3); }
+
+  @media (max-width: 900px) {
+    .stage { display: flex; flex-direction: column; height: auto; min-height: 0; max-height: none; padding: calc(var(--header) + 20px) var(--gutter) 28px; background: linear-gradient(var(--sea-3), var(--sea-4)); }
+    .stage > canvas { position: relative; inset: auto; order: 1; display: block; width: 100vw; height: min(100vw, 560px); margin: 12px calc(var(--gutter) * -1) 0; }
+    .panel { position: static; width: auto; min-width: 0; }
+    .controls { position: static; order: 2; justify-content: center; margin-top: 10px; }
+    .block { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 620px) { .bars[data-list] { columns: 1; } }
+</style>
+<script>import '../../scripts/visits'</script>

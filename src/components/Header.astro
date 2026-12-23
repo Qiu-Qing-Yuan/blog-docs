@@ -1,25 +1,32 @@
 ---
-import { nav, profile, site, withBase } from '../lib/site'
+import { both } from '../lib/i18n'
+import { linkTo, nav, profile, site, withBase } from '../lib/site'
+import { getVoyage } from '../lib/voyage'
+import T from './T.astro'
 interface Props { sea?: boolean }
 const { sea = false } = Astro.props
-const current = Astro.url.pathname
+// 开发服务器给出的地址没有结尾的斜杠
+const current = `${Astro.url.pathname.replace(/\/$/, '')}/`
+const voyage = await getVoyage()
+const avatar = profile.avatar === '/icons/avatar-192.png' ? '/icons/avatar-64.webp' : profile.avatar
+const items = nav.filter((item) => item.page !== 'log' || voyage.logs.length > 0)
 ---
 <header class:list={['site-header', { 'sea-zone': sea }]} data-header>
-  <a class="brand" href={withBase('/')} aria-label={`${site.title} 首页`}>
-    <img src={withBase('/icons/avatar-64.webp')} width="30" height="30" alt="" />
-    <span>{profile.author}</span>
+  <a class="brand" href={withBase('/')} {...both({ 'aria-label': [`${site.name.zh} 首页`, `${site.name.en}, home`] })}>
+    <img src={linkTo(avatar)} width="30" height="30" alt="" />
+    <span><T {...site.name} /></span>
   </a>
-  <nav aria-label="主导航">
-    {nav.map((item) => <a href={withBase(item.link)} aria-current={current.startsWith(withBase(item.link)) ? 'page' : undefined}>{item.text}</a>)}
+  <nav {...both({ 'aria-label': ['主导航', 'Main'] })} data-nav>
+    {items.map((item) => <a href={withBase(item.link)} aria-current={current.startsWith(withBase(item.link)) ? 'page' : undefined}><T zh={item.zh} en={item.en} /></a>)}
   </nav>
   <div class="tools">
-    <button type="button" class="search" data-search-open aria-label="搜索文章">
+    <button type="button" class="search" data-search-open {...both({ 'aria-label': ['搜索文章', 'Search posts'] })}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
-      <span>搜索</span><kbd data-shortcut>Ctrl K</kbd>
+      <span class="word"><T zh="搜索" en="Search" /></span><kbd data-shortcut>Ctrl K</kbd>
     </button>
-    <button type="button" class="theme" data-theme-toggle aria-label="切换深浅色">
-      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></svg>
-      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2Z" /></svg>
+    <button type="button" class="tongue" data-lang-toggle {...both({ 'aria-label': ['Switch to English', '切换到中文'] })}><span data-zh lang="en">EN</span><span data-en lang="zh-CN" class="zh">中文</span></button>
+    <button type="button" class="theme" popovertarget="look" data-look-open {...both({ 'aria-label': ['天光与染色', 'Light and dye'], title: ['天光与染色', 'Light and dye'] })}>
+      <span class="porthole" aria-hidden="true"><i></i></span>
     </button>
   </div>
 </header>
@@ -46,19 +53,26 @@ const current = Astro.url.pathname
   button:hover { color: var(--ink); }
   svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   kbd { font: 0.8rem var(--sans); color: var(--ink-3); padding: 1px 7px; border: 1px solid var(--line); border-radius: 4px; }
-  .sun { display: none; }
-  :global(:root[data-theme='dark']) .sun { display: block; }
-  :global(:root[data-theme='dark']) .moon { display: none; }
+  .tongue { font: 600 0.98rem var(--serif); }
+  .zh { font: 600 0.95rem var(--sans); }
+  /* 一扇小舷窗：太阳在里面的位置就是此刻的位置，落到海平线下就沉进水里 */
+  .porthole { position: relative; width: 24px; height: 24px; border: 1.5px solid currentColor; border-radius: 50%; overflow: hidden; }
+  .porthole i { position: absolute; left: calc(3px + var(--dial-x) * 15px); top: calc(12px - var(--dial-y) * 17px); width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; background: var(--mark); }
+  .porthole::after { content: ''; position: absolute; inset: 12px 0 0; border-top: 1.5px solid currentColor; background: color-mix(in oklab, currentColor 38%, transparent); }
+  .theme:hover .porthole { border-color: var(--mark); }
   @media (max-width: 760px) {
     .site-header { gap: 4px; padding: 0 12px; }
-    .search span, kbd { display: none; }
+    /* 放不下时左右滑动，还有内容的一侧淡出 */
+    nav { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, transparent, #000 var(--fade-start, 0px), #000 calc(100% - var(--fade-end, 0px)), transparent); }
+    nav::-webkit-scrollbar { display: none; }
+    .word, kbd { display: none; }
     .tools { gap: 0; margin-right: -4px; }
     nav { gap: 0; }
     nav a { padding: 0 6px; font-size: 0.95rem; }
     nav a::after { left: 6px; right: 6px; }
     button { min-width: 38px; padding: 0; }
   }
-  @media (max-width: 480px) { .brand span { display: none; } }
+  @media (max-width: 480px) { .brand > span { display: none; } }
 </style>
 <script>
   /* 页头的颜色跟随正下方的区域，底色在离开页面顶端后出现 */
@@ -71,6 +85,18 @@ const current = Astro.url.pathname
     header.classList.toggle('sea-zone', under?.dataset.tone === 'sea')
     header.toggleAttribute('data-solid', scrollY > 24)
   }
+
+  /* 窄屏上导航可以横向滑动：当前页滑到看得见的位置，并标出哪一侧还有内容 */
+  const bar = document.querySelector<HTMLElement>('[data-nav]')!
+  const fade = () => {
+    bar.style.setProperty('--fade-start', bar.scrollLeft > 4 ? '28px' : '0px')
+    bar.style.setProperty('--fade-end', bar.scrollWidth - bar.clientWidth - bar.scrollLeft > 4 ? '28px' : '0px')
+  }
+  const here = bar.querySelector<HTMLElement>('[aria-current]')
+  if (here && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = here.offsetLeft - bar.offsetLeft - (bar.clientWidth - here.offsetWidth) / 2
+  bar.addEventListener('scroll', fade, { passive: true })
+  new ResizeObserver(fade).observe(bar)
+
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(paint) } }, { passive: true })
   paint()
 </script>

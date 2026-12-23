@@ -1,6 +1,7 @@
 ---
 name: java
 description: Java 编程
+descriptionEn: Java
 color: "#f89820"
 ---
 

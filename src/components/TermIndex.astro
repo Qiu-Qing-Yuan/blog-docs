@@ -1,15 +1,16 @@
 ---
 import type { Term } from '../lib/posts'
 import Sounding from './Sounding.astro'
+import T from './T.astro'
 interface Props { terms: Term[] }
 const { terms } = Astro.props
 ---
 <ul class="terms">
   {terms.map((t) => (
     <li><a href={t.url}>
-      <strong>{t.name}</strong>
-      <span class="desc">{t.description}</span>
-      <span class="count"><Sounding depth={t.posts.length} label={false} /> 篇</span>
+      <strong><T zh={t.name} en={t.en.name} /></strong>
+      <span class="desc"><T zh={t.description} en={t.en.description} /></span>
+      <span class="count"><Sounding depth={t.posts.length} label={false} /><T zh=" 篇" en={t.posts.length === 1 ? ' post' : ' posts'} /></span>
     </a></li>
   ))}
 </ul>

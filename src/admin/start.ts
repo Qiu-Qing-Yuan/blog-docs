@@ -1,7 +1,10 @@
-/** 启动后台：预览、概览页、保存前检查，最后初始化 CMS */
+/** 启动后台：正文编辑器、地点与海况字段、双语表单、预览、概览页、保存前检查，最后初始化 CMS */
 import CMS, { type CmsConfig } from '@sveltia/cms'
 import { loadOverview } from './data'
+import { registerBodyField } from './editor/field'
+import { registerForms } from './forms'
 import { registerOverview } from './overview'
+import { registerPlaceFields } from './place/fields'
 import { registerPreview } from './preview'
 import theme from './theme.css?inline'
 
@@ -33,6 +36,9 @@ export function start(config: CmsConfig) {
   const mark = () => document.documentElement.toggleAttribute('data-creating', /\/new\b/.test(location.hash))
   addEventListener('hashchange', mark)
   mark()
+  registerBodyField()
+  registerPlaceFields()
+  registerForms()
   registerPreview()
   registerOverview()
   CMS.init({ config })

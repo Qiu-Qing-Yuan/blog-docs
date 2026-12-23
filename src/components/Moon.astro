@@ -1,0 +1,16 @@
+---
+/** 月相：亮的一侧是半圆，明暗交界是半个椭圆 */
+import { moonName, moonPhase } from '../lib/geo'
+import { both } from '../lib/i18n'
+interface Props { time: number }
+const phase = moonPhase(Astro.props.time)
+const bend = Math.cos((phase * Math.PI) / 180) * 9
+const right = phase < 180
+const d = `M10 1A9 9 0 0 ${right ? 1 : 0} 10 19A${Math.abs(bend).toFixed(2)} 9 0 0 ${right === bend > 0 ? 0 : 1} 10 1Z`
+---
+<svg class="moon" viewBox="0 0 20 20" role="img" {...both({ 'aria-label': [moonName(phase), moonName(phase, 'en')] })}><circle cx="10" cy="10" r="9" /><path d={d} /></svg>
+<style>
+  .moon { width: 1.25em; height: 1.25em; vertical-align: -0.24em; }
+  circle { fill: none; stroke: var(--mark); stroke-width: 0.8; opacity: 0.7; }
+  path { fill: var(--mark); }
+</style>

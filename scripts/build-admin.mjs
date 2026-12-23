@@ -6,12 +6,12 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { build } from 'vite'
-import { listAllAtRoot } from './cms-patch.mjs'
+import { patchCms } from './cms-patch.mjs'
 
 const OUT = 'public/admin'
 const sources = [
   ...readdirSync('src/admin', { recursive: true }).map((f) => path.join('src/admin', f)).filter((f) => path.extname(f)),
-  'src/lib/chart.ts', 'src/lib/site-info.ts', 'src/lib/vuepress-compat.ts',
+  'src/data/regions.json', 'src/lib/chart.ts', 'src/lib/geo.ts', 'src/lib/palette.mjs', 'src/lib/site-info.ts', 'src/lib/tally.ts', 'src/lib/vuepress-compat.ts', 'src/scripts/globe.ts',
   'src/styles/tokens.css', 'src/styles/global.css', 'src/styles/prose.css',
   'scripts/build-admin.mjs', 'scripts/cms-patch.mjs', 'package-lock.json'
 ]
@@ -30,7 +30,11 @@ if (existsSync(stampFile) && readFileSync(stampFile, 'utf8') === stamp && exists
     base: '/blog-docs/admin/',
     publicDir: false,
     logLevel: 'error',
-    plugins: [listAllAtRoot()],
+    plugins: [patchCms()],
+    // 编辑器自带另一个版本的 KaTeX，统一用项目里的，公式才会与线上一致
+    resolve: { dedupe: ['katex'] },
+    // 编辑器内部的小组件用 Vue 编写，去掉用不到的兼容代码
+    define: { __VUE_OPTIONS_API__: 'false', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false' },
     build: { outDir: path.resolve(OUT), emptyOutDir: true, target: 'es2022', chunkSizeWarningLimit: 10_000 }
   })
   writeFileSync(stampFile, stamp)

@@ -1,0 +1,274 @@
+/* 正文编辑器：排版直接用博客的 prose.css，写的时候看到的就是发布后的样子。类名来自 @milkdown/crepe 7.26.1 */
+@import 'katex/dist/katex.min.css';
+@import '@milkdown/crepe/theme/common/prosemirror.css';
+@import '@milkdown/crepe/theme/common/block-edit.css';
+@import '@milkdown/crepe/theme/common/code-mirror.css';
+@import '@milkdown/crepe/theme/common/cursor.css';
+@import '@milkdown/crepe/theme/common/image-block.css';
+@import '@milkdown/crepe/theme/common/link-tooltip.css';
+@import '@milkdown/crepe/theme/common/list-item.css';
+@import '@milkdown/crepe/theme/common/placeholder.css';
+@import '@milkdown/crepe/theme/common/table.css';
+@import '@milkdown/crepe/theme/common/toolbar.css';
+@import '@milkdown/crepe/theme/common/top-bar.css';
+@import '../../styles/prose.css';
+
+.doc-editor {
+  --crepe-color-background: transparent;
+  --crepe-color-on-background: var(--ink);
+  --crepe-color-surface: var(--float);
+  --crepe-color-surface-low: var(--raise);
+  --crepe-color-on-surface: var(--ink);
+  --crepe-color-on-surface-variant: var(--ink-2);
+  --crepe-color-outline: var(--ink-3);
+  --crepe-color-primary: var(--mark);
+  --crepe-color-secondary: var(--raise);
+  --crepe-color-on-secondary: var(--ink);
+  --crepe-color-inverse: var(--ink);
+  --crepe-color-on-inverse: var(--paper);
+  --crepe-color-error: var(--mark);
+  --crepe-color-hover: color-mix(in oklab, var(--ink) 7%, transparent);
+  --crepe-color-selected: color-mix(in oklab, var(--gold) 30%, transparent);
+  --crepe-base-font-size: 16px;
+  --crepe-font-title: var(--serif);
+  --crepe-font-default: var(--sans);
+  --crepe-font-code: var(--mono);
+  --crepe-shadow-1: 0 0 0 1px var(--line), 0 10px 28px -10px oklch(0.1 0.03 264 / 0.4);
+  --crepe-shadow-2: var(--crepe-shadow-1);
+  --float: oklch(0.985 0.003 262);
+  /* CMS 给段落和标题加的间距，这里由 prose.css 决定 */
+  --sui-paragraph-margin: 0;
+  --sui-heading-margin: 0;
+  --sui-line-height-relaxed: 1.95;
+  width: 100%;
+  min-height: 60vh;
+  /* 代码块的长行不能把手机上的整个页面撑宽 */
+  contain: inline-size;
+}
+:root[data-theme='dark'] .doc-editor { --float: var(--raise); --crepe-color-surface-low: color-mix(in oklab, var(--raise), var(--ink) 7%); }
+
+/* CMS 让所有元素顶端对齐，公式会因此错位 */
+.doc-editor * { vertical-align: baseline; }
+
+/* CMS 也有叫 badge 的元素，不能带上文章徽标的样式 */
+.badge:not([data-label])::after { content: none; }
+
+.milkdown {
+  position: relative; color: var(--ink); font-family: var(--sans);
+  button, input { margin: 0; padding: 0; font: inherit; color: inherit; background: none; border: 0; border-radius: 0; box-shadow: none; }
+  button { cursor: pointer; }
+  :is(button, input, div):focus { outline: 0; }
+  button:focus-visible { outline: 2px solid var(--mark); outline-offset: -2px; }
+  button:disabled { opacity: 0.35; cursor: default; }
+  .milkdown-icon { display: inline-flex; align-items: center; justify-content: center; }
+  :is(.milkdown-slash-menu, .milkdown-toolbar, .milkdown-code-block, .milkdown-table-block, .milkdown-image-block) :is(ul, li, h6, p) { margin: 0; padding: 0; }
+}
+
+/* CMS 会把有焦点的输入区抬高一层，正文因此会盖住吸顶的标签页 */
+.doc-editor .milkdown .ProseMirror { z-index: 0; }
+
+/* ── 工具栏 ── */
+.milkdown .milkdown-top-bar {
+  min-height: 0; padding: 3px 0; background: var(--paper); border: solid var(--line); border-width: 1px 0;
+  .top-bar-item { width: 30px; height: 32px; margin: 0; padding: 5px; border-radius: 5px; }
+  .top-bar-item svg { width: 20px; height: 20px; }
+  .top-bar-item.active { background: var(--crepe-color-selected); }
+  .top-bar-divider { height: 18px; margin: 0 5px; background: var(--line); }
+  .top-bar-heading-selector { padding: 0; }
+  .top-bar-heading-button { height: 32px; padding: 0 2px 0 9px; }
+  .top-bar-heading-button .top-bar-heading-label { min-width: 46px; font-size: 14px; font-weight: 500; letter-spacing: 0; }
+  .top-bar-heading-dropdown { min-width: 148px; margin-top: 6px; padding: 5px; }
+  .top-bar-heading-option { padding: 7px 10px; font-size: 14px; }
+  /* 源码切换放在最右边，和常用按钮拉开距离 */
+  [data-top-bar-item='source'] { margin-left: auto; }
+}
+.milkdown .milkdown-top-bar .top-bar-divider:has(+ [data-top-bar-item='source']) { display: none; }
+
+/* ── 纸面 ── */
+.milkdown .ProseMirror {
+  min-height: 60vh; padding: 30px 2px 30vh; outline: 0; caret-color: var(--mark);
+  > :first-child { margin-top: 0; }
+  *::selection { background: var(--crepe-color-selected); }
+  .ProseMirror-selectednode { outline: 2px solid var(--mark); outline-offset: 3px; border-radius: 4px; }
+  li.ProseMirror-selectednode::after { display: none; }
+  .crepe-placeholder::before { color: var(--ink-3); }
+  img { cursor: default; }
+  hr { height: 25px; margin: 1.8em 0; border: 0; background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; }
+}
+
+/* 块与块的间距和博客一致 */
+.milkdown .ProseMirror :is(.milkdown-code-block, .milkdown-table-block, .milkdown-image-block) { margin: 0; }
+.milkdown .ProseMirror > * + :is(.milkdown-code-block, .milkdown-table-block, .milkdown-image-block) { margin-top: 1.25em; }
+.milkdown .ProseMirror > :is(h1, h2, h3, h4, h5) + :is(.milkdown-code-block, .milkdown-table-block, .milkdown-image-block) { margin-top: 0.85em; }
+
+/* 列表：每项自带标记，不用浏览器的圆点 */
+.milkdown .ProseMirror {
+  :is(ul, ol) { padding-left: 0; list-style: none; }
+  .milkdown-list-item-block + .milkdown-list-item-block { margin-top: 0.4em; }
+  .milkdown-list-item-block li { gap: 0; margin: 0; }
+  .milkdown-list-item-block li > div { margin: 0; }
+  .milkdown-list-item-block .label-wrapper { flex: none; width: 1.5em; height: 1.95em; color: var(--mark); user-select: none; }
+  .milkdown-list-item-block .label-wrapper .label { display: flex; align-items: center; justify-content: flex-start; width: 100%; height: 100%; padding: 0; font-family: var(--serif); text-align: left; }
+  .milkdown-list-item-block .label-wrapper svg { width: 20px; height: 20px; margin-left: -3px; fill: currentColor; }
+  .milkdown-list-item-block .label-wrapper :is(.checked, .unchecked) svg { width: 18px; height: 18px; margin-left: 0; }
+  .milkdown-list-item-block .children > * + * { margin-top: 0.7em; }
+  .milkdown-list-item-block .children > :is(ul, ol) { margin-top: 0.4em; }
+}
+
+/* 代码块 */
+.milkdown .milkdown-code-block {
+  padding: 34px 22px 20px; background: var(--code-bg); border-radius: 6px;
+  .tools { position: absolute; inset: 6px 8px auto 14px; z-index: 2; }
+  .tools .language-button { margin: 0; padding: 2px 4px 2px 8px; font-size: 13px; font-weight: 400; color: var(--ink-3); background: none; opacity: 1; }
+  .tools .tools-button-group button { padding: 4px 10px; font-size: 13px; font-weight: 400; border-radius: 4px !important; color: var(--ink-3); background: var(--code-bg); }
+  .tools .tools-button-group button svg { fill: currentColor; }
+  &:focus-within .tools-button-group > button { opacity: 1; }
+  .milkdown-code-block-placeholder { padding: 0; font-size: 0.86rem; line-height: 1.8; background: none !important; word-break: normal; overflow-x: auto; white-space: pre; }
+  .milkdown-code-block-placeholder code { padding: 0; background: none; }
+  .cm-editor { background: none; }
+  .cm-scroller { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .language-picker { padding-top: 4px; }
+  .list-wrapper { background: var(--float); border-radius: 8px; padding-top: 10px; }
+  .language-list { height: 300px; scrollbar-width: thin; }
+  .language-list-item { padding: 5px 14px; font-size: 14px; font-weight: 400; }
+  .language-list-item:not(.no-result) .leading { display: none; }
+  .search-box { margin: 0 10px 8px; outline: 1px solid var(--line); }
+  .search-box:has(input:focus) { outline: 1px solid var(--mark); }
+  .preview-panel .preview-divider { opacity: 1; background: var(--line); margin: 14px 0; }
+  .preview-panel .preview-label { display: none; }
+}
+
+/* 公式平时只显示结果，和博客一样居中、没有底色；鼠标移上去才出现按钮 */
+.milkdown .milkdown-code-block:has(.preview-panel):not(:has(.preview-divider)) {
+  padding: 0.4em 0; background: none;
+  .language-button { visibility: hidden; }
+  &:hover { background: var(--code-bg); }
+}
+
+/* 表格与博客一致，只画横线 */
+.milkdown .milkdown-table-block {
+  th, td { padding: 0.7em 1em 0.7em 0; border: 0; border-bottom: 1px solid var(--line); }
+  th { border-bottom-color: var(--ink-3); }
+  .cell-handle .button-group { top: -46px; }
+  .cell-handle .button-group button { margin: 3px; }
+  .cell-handle .button-group button svg { width: 20px; height: 20px; }
+}
+
+/* 图片 */
+.milkdown .milkdown-image-block {
+  > .image-wrapper img { min-height: 0; border-radius: 4px; object-fit: contain; }
+  > .image-edit { height: 60px; padding: 0 12px 0 20px; background: var(--raise); border-radius: 6px; }
+  .image-edit .confirm { padding: 0 18px; font-size: 14px; font-weight: 500; line-height: 34px; color: var(--paper); background: var(--ink); border-radius: 5px; }
+  .image-edit .link-importer .placeholder .uploader { font-weight: 500; }
+  .caption-input { font-size: 14px; color: var(--ink-3); }
+}
+
+/* 公式 */
+.milkdown span[data-type='math_inline'] { display: inline-block; padding: 0 2px; cursor: pointer; border-radius: 3px; }
+.milkdown span[data-type='math_inline']:hover { background: var(--crepe-color-hover); }
+.milkdown .milkdown-latex-inline-edit {
+  position: absolute; z-index: 10; padding: 6px 8px 6px 12px; background: var(--float); border-radius: 8px; box-shadow: var(--crepe-shadow-1);
+  &[data-show='false'] { display: none; }
+  .container { display: flex; gap: 6px; align-items: flex-start; }
+  .container button { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 5px; }
+  .container button svg { width: 18px; height: 18px; fill: var(--ink-3); }
+  .container button:hover { background: var(--crepe-color-hover); }
+  .ProseMirror { min-width: 180px; max-width: 320px; min-height: 0; padding: 0; font: 14px/1.8 var(--mono); }
+}
+
+/* 插入菜单、选中文字后的工具条、拖动手柄 */
+.milkdown .milkdown-slash-menu {
+  border-radius: 8px; overflow: hidden;
+  .tab-group { padding: 5px 6px; }
+  .tab-group ul { gap: 2px; padding: 0; }
+  .tab-group ul li { padding: 4px 12px; font-size: 13px; font-weight: 400; border-radius: 5px; }
+  .menu-groups { max-height: min(360px, 46vh); padding: 0 6px 6px; scrollbar-width: thin; }
+  .menu-groups .menu-group h6 { padding: 10px 10px 4px; font-size: 13px; font-weight: 400; color: var(--ink-3); }
+  .menu-groups .menu-group li { gap: 12px; min-width: 200px; padding: 7px 10px; border-radius: 5px; }
+  .menu-groups .menu-group li svg { width: 20px; height: 20px; }
+  .menu-groups .menu-group li > span { font-size: 14.5px; font-weight: 400; }
+  .menu-groups .menu-group + .menu-group::before { display: none; }
+}
+.milkdown .milkdown-toolbar {
+  padding: 3px;
+  .toolbar-item { width: 32px; height: 32px; margin: 1px; padding: 6px; border-radius: 5px; }
+  .toolbar-item svg { width: 20px; height: 20px; }
+  .divider { height: 18px; margin: 8px 5px; background: var(--line); }
+}
+.milkdown .milkdown-block-handle {
+  gap: 0;
+  .operation-item { width: 26px; height: 26px; padding: 3px; }
+  .operation-item svg { width: 20px; height: 20px; }
+}
+.milkdown :is(.milkdown-link-preview > .link-preview, .milkdown-link-edit > .link-edit) { height: 38px; align-items: center; }
+
+/* ── 本站特有的块 ── */
+.milkdown .callout {
+  > .callout-head + .callout-body { margin-top: 0.5em; }
+  .callout-head { display: flex; align-items: center; gap: 4px; }
+  .callout-kind, .callout-name { height: 28px; padding: 0 6px; font: 600 0.95rem var(--sans); color: var(--ink); background: none; border: 0; border-radius: 4px; }
+  .callout-kind { margin-left: -4px; padding: 0; color: var(--mark); cursor: pointer; }
+  .callout-kind option { font-weight: 400; color: var(--ink); background: var(--float); }
+  .callout-name { flex: 1; min-width: 0; }
+  .callout-name::placeholder { font-weight: 400; color: var(--ink-3); opacity: 0; transition: opacity 0.2s; }
+  &:is(:hover, :focus-within) .callout-name::placeholder { opacity: 1; }
+  :is(.callout-kind, .callout-name):is(:hover, :focus) { background: var(--crepe-color-hover); outline: 0; }
+  .callout-body > * + * { margin-top: 0.7em; }
+  .callout-body > :first-child { margin-top: 0; }
+}
+.milkdown .more-mark {
+  display: flex; align-items: center; gap: 16px; margin: 1.8em 0; font: 13px var(--sans); color: var(--ink-3); cursor: default; user-select: none;
+  &::before, &::after { content: ''; flex: 1; border-top: 1px dashed var(--line); }
+}
+.milkdown .raw-block {
+  position: relative; cursor: default;
+  > [hidden] { display: none; }
+  .raw-show { min-height: 34px; white-space: normal; }
+  .raw-show pre { white-space: pre; }
+  .raw-show pre code { padding: 0; background: none; }
+  .raw-show > * + * { margin-top: 1em; }
+  .raw-show > code { white-space: pre-wrap; }
+  .raw-edit { position: absolute; top: 4px; right: 4px; z-index: 1; height: 28px; padding: 0 10px; font-size: 13px; color: var(--ink-2); background: var(--float); border-radius: 5px; box-shadow: 0 0 0 1px var(--line); opacity: 0; transition: opacity 0.2s; }
+  &:is(:hover, :focus-within, .ProseMirror-selectednode) .raw-edit { opacity: 1; }
+  .raw-form { padding: 14px 16px; background: var(--code-bg); border-radius: 6px; }
+  .raw-source { display: block; width: 100%; padding: 0; font: 0.86rem/1.8 var(--mono); color: var(--ink); background: none; border: 0; outline: 0; resize: vertical; }
+  .raw-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .raw-problem { font-size: 14px; color: var(--mark); }
+  .raw-actions button { height: 30px; padding: 0 14px; font-size: 14px; border-radius: 5px; }
+  .raw-actions .raw-done { color: var(--paper); background: var(--ink); }
+  .raw-actions button:not(.raw-done):hover { background: var(--crepe-color-hover); }
+  /* 编辑时把每个代码标签都展开 */
+  .code-tab::before { content: attr(data-title); display: block; margin-bottom: 6px; font: 0.9rem var(--sans); color: var(--ink-3); }
+}
+.milkdown .inline-html img { display: inline-block; vertical-align: middle; }
+.milkdown .inline-html .inline-tag { font-size: 0.75em; color: var(--ink-3); }
+
+/* ── 源码 ── */
+.source-bar {
+  position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; font-size: 14px; color: var(--ink-3); background: var(--paper); border: solid var(--line); border-width: 1px 0;
+  button { flex: none; height: 30px; padding: 0 10px; font: inherit; color: var(--mark); background: none; border: 0; border-radius: 5px; cursor: pointer; }
+  button:hover { background: color-mix(in oklab, var(--ink) 7%, transparent); }
+}
+.source-text { display: block; width: 100%; min-height: 70vh; padding: 28px 2px 30vh; font: 15.5px/1.95 var(--mono); font-variant-ligatures: none; color: var(--ink); background: none; border: 0; outline: 0; resize: none; field-sizing: content; }
+
+.stuck { position: sticky; top: 46px; z-index: 11; padding: 8px 14px; font-size: 14px; color: var(--paper); background: var(--ink); border-radius: 5px; }
+
+/* 正在准备编辑器 */
+.doc-editor[data-mode='loading']:not(:has(.milkdown-top-bar))::before { content: '正在打开编辑器……'; display: block; padding-top: 28px; color: var(--ink-3); }
+
+@media (width < 768px) {
+  /* 一行放不下就左右滑；下拉菜单改用 fixed 定位，才不会被滚动区域裁掉 */
+  .milkdown .milkdown-top-bar {
+    top: 49px; margin-inline: calc(var(--pad, 0px) * -1); padding-inline: 8px; overflow-x: auto; scrollbar-width: none;
+    .top-bar-inner { flex-wrap: nowrap; }
+    .top-bar-item { width: 36px; height: 36px; padding: 8px; }
+    .top-bar-heading-dropdown { position: fixed; top: var(--menu-top); left: auto; }
+  }
+  .source-bar { top: 49px; }
+  .milkdown .raw-block .raw-edit { opacity: 1; }
+  .milkdown .ProseMirror { padding-top: 22px; }
+}
+
+/* 日志只有几句话，编辑区矮一些，地点和海况就在下面 */
+.doc-editor[data-brief] { min-height: 0; }
+.doc-editor[data-brief] :is(.milkdown > .ProseMirror, .source-text) { min-height: 170px; padding-block: 22px 36px; }

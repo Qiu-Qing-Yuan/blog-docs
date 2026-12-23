@@ -20,6 +20,10 @@ function publicUrl(url) {
   return posts.has(slug) ? `${clean}.html` : `${clean}/`
 }
 
+/** 日志还没有内容时不收录 */
+const logs = readdirSync('docs/log', { recursive: true }).filter((f) => f.endsWith('.md'))
+const hidden = [/\/404(\.html)?\/?$/, !logs.length && /blog-docs\/log\/?$/].filter(Boolean)
+
 /** 后台是 public/admin 里的静态页面；线上访问目录会自动打开 index.html，开发服务器需要补上 */
 const adminIndex = {
   name: 'admin-index',
@@ -55,7 +59,7 @@ export default defineConfig({
   integrations: [
     adminIndex,
     sitemap({
-      filter: (page) => !/\/404(\.html)?\/?$/.test(page),
+      filter: (page) => !hidden.some((path) => path.test(page)),
       serialize: (item) => ({ ...item, url: publicUrl(item.url) })
     })
   ],

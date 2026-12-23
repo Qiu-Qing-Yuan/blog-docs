@@ -1,11 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro'
+import ArchiveTabs from '../../components/ArchiveTabs.astro'
 import PageHead from '../../components/PageHead.astro'
+import T from '../../components/T.astro'
 import TermIndex from '../../components/TermIndex.astro'
 import { getTerms } from '../../lib/posts'
+import { fill, pageText } from '../../lib/site'
 const terms = await getTerms('category')
+const { title, intro } = pageText('category')
 ---
-<Base title="分类" description={`按分类浏览全部文章，共 ${terms.length} 个分类`}>
-  <PageHead title="分类"><p>共 {terms.length} 个分类。</p></PageHead>
+<Base title={title.zh} titleEn={title.en} description={`按分类浏览全部文章，共 ${terms.length} 个分类`}>
+  <PageHead title={title.zh} en={title.en}><ArchiveTabs slot="before" /><p><T {...fill(intro, { count: terms.length })} /></p></PageHead>
   <div class="page"><TermIndex terms={terms} /></div>
 </Base>

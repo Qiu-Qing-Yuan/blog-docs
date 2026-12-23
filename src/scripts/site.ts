@@ -1,14 +1,9 @@
-/** 全站脚本：主题切换、页头收起、搜索、访客地图、浏览量 */
-declare global { interface Window { __applyTheme?: () => void } }
+/** 全站脚本：天光与语言、页头收起、搜索、浏览量和来访 */
+import { onLanguage, say } from './lang'
+import './look'
+import './console'
 
 const $ = <T extends Element>(selector: string, root: ParentNode = document) => root.querySelector<T>(selector)
-
-$('[data-theme-toggle]')?.addEventListener('click', () => {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
-  try { localStorage.setItem('theme', next) } catch {}
-  window.__applyTheme?.()
-  document.documentElement.dataset.theme = next
-})
 
 const header = $<HTMLElement>('[data-header]')
 let lastY = scrollY
@@ -29,6 +24,9 @@ if (dialog) {
   let engine: Promise<{ search: (q: string) => Promise<{ results: Result[] }> }> | undefined
   let turn = 0
 
+  const idle = () => { if (!input.value.trim()) status.textContent = say('输入关键词开始搜索。', 'Type something to search. Posts are written in Chinese.') }
+  onLanguage(idle)
+
   const open = () => { if (!dialog.open) { dialog.showModal(); input.select() } }
   document.querySelectorAll('[data-search-open]').forEach((b) => b.addEventListener('click', open))
   const mac = /Mac|iPhone|iPad/.test(navigator.platform)
@@ -46,9 +44,9 @@ if (dialog) {
   const run = async () => {
     const query = input.value.trim()
     const mine = ++turn
-    if (!query) { list.replaceChildren(); status.textContent = '输入关键词开始搜索。'; return }
+    if (!query) { list.replaceChildren(); idle(); return }
     // 首次搜索要下载索引，慢的时候给出提示
-    const slow = window.setTimeout(() => { if (mine === turn) status.textContent = '正在搜索…' }, 250)
+    const slow = window.setTimeout(() => { if (mine === turn) status.textContent = say('正在搜索…', 'Searching…') }, 250)
     try {
       engine ??= import(/* @vite-ignore */ dialog.dataset.pagefind!)
       const words = segment(query) || query
@@ -60,7 +58,9 @@ if (dialog) {
         const text = `${item.meta.title} ${item.content}`.replace(/\u200b/g, '').toLowerCase()
         return words.toLowerCase().split(/\s+/).every((word) => text.includes(word))
       })
-      status.textContent = items.length ? `找到 ${items.length} 篇` : `没有找到“${query}”，换个词试试。`
+      status.textContent = items.length
+        ? say(`找到 ${items.length} 篇`, `${items.length} found`)
+        : say(`没有找到“${query}”，换个词试试。`, `Nothing found for “${query}”. Try another word.`)
       list.replaceChildren(...items.map((item) => {
         const li = document.createElement('li')
         const a = document.createElement('a')
@@ -75,7 +75,7 @@ if (dialog) {
       }))
     } catch {
       engine = undefined
-      status.textContent = import.meta.env.DEV ? '开发模式没有搜索索引，运行 npm run build 后用 npm run preview 查看。' : '搜索暂时不可用，请刷新页面后重试。'
+      status.textContent = import.meta.env.DEV ? '开发模式没有搜索索引，运行 npm run build 后用 npm run preview 查看。' : say('搜索暂时不可用，请刷新页面后重试。', 'Search is not available right now. Refresh the page and try again.')
     } finally {
       clearTimeout(slow)
     }
@@ -93,7 +93,7 @@ if (dialog) {
   })
 }
 
-/* ── 进入视口才加载的第三方内容 ── */
+/* ── 进入视口才加载的内容 ── */
 export function whenVisible(el: Element | null, load: () => void, margin = '300px') {
   if (!el) return
   const observer = new IntersectionObserver((entries) => {
@@ -104,18 +104,10 @@ export function whenVisible(el: Element | null, load: () => void, margin = '300p
   observer.observe(el)
 }
 
-/* 后台与博客同源，登录信息存在 localStorage 里。登录过后台的浏览器不加载第三方脚本，避免被读取 */
+/* ── 浏览量和来访。登录过后台的浏览器是站长自己，不算来访 ── */
 const signedIn = (() => { try { return localStorage.getItem('sveltia-cms.user') !== null } catch { return false } })()
-const globe = $<HTMLElement>('[data-visitor-globe]')
-if (signedIn) globe?.closest('[data-visitor-map]')?.remove()
-else whenVisible(globe, () => {
-  const script = document.createElement('script')
-  script.id = 'clstr_globe'
-  script.src = 'https://clustrmaps.com/globe.js?d=xaLFRosMd2LLRVA2g74tEvag4y60V9ZTGTb99yXFlW0'
-  script.onerror = () => globe!.closest('[data-visitor-map]')?.remove()
-  globe!.append(script)
+const { walineServer: server, path, visits } = document.body.dataset
+if (server) void import('./pageviews').then(({ countPageviews, countVisit }) => {
+  countPageviews(server, path ?? location.pathname)
+  if (visits !== undefined && !signedIn) void countVisit(server)
 })
-
-/* ── 浏览量 ── */
-const server = document.querySelector<HTMLElement>('[data-waline-server]')?.dataset.walineServer
-if (server) import('./pageviews').then(({ countPageviews }) => countPageviews(server, document.body.dataset.path ?? location.pathname))

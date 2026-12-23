@@ -1,5 +1,7 @@
 ---
 import type { MarkdownHeading } from 'astro'
+import { both } from '../lib/i18n'
+import T from './T.astro'
 interface Props { headings: MarkdownHeading[]; depth: number }
 const { headings, depth } = Astro.props
 const top = Math.min(...headings.map((h) => h.depth))
@@ -14,13 +16,13 @@ const collapse = headings.filter((h) => h.depth <= top + 1).length > 18
 ---
 <aside class="rail" data-pagefind-ignore>
   <div class="gauge" aria-hidden="true">
-    <span class="sounding now" data-depth-now>0</span><span class="total">共 {depth} 米</span>
+    <span class="sounding now" data-depth-now>0</span><span class="total"><T zh={`共 ${depth} 米`} en={`of ${depth} m`} /></span>
   </div>
   {tree.length > 0 && (
     <details open data-toc class:list={{ collapse }}>
-      <summary>目录</summary>
-      <nav aria-label="文章目录">
-        <ol data-plumb>
+      <summary><T zh="目录" en="Contents" /></summary>
+      <nav {...both({ 'aria-label': ['文章目录', 'Contents'] })}>
+        <ol data-plumb lang="zh-CN">
           <i class="bob" aria-hidden="true"></i>
           {tree.map((item) => (
             <li>

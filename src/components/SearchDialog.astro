@@ -1,17 +1,19 @@
 ---
+import { both } from '../lib/i18n'
 import { withBase } from '../lib/site'
+import T from './T.astro'
 ---
-<dialog class="search-dialog" data-search data-pagefind={withBase('/pagefind/pagefind.js')} aria-label="搜索文章">
+<dialog class="search-dialog" data-search data-pagefind={withBase('/pagefind/pagefind.js')} {...both({ 'aria-label': ['搜索文章', 'Search posts'] })}>
   <form method="dialog" role="search">
-    <input type="search" data-search-input placeholder="搜索文章、命令或论文" autocomplete="off" spellcheck="false" aria-label="搜索关键词" aria-controls="search-results" />
-    <button type="submit">关闭</button>
+    <input type="search" data-search-input autocomplete="off" spellcheck="false" {...both({ placeholder: ['搜索文章、命令或论文', 'Search posts, commands or papers'], 'aria-label': ['搜索关键词', 'Search terms'] })} aria-controls="search-results" />
+    <button type="submit"><T zh="关闭" en="Close" /></button>
   </form>
-  <p data-search-status role="status">输入关键词开始搜索。</p>
+  <p data-search-status role="status"></p>
   <ol id="search-results" class="results" data-search-results></ol>
 </dialog>
 <style>
   .search-dialog { width: min(680px, calc(100vw - 24px)); max-height: min(76vh, 720px); margin: 10vh auto auto; padding: 0; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 32px 80px -20px oklch(0.1 0.03 264 / 0.6); overflow: auto; overscroll-behavior: contain; }
-  .search-dialog::backdrop { background: oklch(0.14 0.03 264 / 0.66); }
+  .search-dialog::backdrop { background: color-mix(in oklab, var(--sea-5) 66%, transparent); }
   form { position: sticky; top: 0; display: flex; background: var(--paper); border-bottom: 1px solid var(--line); }
   input { flex: 1; min-width: 0; height: 64px; padding: 0 22px; font-size: 1.12rem; background: none; border: 0; outline: 0; }
   input::-webkit-search-cancel-button { display: none; }

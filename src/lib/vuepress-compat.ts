@@ -4,7 +4,7 @@
  */
 import * as yaml from 'js-yaml'
 
-const CALLOUT_TITLES: Record<string, string> = {
+export const CALLOUT_TITLES: Record<string, string> = {
   tip: '提示',
   info: '信息',
   note: '备注',

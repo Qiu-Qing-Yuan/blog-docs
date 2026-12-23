@@ -1,5 +1,5 @@
-/** 文章页脚本：目录高亮、下潜读数、代码复制与标签页、看大图、评论 */
-import { whenVisible } from './site'
+/** 文章页脚本：目录高亮、下潜读数、代码复制与标签页、看大图 */
+import { onLanguage, say, words } from './lang'
 
 const post = document.querySelector<HTMLElement>('[data-post]')!
 const prose = post.querySelector<HTMLElement>('.prose')!
@@ -59,13 +59,14 @@ prose.querySelectorAll<HTMLPreElement>('pre').forEach((pre) => {
   tools.className = 'code-tools'
   const lang = pre.dataset.language
   if (lang && lang !== 'plaintext') tools.append(Object.assign(document.createElement('span'), { textContent: lang }))
-  const copy = Object.assign(document.createElement('button'), { type: 'button', textContent: '复制' })
+  const copy = Object.assign(document.createElement('button'), { type: 'button' })
+  copy.append(...words('复制', 'Copy'))
   copy.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(pre.innerText.replace(/\n$/, ''))
-      copy.textContent = '已复制'
-    } catch { copy.textContent = '复制失败' }
-    setTimeout(() => (copy.textContent = '复制'), 1600)
+      copy.replaceChildren(...words('已复制', 'Copied'))
+    } catch { copy.replaceChildren(...words('复制失败', 'Could not copy')) }
+    setTimeout(() => copy.replaceChildren(...words('复制', 'Copy')), 1600)
   })
   tools.append(copy)
   pre.replaceWith(box)
@@ -111,7 +112,7 @@ prose.querySelectorAll<HTMLImageElement>('img[data-remote]').forEach((img) => {
 /* ── 看大图 ── */
 const viewer = document.createElement('dialog')
 viewer.className = 'viewer'
-viewer.setAttribute('aria-label', '查看大图')
+onLanguage(() => viewer.setAttribute('aria-label', say('查看大图', 'Larger image')))
 viewer.addEventListener('click', () => viewer.close())
 document.body.append(viewer)
 prose.addEventListener('click', (e) => {
@@ -120,17 +121,3 @@ prose.addEventListener('click', (e) => {
   viewer.replaceChildren(Object.assign(new Image(), { src: img.currentSrc || img.src, alt: img.alt }))
   viewer.showModal()
 })
-
-/* ── 评论：滚动到附近再加载 ── */
-const comments = document.querySelector<HTMLElement>('[data-comments]')
-whenVisible(comments, async () => {
-  const { server, path } = comments!.dataset
-  try {
-    const [{ init }] = await Promise.all([import('@waline/client'), import('@waline/client/style')])
-    const holder = document.createElement('div')
-    init({ el: holder, serverURL: server!, path, lang: 'zh-CN', dark: ':root[data-theme="dark"]', pageview: false })
-    comments!.replaceChildren(holder)
-  } catch {
-    comments!.querySelector('p')!.textContent = '评论暂时加载不出来，请稍后刷新重试。'
-  }
-}, '500px')

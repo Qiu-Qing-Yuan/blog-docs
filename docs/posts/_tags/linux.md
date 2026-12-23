@@ -1,6 +1,7 @@
 ---
 name: linux
 description: Linux 系统
+descriptionEn: Linux administration
 color: "#fcc624"
 ---
 

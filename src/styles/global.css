@@ -4,6 +4,22 @@
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; }
 
+/* 日夜交替：新的天色从太阳那里漫开，边缘是一圈柔和的晨昏线（look.ts） */
+@property --sweep { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes sweep { from { --sweep: 0%; } to { --sweep: 100%; } }
+:root[data-sweep] * { view-transition-name: none !important; }
+:root[data-sweep] *, :root[data-sweep] { transition: none !important; }
+:root[data-sweep]::view-transition { pointer-events: none; }
+:root[data-sweep]::view-transition-old(root) { animation: none; }
+:root[data-sweep]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  mask-image: radial-gradient(circle farthest-corner at var(--sweep-x) var(--sweep-y), #000 calc(var(--sweep) * 1.3 - 30%), transparent calc(var(--sweep) * 1.3));
+  animation: sweep 1.15s cubic-bezier(0.45, 0.05, 0.3, 1) both;
+}
+
+/* 中英文都写在页面里，只显示一种（T.astro） */
+:root:not([data-lang='en']) [data-en], :root[data-lang='en'] [data-zh] { display: none !important; }
+
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--header) + 24px); -webkit-text-size-adjust: 100%; }
 body {
@@ -18,6 +34,7 @@ body {
 body, .sea-zone { transition: background-color 0.35s ease, color 0.35s ease; }
 h1, h2, h3, h4, p, ul, ol, figure, dl, dd { margin: 0; }
 ul[class], ol[class] { padding: 0; list-style: none; }
+p, dd, li { text-wrap: pretty; }
 h1, h2, h3, h4 { font-family: var(--serif); font-weight: 600; line-height: 1.35; text-wrap: balance; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
 img, svg { max-width: 100%; }
@@ -32,10 +49,10 @@ button { cursor: pointer; }
 
 /* 深水区：无论浅色还是深色主题，文字都用浅色 */
 .sea-zone {
-  --ink: oklch(0.95 0.008 262);
-  --ink-2: oklch(0.81 0.022 260);
-  --ink-3: oklch(0.71 0.03 260);
-  --line: oklch(0.86 0.03 260 / 0.17);
+  --ink: oklch(0.95 calc(0.008 * var(--dye)) var(--hue));
+  --ink-2: oklch(0.81 calc(0.022 * var(--dye)) calc(var(--hue) - 2));
+  --ink-3: oklch(0.715 calc(0.03 * var(--dye)) calc(var(--hue) - 2));
+  --line: oklch(0.86 calc(0.03 * var(--dye)) calc(var(--hue) - 2) / 0.17);
   --mark: var(--gold);
   color: var(--ink);
 }
@@ -47,6 +64,16 @@ button { cursor: pointer; }
 /* 水深数字：海图写法，斜体整数，小数落成下标 */
 .sounding { font-family: var(--serif); font-style: italic; font-weight: 400; font-variant-numeric: lining-nums; line-height: 1; white-space: nowrap; }
 .sounding sub { font-size: 0.56em; vertical-align: baseline; position: relative; top: 0.3em; margin-left: 0.04em; }
+
+/* 地图上“你在这里”的标记（here.ts） */
+.here { position: absolute; top: 0; left: 0; z-index: 1; display: flex; align-items: center; gap: 13px; height: 0; font: 600 0.95rem/1 var(--sans); white-space: nowrap; color: var(--foam); text-shadow: 0 0 4px var(--sea-4), 0 0 8px var(--sea-4); pointer-events: none; }
+.here[hidden] { display: none; }
+.here i { position: relative; flex: none; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; translate: 0 2.75px; border-radius: 50%; background: var(--foam); box-shadow: 0 0 0 3px color-mix(in oklab, var(--foam) 30%, transparent); }
+.here[data-left] { flex-direction: row-reverse; transform: translateX(-100%); }
+.here[data-left] i { margin: -5.5px -5.5px 0 0; }
+.here i::before, .here i::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--foam); border-radius: 50%; animation: ripple 3.2s ease-out infinite; }
+.here i::after { animation-delay: 1.6s; }
+@keyframes ripple { from { scale: 1; opacity: 0.9; } to { scale: 5; opacity: 0; } }
 
 .page { padding: clamp(40px, 5vw, 72px) var(--gutter) clamp(72px, 9vw, 128px); max-width: 1440px; margin: 0 auto; }
 

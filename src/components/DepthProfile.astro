@@ -1,6 +1,8 @@
 ---
 /** 测深图：每篇文章从水面垂下一根测深线，线越长文章越长；从左到右按发布时间排列 */
+import { both } from '../lib/i18n'
 import type { Post } from '../lib/posts'
+import T from './T.astro'
 interface Props { posts: Post[] }
 const posts = [...Astro.props.posts].reverse()
 const deepest = Math.max(...posts.map((p) => p.depth))
@@ -14,15 +16,15 @@ const starts = posts.flatMap((p, i) => (i === 0 || year(posts[i - 1]) !== year(p
 const crowded = (i: number) => starts.some((s) => s > i && s - i < 4)
 ---
 <div class="profile" data-profile style={`--n:${posts.length}`}>
-  <div class="ticks" aria-hidden="true">{ticks.map((t) => <span style={`top:${y(t).toFixed(1)}%`}>{t} 米</span>)}</div>
-  <ol aria-label="各篇文章的水深，按发布时间从早到晚">
+  <div class="ticks" aria-hidden="true">{ticks.map((t) => <span style={`top:${y(t).toFixed(1)}%`}><T zh={`${t} 米`} en={`${t} m`} /></span>)}</div>
+  <ol {...both({ 'aria-label': ['各篇文章的水深，按发布时间从早到晚', 'Depth of each post, oldest first'] })}>
     {posts.map((post, i) => (
       <li data-category={post.categories.join('|')}>
         {starts.includes(i) && <span class:list={['year', { crowded: crowded(i), end: i > posts.length - 3 }]}>{year(post)}</span>}
-        <a href={post.url} aria-label={`${post.title}，水深 ${post.depth} 米`} style={`--y:${y(post.depth).toFixed(1)}%`}>
+        <a href={post.url} {...both({ 'aria-label': [`${post.title}，水深 ${post.depth} 米`, `${post.en.title}, ${post.depth} metres deep`] })} style={`--y:${y(post.depth).toFixed(1)}%`}>
           <i />
           {labelled.has(post) && <span class="value">{Math.round(post.depth)}</span>}
-          <span class:list={['tip', { flip: i > posts.length * 0.6 }]}><strong>{post.title}</strong>{post.dateText}，{post.depth} 米</span>
+          <span class:list={['tip', { flip: i > posts.length * 0.6 }]}><strong><T zh={post.title} en={post.en.title} /></strong><T zh={`${post.dateText}，${post.depth} 米`} en={`${post.dateText}, ${post.depth} m`} /></span>
         </a>
       </li>
     ))}
@@ -45,7 +47,7 @@ const crowded = (i: number) => starts.some((s) => s > i && s - i < 4)
   @keyframes surface { from { opacity: 0; } }
   a:is(:hover, :focus-visible) { color: var(--foam); z-index: 3; }
   .tip { position: absolute; left: calc(50% + 14px); top: min(var(--y), 62%); z-index: 3; width: max-content; max-width: 300px; padding: 9px 14px; font-size: 0.9rem; line-height: 1.6; font-variant-numeric: tabular-nums; color: oklch(0.41 0.036 264); background: var(--foam); border-radius: 5px; opacity: 0; visibility: hidden; transition: opacity 0.16s; pointer-events: none; }
-  .tip strong { display: block; font: 600 1rem/1.5 var(--serif); color: oklch(0.24 0.045 264); }
+  .tip strong { display: block; font: 600 1rem/1.5 var(--serif); color: var(--on-foam); }
   .flip { left: auto; right: calc(50% + 14px); }
   a:is(:hover, :focus-visible) .tip { opacity: 1; visibility: visible; }
   li:has(a:is(:hover, :focus-visible)) { z-index: 3; }

@@ -14,6 +14,7 @@ Personal blog "沉潜" (zh-CN), a static site built with Astro 7 and deployed to
 - `npm run check` — type-check `.astro` and `.ts` files
 - `npm run new` / `npm run new:paper` — scaffold a post from `scripts/templates/`
 - `npm run validate` — every category/tag used by a post must have a definition file
+- `node scripts/check-contrast.mjs` — checks text contrast for 125,000 colour settings (about 4 seconds)
 
 Requires Node >= 22.23.4 (Astro 7).
 
@@ -25,8 +26,19 @@ Requires Node >= 22.23.4 (Astro 7).
 - Frontmatter dates have no timezone. They are stored as UTC wall-clock values; format them with `formatDate`, never with local-time methods.
 - A post with a `paper` field, or under `ai/`, counts as research and appears in the "论文笔记" section of the homepage.
 
-- `docs/about.md` is the about page (`src/pages/about/index.astro`). It is plain Markdown and does not go through the posts loader.
+- `docs/log/*.md` are short journal entries (`log` collection) and `docs/voyage.yml` lists cities (`places` collection). Read both only through `getVoyage()` in `src/lib/voyage.ts`, which filters drafts and merges them: a city in a log entry counts as a visit. Keep `docs/log/.gitkeep`; `astro.config.mjs` reads that directory.
+- In dev, `getVoyage()` returns `src/lib/voyage-sample.ts` while there is no real content. In production, an empty log means no nav item, `noindex` and no sitemap entry. The chart is always listed; with no stops it centres on the visitor.
+- `docs/site.yml` (site name, homepage texts, nav, footer links, page titles and intros, default look, feature switches) and `docs/profile.yml` (the `/me/` page) are the only places for this text. Read them through `src/lib/site.ts`, which fills gaps and drops half-filled entries: `site`, `nav`, `pageText(name)`, `features`, `profile`. Text is `{ zh, en }`; an empty `en` falls back to `zh` (`src/lib/words.ts`).
+- `docs/about.md` and `docs/about.en.md` are the about page (`src/pages/about/index.astro`). They are plain Markdown and do not go through the posts loader. Keep the two in step.
 - `draft: true` hides a post from production builds; `getPosts()` in `src/lib/posts.ts` is the single filter, so always read posts through it. Commits that touch a draft are left out of the timeline.
+
+## Languages
+
+Pages have one URL. Both languages are in the HTML and CSS hides one by `html[data-lang]`; `src/scripts/lang.ts` switches.
+
+- In components write `<T zh="…" en="…" />`; for attributes spread `{...both({ 'aria-label': [zh, en] })}` from `src/lib/i18n.ts`; in scripts use `say(zh, en)` with `onLanguage()`, or `words(zh, en)` for text that stays in the page. Pass `titleEn` to `Base` and `en` to `PageHead`.
+- `T` marks the English copy `data-pagefind-ignore`, so the search index stays Chinese only.
+- Categories and tags have `nameEn`/`descriptionEn` in their definition files. Post titles and excerpts come from `titleEn`/`descriptionEn` in the frontmatter, then `docs/en.yml`, then the Chinese original. Do not add them to old posts: that would change their "last updated" date. Post bodies are not translated.
 
 ## Admin
 
@@ -34,11 +46,16 @@ Requires Node >= 22.23.4 (Astro 7).
 
 - `scripts/build-admin.mjs` bundles it with Vite into `public/admin`, which is git-ignored and regenerated on dev/build when its sources change. It is not an Astro page because dev-server reloads could interrupt a save in local-repository mode.
 - `src/admin/config.ts` holds the forms. Keep its fields in sync with `src/content.config.ts`; unknown frontmatter keys are preserved on save.
+- `src/admin/forms.ts` (styles in `forms.css`) has the custom fields for `site.yml`, `profile.yml` and `en.yml`: `panel`, `picture`, `words` (a zh/en pair), `rows` (sortable list), `texts` and `translations`. On save the CMS sorts the keys of an edited custom field alphabetically; comments at the top of the file stay.
 - `src/admin/theme.css` restyles the CMS with the site's tokens and lays out the editor. Its selectors depend on CMS class names; check them after upgrading `@sveltia/cms`. Never set `display` on a field group without excluding `[hidden]`, which marks inactive tabs, and keep the preview pane's toolbar on phones, which holds the only button back to the editor.
 - `src/admin/preview.ts` renders posts and the about page with the site's own CSS. `render.ts` mirrors the Markdown plugins in `astro.config.mjs`; change both together.
-- `scripts/cms-patch.mjs` patches one condition in the CMS so the root folder lists every post. Check it after upgrading `@sveltia/cms`; the build prints a warning if it no longer applies.
+- `src/admin/editor/` is the WYSIWYG body editor (Milkdown Crepe, pinned), registered as the `document` widget and loaded on demand. Files stay Markdown: `preserveSource` keeps unedited blocks byte for byte. `syntax.ts` maps the VuePress containers, `CodeGroup` and `<!-- more -->` to editor nodes, `nodes.ts` holds those nodes, and `field.ts` syncs with the CMS draft.
+- When a post opens, `field.ts` rewrites it in full and compares the rendered HTML with the original; if they differ, the post opens as source instead of losing content. Every node built in `syntax.ts` needs a `position` that covers its whole source, or the editor silently rewrites the entire post.
+- After changing the editor or upgrading `@milkdown/*`, open every post in `docs/posts` and check that an edit to one block leaves the rest of the file unchanged. `editor.css` depends on Crepe class names.
+- `scripts/cms-patch.mjs` patches two spots in the CMS: the root folder lists every post, and the preview pane starts hidden. Check it after upgrading `@sveltia/cms`; the build prints a warning for a patch that no longer applies.
+- `src/admin/place/` holds the `place`, `sea` and `voyage` widgets. `cities.json` is loaded on demand; its sources and licences are in `SOURCES.md` next to it (ODbL, so keep the attribution). City names there use the sans font, because the serif subset lacks many of their characters.
 - `src/pages/admin/overview.json.ts` feeds the overview page and the guard that blocks renaming a category or tag in use.
-- The CMS keeps the GitHub token in `localStorage` under `sveltia-cms.user`. The blog shares that origin, so `src/scripts/site.ts` skips the third-party ClustrMaps script when the key exists. Do not add other third-party scripts without the same check.
+- The CMS keeps the GitHub token in `localStorage` under `sveltia-cms.user`, and the blog shares that origin. Do not add third-party scripts to the site; fetching JSON is fine. A browser with that key is the owner's and is left out of the visit count (`src/scripts/site.ts`).
 
 ## URLs
 
@@ -48,16 +65,31 @@ Old URLs must keep working, because Waline comments and page views are keyed by 
 
 The theme is a nautical chart drawn like gold ink on indigo-dyed paper (磁青纸泥金): moon-white paper above the waterline, deep indigo below it. "Depth" (水深) is a post's word count / 100, in metres, shown with `Sounding.astro`.
 
+- Every colour in `tokens.css` is derived from six variables: `--hue`, `--dye`, `--gilt`, `--shine` (chosen by the reader) and `--dim`, `--warm` (set from the height of the sun). Never write a literal hue in a component. After changing a token or the ranges in `src/lib/palette.mjs`, run the contrast check.
+- `src/lib/look-boot.js` is inlined in `<head>` (minified by `look-inline.ts`, types in `look-state.ts`) so the first paint has the right colours. It creates `window.look`, stores settings under `chenqian.look` and the place under `chenqian.place`, and fires a `look` event on `window` after each change. Canvases listen for it and read colours again (`src/scripts/paint.ts`).
+- `src/scripts/look.ts` runs the clock, the day/night sweep and the IP lookup; `heaven.ts` draws the homepage sky; `LookPanel.astro` and `console.ts` are the settings panel. The sun formula in `look-boot.js` duplicates `src/lib/geo.ts`; change both together.
 - Tokens and `@font-face` rules are in `src/styles/tokens.css`, shared by the site and the admin. `--mark` (matt gold) is the only accent colour; use it for lines, numbers and marks, never for large fills.
 - `.sea-zone` switches a section to light-on-dark tokens in both themes. Adjacent zones overlap by 1px (`global.css`) so fractional pixel ratios show no seam.
 - `src/lib/chart.ts` generates the contour art at build time from a seed (title for terrain, category for dye). `createPlate()` feeds `Plate.astro`, the share images and the admin preview.
 - `PageHead.astro` is the dark header of every inner page, `Volume.astro` the book cover on the homepage, `DepthProfile.astro` the depth chart on `/article/`.
+- `src/scripts/globe.ts` draws the world on canvas for `/atlas/` and the admin: a globe that unrolls into a flat chart. It reads colours from the canvas element's CSS variables, so the canvas needs `.sea-zone`. It draws the 110m coastline while moving and the 50m one at rest. Depth contours appear only around visited cities (or around the visitor when there are none), and there are deliberately no national borders. `src/lib/geo.ts` has the astronomy (moon phase, night side, zenith) and must stay free of Astro imports.
 - Code blocks use Shiki's `css-variables` theme; the colours are the `--astro-code-*` tokens.
 - Latin text is Source Serif 4 and Source Sans 3. `scripts/subset-fonts.mjs` subsets them, and Noto Serif SC to the characters used in headings, `docs/about.md` and `src/`. The output `public/fonts` is git-ignored and regenerated on dev/build.
 
+## Sea, ship and visitors
+
+- `src/scripts/sea.ts` animates the waterline and floats the ship for the homepage and `/me/`; `ship.ts` draws the ship on canvas (sails fill with the wind, lanterns light at night); `weather.ts` gets the visitor's weather and draws clouds, rain, snow and fog; `sound.ts` synthesises the sea with WebAudio and is off by default.
+- `/me/` (`src/pages/me/index.astro`, `src/scripts/me.ts`): the anchor chain runs down the page and a lantern on it reads the depth, which ends at the total of all posts. `deep.ts` draws the light shafts, marine snow, fish, jellyfish and whale.
+- Visits: `src/lib/tally.ts` uses Waline's counters as storage, with the keys `visit/region/<code>`, `visit/day/<date>` (Beijing time) and `visit/hour/<0-23>`. `countVisit()` in `pageviews.ts` adds one to each, once per browser per day. The three are never combined, so a visit cannot be traced to a person; keep it that way. Region codes and coordinates are in `src/data/regions.json`.
+- `/visits/` (`visits.ts`), the homepage globe (`berth.ts`) and the admin overview read these counts. In dev, `visits-sample.ts` stands in while there are none.
+- To test writing, serve `dist/` with the Waline URL replaced by a local fake server. Localhost never writes to the real one.
+- `ArchiveTabs.astro` links the four archive pages (posts, categories, tags, timeline); only `/article/` is in the nav.
+
 ## Integrations
 
-- Comments and page views: Waline (`src/scripts/post.ts`, `src/scripts/pageviews.ts`). Localhost only reads counts.
+- Visitor location: ipwho.is, then geojs.io and ip.sb, called from the browser at most once a day without credentials or referrer (`src/scripts/look.ts`). Readers can turn it off; the time zone is used instead.
+- Weather: Open-Meteo, called from the browser with coordinates rounded to one decimal, only when location is on. Update the privacy text in both about files when any of these requests change.
+- Comments and page views: Waline (`src/scripts/comments.ts`, `src/scripts/pageviews.ts`). Localhost only reads counts.
 - Search: Pagefind with a custom dialog (`src/components/SearchDialog.astro`). Queries are segmented with `Intl.Segmenter`.
 - Timeline and "last updated" dates come from git history at build time (`src/lib/history.ts`), so CI checks out with `fetch-depth: 0`.
 - `public/service-worker.js` removes the old VuePress PWA cache from returning visitors' browsers. Keep it.

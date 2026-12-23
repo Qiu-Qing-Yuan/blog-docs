@@ -1,6 +1,8 @@
 ---
 name: MySql
 description: MySQL 数据库
+nameEn: MySQL
+descriptionEn: The MySQL database
 color: "#e44d26"
 ---
 

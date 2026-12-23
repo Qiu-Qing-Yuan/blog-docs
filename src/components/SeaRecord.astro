@@ -1,0 +1,69 @@
+---
+/** 海况记录：从第一条日志到最近一条，浪高随那几天的海况起伏 */
+import type { Log } from '../lib/voyage'
+import { seaStates, seaStatesEn } from '../lib/geo'
+import { both, monthEn } from '../lib/i18n'
+import T from './T.astro'
+interface Props { logs: Log[] }
+const marks = Astro.props.logs.filter((l) => l.sea != null).reverse()
+const W = 1600, H = 190, MID = 108
+const first = marks[0]?.date.getTime() ?? 0, last = marks.at(-1)?.date.getTime() ?? 1
+const place = (time: number) => 60 + ((time - first) / Math.max(1, last - first)) * (W - 120)
+const spots = marks.map((log) => ({ log, x: marks.length > 1 ? place(log.date.getTime()) : W / 2 }))
+/** 离得近的日志影响大，远的影响小 */
+const height = (x: number) => {
+  let sum = 0, weight = 1e-6
+  for (const { log, x: at } of spots) {
+    const w = Math.exp(-(((x - at) / 62) ** 2))
+    sum += w * log.sea!
+    weight += w
+  }
+  // 没有日志的日子慢慢平静下来
+  return 2.4 + (sum / Math.max(weight, 0.55)) * 7.2
+}
+const wave = (shift: number, scale: number) => {
+  const points: string[] = []
+  for (let x = 0; x <= W; x += 4) points.push(`${x} ${(MID + shift + Math.sin(x * 0.118 + shift) * height(x) * scale * (0.82 + 0.18 * Math.sin(x * 0.021))).toFixed(1)}`)
+  return `M${points.join('L')}`
+}
+const months = (() => {
+  if (marks.length < 2) return []
+  const list: { x: number; text: string; en: string }[] = []
+  const d = new Date(first)
+  for (d.setUTCDate(1), d.setUTCMonth(d.getUTCMonth() + 1); d.getTime() < last; d.setUTCMonth(d.getUTCMonth() + 1)) {
+    list.push({ x: place(d.getTime()), text: d.getUTCMonth() ? `${d.getUTCMonth() + 1} 月` : String(d.getUTCFullYear()), en: d.getUTCMonth() ? monthEn(d.getUTCMonth() + 1).slice(0, 3) : String(d.getUTCFullYear()) })
+  }
+  const step = Math.ceil(list.length / 12)
+  return list.filter((m, i) => i % step === 0 || m.text.length === 4)
+})()
+---
+<div class="record">
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+    <path class="under" d={`${wave(20, 0.55)}L${W} ${H}L0 ${H}Z`} />
+    <path class="line" d={wave(0, 1)} />
+  </svg>
+  <ol>
+    {spots.map(({ log, x }) => (
+      <li style={`left:${((x / W) * 100).toFixed(2)}%`}><a href={`#${log.id}`} {...both({ 'aria-label': [`${log.date.toISOString().slice(0, 10)}，${seaStates[log.sea!]}`, `${log.date.toISOString().slice(0, 10)}, ${seaStatesEn[log.sea!]}`] })}><span>{log.date.toISOString().slice(5, 10).replace('-', '.')} <T zh={seaStates[log.sea!]} en={seaStatesEn[log.sea!]} /></span></a></li>
+    ))}
+  </ol>
+  <div class="months" aria-hidden="true">{months.map((m) => <span style={`left:${((m.x / W) * 100).toFixed(2)}%`}><T zh={m.text} en={m.en} /></span>)}</div>
+</div>
+<style>
+  .record { position: relative; width: 100vw; margin: 0 calc(50% - 50vw); margin-top: clamp(8px, 2vw, 24px); padding-bottom: 34px; }
+  svg { display: block; width: 100%; height: clamp(110px, 13vw, 190px); overflow: visible; }
+  .line { fill: none; stroke: var(--mark); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .under { fill: var(--sea-1); opacity: 0.35; }
+  ol { position: absolute; inset: 0 0 34px; margin: 0; padding: 0; list-style: none; }
+  li { position: absolute; top: 0; bottom: 0; }
+  a { position: absolute; top: 0; bottom: 0; left: -9px; width: 18px; }
+  a::before { content: ''; position: absolute; left: 8.5px; top: 22%; bottom: 0; width: 1px; background: linear-gradient(transparent, var(--mark)); opacity: 0.35; transition: opacity 0.2s; }
+  a::after { content: ''; position: absolute; left: 6px; bottom: -3px; width: 6px; height: 6px; border-radius: 50%; background: var(--mark); }
+  a:is(:hover, :focus-visible)::before { opacity: 1; }
+  a span { position: absolute; z-index: 1; left: 50%; top: 0; translate: -50% -4px; padding: 4px 11px; border-radius: 4px; background: var(--foam); color: var(--on-foam); font-size: 0.9rem; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity 0.18s; pointer-events: none; }
+  a:is(:hover, :focus-visible) span { opacity: 1; visibility: visible; }
+  li:first-child a span { left: 0; translate: 0 -4px; }
+  li:last-child:not(:first-child) a span { left: auto; right: 0; translate: 0 -4px; }
+  .months span { position: absolute; bottom: 0; translate: -50% 0; font: italic 0.98rem var(--serif); color: var(--ink-3); white-space: nowrap; }
+  @media (max-width: 760px) { .months span:nth-child(even) { display: none; } }
+</style>

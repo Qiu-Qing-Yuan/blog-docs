@@ -1,9 +1,12 @@
-/** 概览页的数据来源：构建时生成的文章清单、Waline 的浏览量与评论、GitHub 的发布记录 */
+/** 概览页的数据来源：构建时生成的文章清单、Waline 的浏览量、来访计数与评论、GitHub 的发布记录 */
+import type { Spot } from '../lib/geo'
+import { dayKey, lastDays, readCounts, regionKey, UNKNOWN } from '../lib/tally'
 import { site } from '../lib/site-info'
 
 export interface TermInfo { file: string; name: string; count: number }
-export interface PostInfo { id: string; title: string; url: string; date: string; research: boolean }
-export interface Overview { posts: PostInfo[]; categories: TermInfo[]; tags: TermInfo[] }
+/** english 表示文章自己写了英文标题 */
+export interface PostInfo { id: string; title: string; url: string; date: string; research: boolean; english: boolean }
+export interface Overview { posts: PostInfo[]; categories: TermInfo[]; tags: TermInfo[]; places?: Spot[] }
 export interface Comment { id: number; nick: string; text: string; url: string; time: number }
 export interface Deploy { state: 'running' | 'done' | 'failed'; title: string; time: number; url: string }
 
@@ -20,6 +23,20 @@ export async function loadViews(paths: string[]): Promise<number[]> {
   url.search = new URLSearchParams({ path: paths.join(','), type: 'time', lang: 'zh-CN' }).toString()
   const { data } = await getJson<{ data: { time: number }[] }>(url)
   return data.map((item) => item.time)
+}
+
+export interface Visits { total: number; places: number; days: { day: string; count: number }[]; top: { name: string; count: number }[] }
+export async function loadVisits(): Promise<Visits> {
+  const { default: regions } = await import('../data/regions.json')
+  const codes = Object.keys(regions), days = lastDays(30)
+  const counts = await readCounts(site.walineServer, [...[...codes, UNKNOWN].map(regionKey), ...days.map(dayKey)])
+  const places = codes.map((code, i) => ({ name: String((regions as Record<string, unknown[]>)[code][0]), count: counts[i] })).filter((r) => r.count).sort((a, b) => b.count - a.count)
+  return {
+    total: counts.slice(0, codes.length + 1).reduce((sum, n) => sum + n, 0),
+    places: places.length,
+    days: days.map((day, i) => ({ day, count: counts[codes.length + 1 + i] })),
+    top: places.slice(0, 6)
+  }
 }
 
 export async function loadComments(): Promise<Comment[]> {

@@ -1,0 +1,6 @@
+---
+/** 中英两种文字都写进页面，由 <html data-lang> 决定显示哪一种，切换时不用刷新 */
+interface Props { zh: string | number; en: string | number }
+const { zh, en } = Astro.props
+---
+<span data-zh>{zh}</span><span data-en lang="en" data-pagefind-ignore>{en}</span>
