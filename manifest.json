@@ -1,23 +1,13 @@
 {
   "name": "沉潜",
   "short_name": "沉潜",
-  "version": "1.0.0",
-  "description": "沉潜的博客",
-  "manifest_version": 2,
+  "description": "沉心潜研，探索人工智能前沿，记录学术思考与工程实践",
   "start_url": "/blog-docs/",
-  "display": "standalone",
-  "background_color": "#fff",
-  "theme_color": "#3eaf7c",
+  "display": "browser",
+  "background_color": "#f0f5f4",
+  "theme_color": "#f0f5f4",
   "icons": [
-    {
-      "src": "/blog-docs/images/logo.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/blog-docs/images/logo.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "/blog-docs/icons/avatar-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/blog-docs/icons/avatar-512.png", "sizes": "512x512", "type": "image/png" }
   ]
 }

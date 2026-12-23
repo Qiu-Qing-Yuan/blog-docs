@@ -1,8 +1,4 @@
 User-agent: *
-
 Allow: /
 
-User-agent:*
-Disallow:
-
-Sitemap: https://anyfork.github.io/blog-docs/blog-docs/sitemap.xml
+Sitemap: https://qiu-qing-yuan.github.io/blog-docs/sitemap-index.xml
