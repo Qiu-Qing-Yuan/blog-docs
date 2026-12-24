@@ -4,6 +4,7 @@ import 'katex/dist/katex.min.css'
 import '../styles/prose.css'
 import Base from '../layouts/Base.astro'
 import Comments from './Comments.astro'
+import Finder from './Finder.astro'
 import PageHead from './PageHead.astro'
 import PaperMeta from './PaperMeta.astro'
 import Plate from './Plate.astro'
@@ -12,6 +13,7 @@ import Toc from './Toc.astro'
 import { termUrl, type Post } from '../lib/posts'
 import { both, termEn } from '../lib/i18n'
 import { lastUpdated } from '../lib/history'
+import { getGuests } from '../lib/stars'
 import { site, withBase } from '../lib/site'
 
 interface Props { post: Post; newer?: Post; older?: Post }
@@ -21,6 +23,7 @@ const file = post.entry.filePath!
 const updated = lastUpdated(file)
 const path = withBase(post.path)
 const neighbours = [{ label: '上一篇', en: 'Previous', post: older }, { label: '下一篇', en: 'Next', post: newer }]
+const star = (await getGuests()).find((g) => g.id === post.id)
 const translate = `https://translate.google.com/translate?sl=zh-CN&tl=en&u=${encodeURIComponent(new URL(path, Astro.site).href)}`
 ---
 <Base
@@ -31,7 +34,7 @@ const translate = `https://translate.google.com/translate?sl=zh-CN&tl=en&u=${enc
   article={{ published: post.dateText, modified: updated, tags: post.tags }}
 >
   <article data-post data-depth={post.depth} data-pagefind-body>
-    <PageHead title={post.title} en={post.en.title} category={post.categories[0]} depth={post.depth} tall transition={post.research ? 'lead-cover' : undefined}>
+    <PageHead title={post.title} en={post.en.title} category={post.categories[0]} depth={post.depth} tall>
       {post.draft && <p class="draft" slot="before"><T zh="草稿，只在本地可见" en="Draft, only visible locally" /></p>}
       <div class="meta" data-pagefind-ignore>
         <time datetime={post.dateText}>{post.dateText}</time>
@@ -54,9 +57,21 @@ const translate = `https://translate.google.com/translate?sl=zh-CN&tl=en&u=${enc
 
       <footer class="post-end" data-pagefind-ignore>
         {post.tags.length > 0 && <p class="tags"><span><T zh="标签" en="Tags" /></span>{post.tags.map((t) => <a href={termUrl('tag', t)}><T zh={t} en={termEn(t).name} /></a>)}</p>}
+        {star && (
+          <div class="star">
+            <Finder guest={star} reach={20} />
+            <div>
+              <p class="record"><T zh={star.record} en={star.recordEn} /></p>
+              <p><T zh={`${star.sky}。`} en={`${star.skyEn}.`} /></p>
+              <p class="ways">
+                <a class="text-link" href={withBase(`/stars/#${encodeURIComponent(post.id)}`)}><T zh="回到那一刻的星空" en="Go back to that sky" /></a>
+                <a class="text-link" href={withBase(`/isles/#${encodeURIComponent(post.id)}`)}><T zh="从海上看这座岛" en="See this island from the sea" /></a>
+              </p>
+            </div>
+          </div>
+        )}
         <p class="source">
           {updated && <span><T zh={`最后更新于 ${updated}`} en={`Last updated ${updated}`} /></span>}
-          <a href={withBase(`/isles/#${encodeURIComponent(post.id)}`)}><T zh="从海上看这座岛" en="See this island from the sea" /></a>
           <a href={`${site.repo}/edit/${site.branch}/${file}`} target="_blank" rel="noopener noreferrer"><T zh="在 GitHub 上编辑此页" en="Edit this page on GitHub" /></a>
         </p>
       </footer>
@@ -85,6 +100,13 @@ const translate = `https://translate.google.com/translate?sl=zh-CN&tl=en&u=${enc
   .tags { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; }
   .tags span { color: var(--ink-3); }
   .tags a { padding: 6px 0; text-decoration-color: var(--mark); }
+  /* 写下这篇的那一刻，头顶是哪一片天 */
+  .star { display: flex; align-items: center; gap: clamp(18px, 3vw, 32px); margin: 30px 0 26px; --finder: clamp(96px, 16vw, 136px); }
+  .star p { font-size: 0.95rem; color: var(--ink-2); }
+  .star .record { text-wrap: balance; font: 600 1.2rem/1.6 var(--serif); color: var(--ink); }
+  .ways { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 4px; }
+  .star :global(.finder) { transition: rotate 1.2s var(--ease); }
+  .star:hover :global(.finder) { rotate: 18deg; }
   .source { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: 10px; font-size: 0.95rem; color: var(--ink-3); }
   .next { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; max-width: 1440px; margin: clamp(48px, 6vw, 80px) auto 0; padding: 0 var(--gutter); }
   .next a { position: relative; isolation: isolate; display: grid; align-content: end; gap: 6px; min-height: 172px; padding: 26px 30px; border-radius: 6px; overflow: hidden; text-decoration: none; }

@@ -88,17 +88,28 @@ The theme is a nautical chart drawn like gold ink on indigo-dyed paper (磁青�
 - Visits: `src/lib/tally.ts` uses Waline's counters as storage, with the keys `visit/region/<code>`, `visit/day/<date>` (Beijing time) and `visit/hour/<0-23>`. `countVisit()` in `pageviews.ts` adds one to each, once per browser per day. The three are never combined, so a visit cannot be traced to a person; keep it that way. Region codes and coordinates are in `src/data/regions.json`.
 - `/visits/` (`visits.ts`), the homepage globe (`berth.ts`) and the admin overview read these counts. In dev, `visits-sample.ts` stands in while there are none.
 - To test writing, serve `dist/` with the Waline URL replaced by a local fake server. Localhost never writes to the real one.
-- `ArchiveTabs.astro` links the archive pages (posts, isles, categories, tags, timeline).
+- `ArchiveTabs.astro` links the archive pages (posts, categories, tags, timeline, isles, stars).
 
 ## Isles and water (WebGL2)
 
-- `src/scripts/gl.ts` is the thin WebGL layer shared by both. `program()` compiles in the background; errors surface at `ready()` or first use. `pacer()` lowers the resolution when frames are slow. There is no 3D library; keep it that way.
+- `src/scripts/gl.ts` is the thin WebGL layer shared by everything that draws with WebGL. `program()` compiles in the background; `await settled(...)` waits without blocking the page and throws on errors. `pacer()` lowers the resolution when frames are slow. There is no 3D library; keep it that way.
 - `/isles/` turns every post into an island: height from depth, tower storeys from reading time, neighbours from category. `src/lib/isles.ts` lays them out at build time; `src/scripts/isles/` builds and sails it: `land.ts` (terrain, buildings), `junk.ts` (the ship), `shaders.ts`, `scene.ts` (render passes), `sail.ts` (helm, camera, chart, labels, landfall card).
 - `/isles/#<encodeURIComponent(post.id)>` sails straight to a post; `PostPage.astro` links to it. Visited islands are in `localStorage` `chenqian.isles`, the ship's position in `sessionStorage` `chenqian.berth`.
 - Without WebGL2 the page shows only the register of islands, which is plain HTML and always present. With reduced motion there is no opening flight.
 - `src/scripts/pool.ts` is the homepage water: ripples, refraction, caustics and night glow over a texture drawn from the hero's own title and contours. It sets `data-wet` on the hero, which hides the static underwater copy. Without WebGL2 or with reduced motion the static version stays, so keep both looking right.
 - Shaders take their colours from the CSS variables through `readInks()` and `rgb()`; the light comes from `gladeNow()` in `heaven.ts` on the homepage.
 - In dev, `window.isles` and `window.pool` expose the ship, camera and `drop()`. Animation frames stop in a hidden browser pane, so a frozen chart there is not a bug.
+
+## Stars, gilt plates and page transitions
+
+- `/stars/` is the real sky. `src/scripts/stars/`: `catalogue.ts` (loads the star data), `dome.ts` and `shaders.ts` (drawing), `gaze.ts` (camera, time, flight, labels, card), `strings.ts` (plucked strings, WebAudio), `lore.ts` (one line for each constellation). The sky has the 28 mansions and the other traditional Chinese figures; the data and its licences are listed in `src/admin/place/SOURCES.md`.
+- Each post is a "guest star" (客星) at the point overhead when it was written, seen from 35°N 120°E at UTC+8. `src/lib/stars.ts` computes them at build time, including the lunar date and the mansion. `Finder.astro` draws the small finder chart used in the register on `/stars/` and at the end of each post.
+- `/stars/#<encodeURIComponent(post.id)>` flies to a post. Seen stars are in `localStorage` `chenqian.stars`, the last one visited in `sessionStorage` `chenqian.star`. Labels keep clear of any element with `data-block`.
+- `src/scripts/gilt.ts` turns every `Plate.astro` into layered relief: it draws the SVG contours into two textures and lights them. All plates share one offscreen WebGL canvas. Page heads and the large cover start by themselves, other plates on hover. Without WebGL2 or with reduced motion the SVG stays, so keep both looking right.
+- `src/lib/passage.js` runs the page transitions (cross-document View Transitions). It is inlined in `<head>` and picks a direction from the two addresses. `data-pair` marks a block whose cover and title grow into the next page's head. Styles are in `global.css`; browsers without support just load the page.
+- `Base.astro` lets the browser prefetch links the reader is about to open (Speculation Rules), except `/admin/`. It must stay `prefetch`: `prerender` would run scripts and count views of pages nobody opened.
+- In dev, `window.stars` exposes the camera, `travel()` and `setChart()`. A hidden browser pane skips transitions and slows animation, so test both in a visible window or headless Chrome.
+- Do not run `npm run build` and `npm run check` at the same time: both write `node_modules/.astro/data-store.json`.
 
 ## Integrations
 

@@ -21,7 +21,7 @@ for (const file of walk('docs/posts', /\.md$/)) {
 }
 for (const file of walk('src', /\.(astro|ts)$/)) text += readFileSync(file, 'utf8')
 // 日志里的字用在城市名和年月上，城市名可能来自日志，也可能来自足迹
-for (const file of [...walk('docs/log', /\.md$/), 'docs/voyage.yml', 'docs/site.yml', 'docs/profile.yml', 'docs/about.md']) text += readFileSync(file, 'utf8')
+for (const file of [...walk('docs/log', /\.md$/), 'docs/voyage.yml', 'docs/site.yml', 'docs/profile.yml', 'docs/about.md', 'src/data/stars/figures.json']) text += readFileSync(file, 'utf8')
 
 /** 首页的大字单独用最粗的一档，只取站名这几个字 */
 const title = String(yaml.load(readFileSync('docs/site.yml', 'utf8')).title?.zh || '沉潜')

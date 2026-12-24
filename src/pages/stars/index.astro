@@ -1,0 +1,232 @@
+---
+/** 星图：抬头是访客此刻的真实星空，每篇文章是一颗客星。画面在 src/scripts/stars/，没有 WebGL 时只留下面的客星录 */
+import Finder from '../../components/Finder.astro'
+import Sounding from '../../components/Sounding.astro'
+import T from '../../components/T.astro'
+import Base from '../../layouts/Base.astro'
+import { both, plural } from '../../lib/i18n'
+import { fill, pageText } from '../../lib/site'
+import { getGuests, HOME } from '../../lib/stars'
+
+const guests = await getGuests()
+const { title, intro } = pageText('stars')
+const count = guests.length
+const years = [...new Set(guests.map((g) => g.date.slice(0, 4)))].map((year) => ({ year, list: guests.map((g, index) => ({ ...g, index })).filter((g) => g.date.startsWith(year)) }))
+---
+<Base title={title.zh} titleEn={title.en} description={intro.zh} plain>
+  <section class="stage sea-zone" data-stars data-tone="sea" data-mode="sky" {...both({ 'aria-label': ['星图', 'The star chart'] })}>
+    <canvas data-dome tabindex="0" role="img" {...both({ 'aria-label': [`你头顶此刻的星空，里面有 ${count} 颗客星，每颗是一篇文章。方向键转动视线，M 键看全天图。下面的客星录里有同样的内容。`, `The sky above you now, with ${count} guest stars, one for each post. Use the arrow keys to look around and M for the whole sky. The list below has the same content.`] })}></canvas>
+    <canvas class="names" data-names aria-hidden="true"></canvas>
+    <div class="tags" data-tags aria-hidden="true"></div>
+
+    <header class="cartouche">
+      <h1 data-block><T {...title} /></h1>
+      <p data-block><T {...fill(intro, { count })} /></p>
+    </header>
+
+    <div class="almanac" data-block>
+      <p class="when"><b data-date></b><span data-clock></span></p>
+      <p class="where"><span data-where></span><button type="button" data-now hidden><T zh="回到此刻" en="Back to now" /></button></p>
+      <p class="bodies" data-bodies></p>
+      <input type="range" min="-12" max="12" step="0.05" value="0" data-hour {...both({ 'aria-label': ['拨动时辰，往前或往后十二小时', 'Turn the sky up to twelve hours back or forward'], title: ['拨动时辰', 'Turn the hours'] })} />
+    </div>
+
+    <p class="lore" data-lore role="status"></p>
+
+    <article class="card" data-card data-block data-pair hidden>
+      <p class="record" data-record></p>
+      <h2 data-title></h2>
+      <p class="text" data-text></p>
+      <p class="then" data-then></p>
+      <p class="facts" data-facts></p>
+      <p class="acts">
+        <a class="read" data-read href="#"><T zh="读这篇" en="Read it" /></a>
+        <button type="button" data-next><T zh="去下一颗" en="Next star" /></button>
+        <button type="button" data-back><T zh="回到今夜" en="Back to tonight" /></button>
+      </p>
+    </article>
+
+    <div class="helm" data-block>
+      <button type="button" data-hold aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="7" width="8" height="14" rx="1.5" transform="rotate(14 12 14)" /><path d="M4 7c1.5-2.5 4-4 7-4M20 7.5C19 5.5 17.5 4.2 15.5 3.5" /></svg>
+        <span><T zh="举起手机" en="Hold up" /></span>
+      </button>
+      <button type="button" class="main" data-chart aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="3.5" /><path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21" /></svg>
+        <span data-chart-word><T zh="全天图" en="Whole sky" /></span><kbd>M</kbd>
+      </button>
+      <button type="button" class="play" data-play aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 1 1 17.5 5.5M17.5 2v4h-4M16 12.5a4 4 0 1 1-1.5-3" /></svg>
+        <span data-play-word><T zh="奏响天穹" en="Play the sky" /></span>
+      </button>
+      <button type="button" data-harp aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 9 9 4 20 4M4 20h16V4M8 20v-8M12 20V7.5M16 20V5" /></svg>
+        <span data-harp-word><T zh="拨弦" en="Pluck" /></span>
+      </button>
+    </div>
+    <p class="wait" data-wait><T zh="正在等天黑…" en="Waiting for dark…" /></p>
+    <script type="application/json" data-source set:html={JSON.stringify({ guests, home: HOME }).replace(/</g, '\\u003c')} />
+  </section>
+
+  <section class="register" id="register">
+    <header>
+      <h2><T zh="客星录" en="Register of guest stars" /></h2>
+      <p><T zh="史书把忽然出现的星叫客星，记下它哪一天、出在二十八宿的哪一宿。这里照着旧例，给每篇文章记一笔。" en={`Chinese chronicles called a star that suddenly appeared a “guest”, and noted the day and the mansion it was seen in. Here are ${plural(count, 'post')}, recorded the same way.`} /></p>
+    </header>
+    {years.map(({ year, list }) => (
+      <section class="year">
+        <h3>{year}</h3>
+        <ol>
+          {list.map((g) => (
+            <li data-row={g.index}>
+              <Finder guest={g} />
+              <div>
+                <p class="record"><T zh={g.record} en={g.recordEn} /></p>
+                <h4><a href={g.url}><T zh={g.title} en={g.en} /></a></h4>
+                <p class="foot"><Sounding depth={g.depth} /><button type="button" data-to={g.index} {...both({ 'aria-label': [`乘船去《${g.title}》那颗星`, `Sail to the star of ${g.en}`] })}><T zh="乘船过去" en="Sail there" /></button></p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </section>
+  <noscript><style is:inline>.stage canvas, .stage > *:not(.cartouche) { display: none !important; } .stage { height: auto !important; padding: 140px 0 60px; }</style></noscript>
+</Base>
+
+<style>
+  .stage { position: relative; height: 100svh; min-height: 540px; margin-top: calc(var(--header) * -1); overflow: hidden; background: var(--s-high); isolation: isolate; }
+  /* 天的颜色：天顶、海平线、圆外的素底、暮光和白天透进来的一点亮，都从全站那几个数推出来 */
+  .stage {
+    --s-high: oklch(calc(0.185 - var(--dim) * 0.4) calc(0.062 * var(--dye)) calc(var(--hue) + 2));
+    --s-low: oklch(calc(0.33 - var(--dim) * 0.6) calc(0.078 * var(--dye)) calc(var(--hue) - 10));
+    --s-deep: oklch(0.13 calc(0.042 * var(--dye)) calc(var(--hue) + 3));
+    --s-glow: oklch(0.68 0.13 48);
+    --s-ink: oklch(0.52 calc(0.1 * var(--dye)) calc(var(--hue) - 16));
+  }
+  :global(:root[data-theme='dark']) .stage {
+    --s-high: oklch(0.118 calc(0.036 * var(--dye)) calc(var(--hue) + 4));
+    --s-low: oklch(calc(0.225 + var(--dim) * 0.4) calc(0.06 * var(--dye)) calc(var(--hue) - 8));
+    --s-deep: oklch(0.082 calc(0.024 * var(--dye)) calc(var(--hue) + 4));
+    --s-glow: oklch(0.6 0.14 44);
+    --s-ink: oklch(0.4 calc(0.08 * var(--dye)) calc(var(--hue) - 16));
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  canvas[data-dome] { touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity 1.4s; outline: none; }
+  .stage[data-harp] canvas[data-dome] { touch-action: none; }
+  .stage[data-drag] canvas[data-dome] { cursor: grabbing; }
+  .names { pointer-events: none; opacity: 0; transition: opacity 1.4s 0.8s; }
+  .stage[data-live] canvas { opacity: 1; }
+  .stage:has(canvas:focus-visible)::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--gold); pointer-events: none; }
+  .stage > p, .stage > header, .stage > div:not(.tags), .stage > article { position: absolute; z-index: 2; }
+
+  .cartouche { left: var(--gutter); top: calc(var(--header) + clamp(18px, 4vh, 48px)); max-width: min(23rem, 78vw); transition: opacity 0.7s, translate 0.9s var(--ease); pointer-events: none; }
+  .cartouche h1 { width: max-content; font-size: clamp(2.7rem, 6vw, 4.8rem); font-weight: 900; line-height: 1.1; letter-spacing: 0.06em; white-space: nowrap; }
+  :global([data-lang='en']) .cartouche h1 { letter-spacing: -0.01em; }
+  .cartouche p { transition: opacity 0.6s; margin-top: 14px; color: var(--ink-2); line-height: 1.8; text-shadow: 0 0 10px var(--s-high), 0 0 20px var(--s-high); }
+  .stage:is([data-mode='fly'], [data-mode='star']) .cartouche { opacity: 0; translate: 0 -18px; visibility: hidden; transition: opacity 0.6s, translate 0.9s var(--ease), visibility 0s 0.9s; }
+  .stage:has([data-play][aria-pressed='true']) .cartouche p { opacity: 0; transition: opacity 0.8s; }
+
+  /* 客星的名牌：按钮只盖住星星那一小块，名字写在下面 */
+  .tags { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; }
+  .tags :global(button) { position: absolute; left: 0; top: 0; width: 40px; height: 40px; margin: -20px; padding: 0; border: 0; background: none; border-radius: 50%; color: var(--ink); opacity: 0; will-change: transform; }
+  .tags :global(button[data-on]) { opacity: 1; pointer-events: auto; }
+  .tags :global(button > span) { position: absolute; left: 50%; top: 34px; translate: -50% 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.95rem/1.5 var(--serif); opacity: 0; transition: opacity 0.35s; text-shadow: 0 0 4px var(--s-high), 0 0 9px var(--s-high), 0 0 16px var(--s-high); }
+  .tags :global(button[data-named] > span) { opacity: 1; }
+  .tags :global(button[data-seen] > span)::after { content: '✓'; margin-left: 0.35em; color: var(--gold); font: 600 0.76em var(--sans); }
+  .tags :global(button:hover > span) { max-width: none; opacity: 1; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 0.3em; }
+
+  .almanac { left: var(--gutter); bottom: 26px; width: min(23rem, calc(100vw - 2 * var(--gutter))); text-shadow: 0 0 8px var(--s-high), 0 0 16px var(--s-high); }
+  .when { display: flex; align-items: baseline; gap: 16px; font: italic 400 1.6rem/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; color: var(--gold); }
+  .when b { font-weight: 400; font-size: clamp(2rem, 3.2vw, 2.9rem); }
+  .where { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 44px; margin-top: 6px; font-weight: 600; }
+  .where button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--gold); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.35em; }
+  .bodies { font-size: 0.95rem; color: var(--ink-2); }
+  /* 时辰尺：一把刻着二十四小时的金尺 */
+  input { appearance: none; display: block; width: 100%; height: 44px; margin: 4px 0 0; background: repeating-linear-gradient(90deg, var(--gold) 0 1px, transparent 1px calc((100% - 1px) / 24)) 0 50% / 100% 7px no-repeat, linear-gradient(var(--gold), var(--gold)) 50% 50% / 1px 17px no-repeat; opacity: 0.8; cursor: ew-resize; transition: opacity 0.2s; }
+  input:hover, input:focus-visible { opacity: 1; }
+  input::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border: 1.5px solid var(--gold); border-radius: 50%; background: radial-gradient(circle, var(--gold) 0 3px, var(--s-high) 3.5px); box-shadow: 0 0 14px color-mix(in oklab, var(--gold) 50%, transparent); }
+  input::-moz-range-thumb { width: 19px; height: 19px; border: 1.5px solid var(--gold); border-radius: 50%; background: radial-gradient(circle, var(--gold) 0 3px, var(--s-high) 3.5px); }
+  .stage:is([data-mode='fly'], [data-mode='star']) input { visibility: hidden; }
+  .stage[data-mode='chart'] .almanac { opacity: 1; }
+
+  .lore { left: 50%; bottom: 96px; width: max-content; max-width: min(40rem, calc(100vw - 2 * var(--gutter))); translate: -50% 0; font: 600 1.12rem/1.75 var(--serif); text-align: center; text-wrap: balance; opacity: 0; transition: opacity 0.5s; pointer-events: none; text-shadow: 0 0 6px var(--s-high), 0 0 14px var(--s-high), 0 0 22px var(--s-high); }
+  .lore[data-on] { opacity: 1; }
+
+  .helm { right: var(--gutter); bottom: 26px; display: flex; gap: 6px; }
+  .helm button { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 15px; border: 1px solid color-mix(in oklab, var(--gold) 46%, transparent); border-radius: 99px; background: color-mix(in oklab, var(--s-deep) 62%, transparent); color: var(--ink); white-space: nowrap; transition: background-color 0.2s, border-color 0.2s; }
+  .helm button[hidden] { display: none; }
+  .helm button:hover { background: color-mix(in oklab, var(--s-deep) 88%, transparent); border-color: var(--gold); }
+  .helm button:not(.main)[aria-pressed='true'] { border-color: var(--gold); color: var(--gold); }
+  .helm .main { background: var(--gold); border-color: var(--gold); color: oklch(0.24 0.045 var(--hue)); font-weight: 600; }
+  .helm .main:hover { background: color-mix(in oklab, var(--gold) 88%, white); }
+  .helm svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  kbd { font: 0.8rem var(--sans); padding: 1px 7px; border: 1px solid color-mix(in oklab, currentColor 40%, transparent); border-radius: 4px; }
+
+  /* 到了一颗客星：一张竖着的纸笺，和群岛靠岸时的一样 */
+  .card { right: var(--gutter); top: 50%; translate: 0 -52%; width: min(25rem, calc(100vw - 40px)); padding: 30px 32px 26px; background: oklch(0.955 0.01 88); color: var(--on-foam); border-radius: 4px; box-shadow: inset 0 0 0 1px oklch(0.8 0.03 85), inset 0 0 0 6px oklch(0.955 0.01 88), inset 0 0 0 7px oklch(0.72 0.06 80), 0 18px 70px oklch(0.06 0.03 var(--hue) / 0.6); animation: land 0.9s var(--ease) both; }
+  .card { --c-soft: oklch(0.4 0.03 calc(var(--hue) + 2)); --c-mark: oklch(0.46 0.088 74); }
+  :global(:root[data-theme='dark']) .card { background: var(--sea-3); color: var(--foam); --c-soft: oklch(0.8 0.02 var(--hue)); --c-mark: var(--gold); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gold) 22%, transparent), inset 0 0 0 6px var(--sea-3), inset 0 0 0 7px color-mix(in oklab, var(--gold) 45%, transparent), 0 18px 70px oklch(0.04 0.02 var(--hue) / 0.7); }
+  .card[hidden] { display: none; }
+  @keyframes land { from { opacity: 0; translate: 26px -52%; } }
+  .card .record { font: 600 1.02rem/1.6 var(--serif); color: var(--c-mark); }
+  .card h2 { margin-top: 6px; font-size: 1.5rem; line-height: 1.45; }
+  .card .text { margin-top: 12px; color: var(--c-soft); line-height: 1.75; }
+  .card .text:has(> :empty) { display: none; }
+  .card .then { margin-top: 12px; font-size: 0.95rem; color: var(--c-soft); }
+  .card .facts { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 12px; font-size: 0.95rem; color: var(--c-soft); }
+  .card .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 18px; }
+  .read { display: inline-flex; align-items: center; min-height: 46px; padding: 0 24px; border-radius: 99px; background: var(--on-foam); color: oklch(0.96 0.01 88); font-weight: 600; text-decoration: none; }
+  :global(:root[data-theme='dark']) .read { background: var(--gold); color: oklch(0.22 0.045 var(--hue)); }
+  .read:hover { filter: brightness(1.12); }
+  .card button { min-height: 46px; padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--c-mark); text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+
+  .wait { left: 50%; top: 50%; translate: -50% -50%; color: var(--ink-2); transition: opacity 0.4s; pointer-events: none; }
+  .stage[data-live] .wait { opacity: 0; }
+  .stage[data-off] { height: auto; min-height: 0; padding: calc(var(--header) + 60px) 0 60px; }
+  .stage[data-off] > *:not(.cartouche) { display: none; }
+  .stage[data-off] .cartouche { position: static; margin-left: var(--gutter); }
+
+  .register { max-width: 1440px; margin: 0 auto; padding: clamp(56px, 8vw, 110px) var(--gutter); }
+  .register h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+  .register > header p { max-width: 42em; margin-top: 12px; color: var(--ink-2); }
+  .year { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 clamp(20px, 3vw, 48px); margin-top: clamp(36px, 5vw, 64px); padding-top: 26px; border-top: 1px solid var(--mark); }
+  h3 { font: italic 400 clamp(2.4rem, 4vw, 3.4rem)/1 var(--serif); color: var(--mark); }
+  ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 34px clamp(24px, 3vw, 44px); margin: 0; padding: 0; list-style: none; }
+  li { display: flex; align-items: center; gap: 20px; min-width: 0; --finder: 104px; }
+  li > div { min-width: 0; }
+  li .record { font-size: 0.92rem; color: var(--ink-3); }
+  h4 { margin-top: 2px; font-size: 1.12rem; line-height: 1.5; }
+  h4 a { text-decoration: none; }
+  h4 a:hover { text-decoration: underline; text-decoration-color: var(--mark); }
+  .foot { display: flex; align-items: center; gap: 18px; font-size: 1.12rem; color: var(--mark); }
+  .foot button { min-height: 44px; padding: 0; border: 0; background: none; font-size: 0.95rem; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.35em; }
+  .foot button:hover { color: var(--mark); text-decoration-color: var(--mark); }
+  li :global(.finder) { transition: rotate 1.2s var(--ease); }
+  li:hover :global(.finder) { rotate: 18deg; }
+  li[data-seen] h4 a::after { content: '✓'; margin-left: 0.35em; font: 600 0.76em var(--sans); color: var(--mark); }
+  .stage[data-off] ~ .register .foot button { display: none; }
+
+  @media (max-width: 1240px) { .helm button:not(.main) span { display: none; } }
+  @media (max-width: 900px) {
+    .helm { left: var(--gutter); bottom: 18px; justify-content: flex-end; }
+    .helm button { padding: 0 13px; }
+    .helm kbd { display: none; }
+    .almanac { bottom: 74px; }
+    .almanac .bodies { display: none; }
+    .when b { font-size: 1.8rem; }
+    .when { font-size: 1.3rem; }
+    .cartouche { top: calc(var(--header) + 12px); }
+    .stage[data-mode='chart'] .cartouche p { opacity: 0; }
+    .lore { bottom: 218px; font-size: 1.02rem; }
+    .card { top: auto; bottom: 80px; left: 20px; right: 20px; width: auto; max-width: 32rem; margin: 0 auto; translate: none; padding: 22px 24px 16px; }
+    @keyframes land { from { opacity: 0; translate: 0 26px; } }
+    .card .text { display: none; }
+    .card h2 { font-size: 1.24rem; }
+    .stage[data-mode='star'] :is(.almanac, .lore) { opacity: 0; pointer-events: none; }
+    .year { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    li { --finder: 84px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .card { animation: none; } .helm .play { display: none; } }
+</style>
+<script>import '../../scripts/stars/gaze'</script>

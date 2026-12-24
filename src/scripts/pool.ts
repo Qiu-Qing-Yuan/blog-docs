@@ -3,7 +3,7 @@
  * 会折射、有焦散和光路，手指划过起涟漪，夜里划过的地方泛荧光。
  * 用不了 WebGL2、或访客要求减少动态效果时，页面保持原来的静态画法。
  */
-import { mesh, noiseTexture, pacer, program, rgb, texture, type Uniform, type Vec3 } from './gl'
+import { mesh, noiseTexture, pacer, program, rgb, settled, texture, type Uniform, type Vec3 } from './gl'
 import { readInks } from './paint'
 import { air } from './weather'
 
@@ -128,12 +128,12 @@ void main() {
   color = vec4(c, 1.);
 }`
 
-export function fillPool(hero: HTMLElement, glade: () => Glade) {
+export async function fillPool(hero: HTMLElement, glade: () => Glade) {
   const pin = hero.querySelector<HTMLElement>('[data-hero-pin]')!, canvas = hero.querySelector<HTMLCanvasElement>('[data-pool]')
   const gl = canvas?.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' })
   if (!canvas || !gl || !gl.getExtension('EXT_color_buffer_float')) return
   let passes: Record<'ripple' | 'water', ReturnType<typeof program>>
-  try { passes = { ripple: program(gl, flat, ripple), water: program(gl, cover, water) }; passes.water.ready(); passes.ripple.ready() } catch (error) { if (import.meta.env.DEV) console.error(error); return }
+  try { passes = { ripple: program(gl, flat, ripple), water: program(gl, cover, water) }; await settled(passes.water, passes.ripple) } catch (error) { if (import.meta.env.DEV) console.error(error); return }
   const quad = mesh(gl, new Float32Array([-1, -1, 3, -1, -1, 3]), [2]), noise = noiseTexture(gl)
 
   /* ── 底稿：红是题名，绿是等深线，蓝是等深线之间逐层加深的水色 ── */

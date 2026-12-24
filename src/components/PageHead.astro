@@ -2,14 +2,14 @@
 /** 内页的头图：标题落在一片由标题生成的等深线上；bare 只留水色，给放图表的页面用 */
 import Plate from './Plate.astro'
 import T from './T.astro'
-interface Props { title: string; en?: string; seed?: string; category?: string; depth?: number; tall?: boolean; transition?: string; bare?: boolean }
-const { title, en = title, seed = title, category = '', depth, tall = false, transition, bare = false } = Astro.props
+interface Props { title: string; en?: string; seed?: string; category?: string; depth?: number; tall?: boolean; bare?: boolean }
+const { title, en = title, seed = title, category = '', depth, tall = false, bare = false } = Astro.props
 ---
 <header class:list={['page-head sea-zone', { tall, bare }]} data-tone="sea">
-  {!bare && <div class="art" data-pagefind-ignore style={transition && `view-transition-name:${transition}`}><Plate title={seed} category={category} depth={depth} width={1600} height={tall ? 640 : 460} cell={16} within={[0.66, 0.88, 0.3, 0.72]} /></div>}
-  <div class="inner">
+  {!bare && <div class="art" data-pagefind-ignore data-passage="plate"><Plate title={seed} category={category} depth={depth} width={1600} height={tall ? 640 : 460} cell={16} within={[0.66, 0.88, 0.3, 0.72]} /></div>}
+  <div class="inner" data-passage="words">
     <slot name="before" />
-    <h1 data-pagefind-meta={`title:${title}`}><T zh={title} en={en} /></h1>
+    <h1 data-passage="title" data-pagefind-meta={`title:${title}`}><T zh={title} en={en} /></h1>
     <slot />
   </div>
 </header>
@@ -18,6 +18,10 @@ const { title, en = title, seed = title, category = '', depth, tall = false, tra
   .bare { background: var(--grain), linear-gradient(var(--sea-2), var(--sea-4)); overflow-x: clip; }
   .bare .inner { padding-bottom: 0; }
   .art { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+  /* 换页时头图、标题和标题旁的文字各走各的，见 lib/passage.js */
+  .art { view-transition-name: page-plate; }
+  .inner { view-transition-name: page-words; }
+  h1 { view-transition-name: page-title; }
   /* 文字一侧压暗，保证读得清 */
   .art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in oklab, var(--sea-4) 82%, transparent), color-mix(in oklab, var(--sea-4) 50%, transparent) 45%, transparent 76%); }
   .inner { display: grid; align-content: end; justify-items: start; gap: 16px; width: 100%; max-width: 1440px; min-height: clamp(280px, 40svh, 400px); margin: 0 auto; padding: calc(var(--header) + 40px) var(--gutter) clamp(36px, 4.5vw, 60px); }

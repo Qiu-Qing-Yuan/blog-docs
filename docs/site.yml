@@ -19,6 +19,7 @@ quote:
 nav:
   - { page: article, name: { zh: 文章, en: Posts } }
   - { page: isles, name: { zh: 群岛, en: Isles } }
+  - { page: stars, name: { zh: 星图, en: Stars } }
   - { page: log, name: { zh: 日志, en: Log } }
   - { page: atlas, name: { zh: 海图, en: Chart } }
   - { page: visits, name: { zh: 来访, en: Visitors } }
@@ -84,6 +85,11 @@ pages:
     intro:
       zh: 每篇文章是一座岛，文章越长，山越高。开船过去，靠岸就能读。
       en: Every post is an island, and the longer the post, the higher its mountain. Sail over and go ashore to read.
+  stars:
+    title: { zh: 星图, en: The stars }
+    intro:
+      zh: 古人说天河与海相通，乘一只木筏就能漂到星星那里。这是你头顶此刻的天，每颗金色的客星是一篇文章，挂在写下它那一刻的头顶。
+      en: The ancients said the river of stars runs into the sea, and that a raft could float all the way up. This is the sky above you now. Each golden guest star is a post, hung where the sky stood overhead when it was written.
   atlas:
     title: { zh: 海图, en: Chart }
     intro:

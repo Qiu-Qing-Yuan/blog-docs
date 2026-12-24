@@ -1,0 +1,40 @@
+---
+/** 寻星图：一颗客星周围十几度的天，画出附近的星官，中间那颗是它自己 */
+import figuresSource from '../data/stars/figures.json'
+import type { Guest } from '../lib/stars'
+interface Props { guest: Pick<Guest, 'ra' | 'dec'>; reach?: number }
+const { guest, reach = 17 } = Astro.props
+const RAD = Math.PI / 180
+const s0 = Math.sin(guest.dec * RAD), c0 = Math.cos(guest.dec * RAD)
+/** 以它为中心的平射投影；抬头看天时东在左边 */
+function spot(ra: number, dec: number): [number, number] | undefined {
+  const d = (ra - guest.ra) * RAD, s = Math.sin(dec * RAD), c = Math.cos(dec * RAD), near = s0 * s + c0 * c * Math.cos(d)
+  if (near < 0.8) return
+  const k = 2 / (1 + near) / (reach * RAD)
+  return [-k * c * Math.sin(d) * 50, -k * (c0 * s - s0 * c * Math.cos(d)) * 50]
+}
+const lines: string[] = [], dots = new Map<string, [number, number]>()
+for (const row of figuresSource.figures as unknown as [string, string, number, number, number[][]][]) for (const line of row[4]) {
+  const points = Array.from({ length: line.length / 2 }, (_, i) => spot(line[i * 2] / 10, line[i * 2 + 1] / 10))
+  if (!points.some((p) => p && Math.hypot(...p) < 52)) continue
+  lines.push(points.map((p, i) => (p ? `${i && points[i - 1] ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}` : '')).join(''))
+  for (const p of points) if (p && Math.hypot(...p) < 50) dots.set(p.map((v) => v.toFixed(1)).join(), p)
+}
+const id = `f${Math.round(guest.ra * 100)}-${Math.round(guest.dec * 100)}`
+---
+<svg class="finder" viewBox="-52 -52 104 104" aria-hidden="true">
+  <clipPath id={id}><circle r="50" /></clipPath>
+  <circle class="disc" r="50.5" />
+  <g clip-path={`url(#${id})`}>
+    <path class="lines" d={lines.join('')} />
+    {[...dots.values()].map(([x, y]) => <circle class="dot" cx={x.toFixed(1)} cy={y.toFixed(1)} r="1.5" />)}
+  </g>
+  <path class="guest" d="M0-15 1.9-1.9 15 0 1.9 1.9 0 15-1.9 1.9-15 0-1.9-1.9Z" />
+</svg>
+<style>
+  .finder { display: block; width: var(--finder, 96px); aspect-ratio: 1; flex: none; }
+  .disc { fill: var(--sea-4); stroke: var(--gold); stroke-width: 0.8; stroke-opacity: 0.6; }
+  .lines { fill: none; stroke: var(--gold); stroke-width: 0.9; stroke-opacity: 0.55; stroke-linejoin: round; }
+  .dot { fill: var(--foam); }
+  .guest { fill: var(--gold); }
+</style>

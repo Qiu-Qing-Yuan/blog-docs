@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro'
 import LookPanel from '../components/LookPanel.astro'
 import SearchDialog from '../components/SearchDialog.astro'
 import T from '../components/T.astro'
-import { boot } from '../lib/look-inline'
+import { ahead, boot, passage } from '../lib/look-inline'
 import { features, site, withBase } from '../lib/site'
 
 interface Props {
@@ -58,6 +58,8 @@ const schema = article
     {article?.modified && <meta property="article:modified_time" content={article.modified} />}
     <script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
     <script is:inline set:html={boot} />
+    <script is:inline set:html={passage} />
+    <script type="speculationrules" is:inline set:html={ahead} />
     <slot name="head" />
   </head>
   <body data-waline-server={site.walineServer} data-path={path} data-visits={features.visits ? '' : undefined}>

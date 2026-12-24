@@ -10,6 +10,7 @@ const { post, size = 'large' } = Astro.props
   <span class="slip"><span>{post.title}</span></span>
 </div>
 <style>
+  .volume.large { transform: perspective(1100px) rotateY(var(--turn, 0deg)) rotateX(var(--nod, 0deg)); transition: transform 0.7s var(--ease); will-change: transform; }
   .volume { position: relative; container-type: inline-size; aspect-ratio: 3 / 4; border-radius: 2px 3px 3px 2px; overflow: hidden; box-shadow: 0 1px 0 oklch(1 0 0 / 0.1) inset, 0 2px 6px oklch(0.1 0.03 264 / 0.35), 0 28px 56px -18px oklch(0.08 0.03 264 / 0.65); --depth-size: clamp(2.2rem, 3.4vw, 3.2rem); }
   /* 书脊的折痕 */
   .volume::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 5.5%; background: linear-gradient(90deg, oklch(0 0 0 / 0.26), transparent 62%, oklch(1 0 0 / 0.07) 88%, transparent); }

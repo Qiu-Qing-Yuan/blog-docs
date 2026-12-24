@@ -62,6 +62,18 @@ const PATCHES = [
     name: '带格式的列可以排序',
     rule: /(=\/\^\\\{\\\{\\s\*\(\?:fields\\\.\)\?\(\[\^\\s\|\{\}\]\+\)\\s\*)(\\\}\\\}\$\/)/g,
     to: (_all, head, tail) => `${head}(?:\\|[^{}]*)?${tail}`
+  },
+  {
+    // 草稿不会出现在博客上，“在博客上查看”点过去是 404
+    name: '草稿没有博客网址',
+    rule: /(=\(\{pathTemplate:\w+,dateFieldName:\w+,fields:\w+,collection:\w+,collectionFile:\w+,locale:\w+,slug:\w+,entryFilePath:\w+,content:(\w+),isIndexFile:\w+=!1\}\)=>\{)/g,
+    to: (_all, head, content) => `${head}if(${content}?.draft===!0)return;`
+  },
+  {
+    // 不然提交说明会写成“更新Files「docs/site.yml」”
+    name: '设置文件的提交说明',
+    rule: /(=(\w+)\?)([\w$]+\(\2,\{useSingular:!0\}\):(["'`])\4,\w+=\w+\(\),\w+=\w+\(\{commitType:)/g,
+    to: (_all, head, collection, rest) => `${head}${collection}._type==="singleton"?"设置":${rest}`
   }
 ]
 

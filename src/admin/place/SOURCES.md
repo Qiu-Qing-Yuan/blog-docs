@@ -10,4 +10,8 @@
 
 按 ODbL 的要求，`cities.json` 和 `regions.json` 本身也以 ODbL 1.0 提供。
 
-星表和星官连线在 `src/data/sky.json`，取自 [d3-celestial](https://github.com/ofrohn/d3-celestial) 0.7.35（BSD 3-Clause，© 2015 Olaf Frohn），其中中国传统星官来自 [Stellarium](https://github.com/Stellarium/stellarium)。海岸线来自 [Natural Earth](https://www.naturalearthdata.com/)（公有领域），经由 world-atlas。
+星表和星官连线在 `src/data/sky.json`，取自 [d3-celestial](https://github.com/ofrohn/d3-celestial) 0.7.35（BSD 3-Clause，© 2015 Olaf Frohn），其中中国传统星官来自 [Stellarium](https://github.com/Stellarium/stellarium)。
+
+星图页用的数据在 `src/data/stars/`，同样取自 d3-celestial 0.7.35：`stars.bin` 是星等 7.25 以内的 20064 颗恒星（出自依巴谷星表的扩展版 [XHIP](http://cdsarc.u-strasbg.fr/viz-bin/Cat?V/137D)），每颗 6 字节，依次是赤经（0 到 65535 对应一整圈）、赤纬（±32767 对应 ±90 度）、星等（(星等 + 1.5) × 28）和色指数（(B−V + 0.4) × 100）；`figures.json` 是 312 个中国星官的名字、位置和连线，以及最亮的 186 颗星的名字，角度都乘以 10；`milkyway.webp` 是银河的轮廓（Jose R. Vieira 的 [Milky Way Outline Catalog](http://www.skymap.com/milkyway_cat.htm)），等距圆柱投影，左边是赤经 180 度。行星位置用 [JPL 的近似轨道根数](https://ssd.jpl.nasa.gov/planets/approx_pos.html)计算。
+
+海岸线来自 [Natural Earth](https://www.naturalearthdata.com/)（公有领域），经由 world-atlas。

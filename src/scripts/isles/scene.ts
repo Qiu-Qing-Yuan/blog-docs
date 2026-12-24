@@ -3,7 +3,7 @@ import type { Isles } from '../../lib/isles'
 import { horizon, moonAt, moonPhase } from '../../lib/geo'
 import { readInks } from '../paint'
 import { air } from '../weather'
-import { mesh, mix3, multiply, noiseTexture, perspective, program, rgb, target, texture, view, type Mesh, type Uniform, type Vec3 } from '../gl'
+import { mesh, mix3, multiply, noiseTexture, perspective, program, rgb, settled, target, texture, view, type Mesh, type Uniform, type Vec3 } from '../gl'
 import { LAMPS, buildHull, buildSails } from './junk'
 import { SOLID, raise } from './land'
 import * as glsl from './shaders'
@@ -53,7 +53,7 @@ export async function createScene(canvas: HTMLCanvasElement, { isles, half, rose
     glow: program(gl, glsl.glowVertex, glsl.glowFragment), fall: program(gl, glsl.fallVertex, glsl.fallFragment), crane: program(gl, glsl.craneVertex, glsl.craneFragment)
   }
   const world = await raise(isles, half)
-  for (const pass of Object.values(passes)) pass.ready()
+  await settled(...Object.values(passes))
   const { chart } = world
   const depth = texture(gl, { width: chart.size, height: chart.size, data: halves(chart.data), internal: gl.R16F, format: gl.RED, type: gl.HALF_FLOAT })
 

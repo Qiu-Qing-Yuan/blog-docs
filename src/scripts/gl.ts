@@ -1,7 +1,7 @@
 /** WebGL2 的薄薄一层：编译程序、装顶点、算矩阵。首页的水和群岛共用 */
 
 export type Uniform = number | readonly number[] | Float32Array | WebGLTexture
-export interface Program { use(values: Record<string, Uniform>): void; ready(): void }
+export interface Program { use(values: Record<string, Uniform>): void; ready(): void; done(): boolean }
 
 /** 编译和链接交给显卡驱动在后台做；第一次用到，或调用 ready() 时才等结果，出错在这时抛出 */
 export function program(gl: WebGL2RenderingContext, vertex: string, fragment: string): Program {
@@ -11,6 +11,7 @@ export function program(gl: WebGL2RenderingContext, vertex: string, fragment: st
     gl.compileShader(shader)
     return shader
   }
+  const parallel = gl.getExtension('KHR_parallel_shader_compile')
   const id = gl.createProgram()!
   const parts = [build(gl.VERTEX_SHADER, vertex), build(gl.FRAGMENT_SHADER, fragment)]
   for (const part of parts) gl.attachShader(id, part)
@@ -30,6 +31,7 @@ export function program(gl: WebGL2RenderingContext, vertex: string, fragment: st
   }
   return {
     ready,
+    done: () => checked || !parallel || gl.getProgramParameter(id, parallel.COMPLETION_STATUS_KHR) !== false,
     use(values) {
       ready()
       gl.useProgram(id)
@@ -41,11 +43,18 @@ export function program(gl: WebGL2RenderingContext, vertex: string, fragment: st
         else if (type === gl.FLOAT_VEC2) gl.uniform2fv(place, value as number[])
         else if (type === gl.FLOAT_VEC3) gl.uniform3fv(place, value as number[])
         else if (type === gl.FLOAT_VEC4) gl.uniform4fv(place, value as number[])
+        else if (type === gl.FLOAT_MAT3) gl.uniformMatrix3fv(place, false, value as Float32Array)
         else if (type === gl.FLOAT_MAT4) gl.uniformMatrix4fv(place, false, value as Float32Array)
         else if (type === gl.INT) gl.uniform1i(place, value as number)
       }
     }
   }
+}
+
+/** 等驱动在后台编译完再继续，这期间页面照常滚动；出错时抛出 */
+export async function settled(...passes: Program[]) {
+  while (!passes.every((pass) => pass.done())) await new Promise((next) => setTimeout(next, 24))
+  for (const pass of passes) pass.ready()
 }
 
 export interface Mesh { draw(mode?: number, count?: number): void; update(data: Float32Array): void }
@@ -77,6 +86,29 @@ export function mesh(gl: WebGL2RenderingContext, data: Float32Array, layout: num
       gl.bufferData(gl.ARRAY_BUFFER, next, gl.DYNAMIC_DRAW)
     }
   }
+}
+
+/** 同一个形状画很多份：shape 是形状的顶点，each 是每一份各自的数据，属性接在形状的后面 */
+export function copies(gl: WebGL2RenderingContext, shape: Float32Array, shapeLayout: number[], each: Float32Array, eachLayout: number[]): { draw(mode: number, count?: number): void } {
+  const array = gl.createVertexArray()!
+  gl.bindVertexArray(array)
+  let slot = 0
+  const attach = (data: Float32Array, layout: number[], step: number) => {
+    const stride = layout.reduce((a, b) => a + b, 0)
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
+    let offset = 0
+    for (const size of layout) {
+      gl.enableVertexAttribArray(slot)
+      gl.vertexAttribPointer(slot, size, gl.FLOAT, false, stride * 4, offset * 4)
+      gl.vertexAttribDivisor(slot++, step)
+      offset += size
+    }
+    return data.length / stride
+  }
+  const points = attach(shape, shapeLayout, 0), total = attach(each, eachLayout, 1)
+  gl.bindVertexArray(null)
+  return { draw(mode, count = total) { gl.bindVertexArray(array); gl.drawArraysInstanced(mode, 0, points, Math.min(count, total)) } }
 }
 
 interface TextureOptions { width: number; height: number; data?: ArrayBufferView | null; internal?: number; format?: number; type?: number; repeat?: boolean; mipmap?: boolean; nearest?: boolean }

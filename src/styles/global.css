@@ -4,6 +4,33 @@
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.32s; }
 
+/* 换页（lib/passage.js 给元素起名并分出方向）：头图和标题连着走，其余内容跟着上浮或下沉 */
+::view-transition-group(page-plate), ::view-transition-group(page-title), ::view-transition-group(page-words) { animation-duration: 0.66s; animation-timing-function: cubic-bezier(0.3, 0.75, 0.15, 1); }
+::view-transition-group(page-plate) { z-index: 1; }
+::view-transition-group(page-words) { z-index: 2; }
+::view-transition-group(page-title) { z-index: 3; }
+::view-transition-group(site-header) { z-index: 4; }
+::view-transition-image-pair(page-plate) { overflow: clip; }
+::view-transition-old(page-plate), ::view-transition-new(page-plate) { width: 100%; height: 100%; object-fit: cover; animation-duration: 0.5s; }
+/* 前后两个标题断行不同：各按自己的宽度铺，旧的先走，新的接上 */
+::view-transition-old(page-title), ::view-transition-new(page-title) { width: 100%; height: auto; animation-duration: 0.3s; }
+::view-transition-old(page-title) { animation-duration: 0.2s; }
+::view-transition-old(page-words) { animation-duration: 0.16s; }
+::view-transition-new(page-words) { animation: page-in 0.5s 0.16s var(--ease) both; }
+@keyframes page-in { from { opacity: 0; translate: 0 var(--from, 14px); } }
+@keyframes page-out { to { opacity: 0; translate: 0 var(--to, -14px); } }
+:root:active-view-transition-type(dive, rise)::view-transition-old(root) { animation: page-out 0.3s cubic-bezier(0.5, 0, 0.8, 0.4) both; }
+:root:active-view-transition-type(dive, rise)::view-transition-new(root) { animation: page-in 0.6s 0.08s var(--ease) both; }
+:root:active-view-transition-type(dive) { --from: 56px; --to: -34px; }
+:root:active-view-transition-type(rise) { --from: -56px; --to: 34px; }
+/* 去星图像抬起头：整个画面往下落，天从上面接下来；离开时反过来 */
+@keyframes look-out { to { translate: 0 var(--turn); } }
+@keyframes look-in { from { translate: 0 calc(var(--turn) * -1); } }
+:root:active-view-transition-type(look-up, look-down)::view-transition-old(root) { animation: look-out 0.95s cubic-bezier(0.62, 0, 0.18, 1) both; }
+:root:active-view-transition-type(look-up, look-down)::view-transition-new(root) { animation: look-in 0.95s cubic-bezier(0.62, 0, 0.18, 1) both; mix-blend-mode: normal; }
+:root:active-view-transition-type(look-up) { --turn: 100%; }
+:root:active-view-transition-type(look-down) { --turn: -100%; }
+
 /* 日夜交替：新的天色从太阳那里漫开，边缘是一圈柔和的晨昏线（look.ts） */
 @property --sweep { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 @keyframes sweep { from { --sweep: 0%; } to { --sweep: 100%; } }

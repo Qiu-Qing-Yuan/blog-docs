@@ -1,5 +1,5 @@
 ---
-/** 磁青底、泥金线的等深线图，铺满父元素；用在头图、封面和相邻文章上 */
+/** 磁青底、泥金线的等深线图，铺满父元素；用在头图、封面和相邻文章上。有 WebGL 时 gilt.ts 在上面画一层立体的 */
 import { createPlate, type PlateOptions } from '../lib/chart'
 import Sounding from './Sounding.astro'
 interface Props extends PlateOptions { title: string; category?: string; depth?: number }
@@ -7,7 +7,7 @@ const { title, category = '', depth, ...options } = Astro.props
 const { width, height, dye, layers, deepest } = createPlate(title, category, options)
 const at = { left: `${((deepest.x / width) * 100).toFixed(1)}%`, top: `${((deepest.y / height) * 100).toFixed(1)}%` }
 ---
-<div class="plate" style={`--h:calc(var(--hue) ${dye.shift < 0 ? '-' : '+'} ${Math.abs(dye.shift)});--c:${dye.chroma}`} aria-hidden="true">
+<div class="plate" style={`--h:calc(var(--hue) ${dye.shift < 0 ? '-' : '+'} ${Math.abs(dye.shift)});--c:${dye.chroma}`} data-gilt={`${(deepest.x / width).toFixed(4)} ${(deepest.y / height).toFixed(4)}`} data-depth={depth} aria-hidden="true">
   <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice">
     {layers.map(({ d, major }) => <path d={d} class:list={{ major }} fill-rule="evenodd" />)}
   </svg>
@@ -16,6 +16,11 @@ const at = { left: `${((deepest.x / width) * 100).toFixed(1)}%`, top: `${((deepe
 <style>
   .plate { position: absolute; inset: 0; overflow: hidden; background: oklch(0.335 calc(var(--c) * var(--dye)) var(--h)); }
   .plate::after { content: ''; position: absolute; inset: 0; background: var(--grain); pointer-events: none; }
+  .plate > :global(.gilt) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s; }
+  .plate > :global(.gilt[data-on]) { opacity: 1; }
+  /* 点一下头图浮上来的读数 */
+  .plate > :global(.echo) { position: absolute; z-index: 1; translate: -50% -50%; font: italic 400 2rem/1 var(--serif); font-variant-numeric: lining-nums; color: var(--gold); pointer-events: none; animation: surface 2.6s var(--ease) both; }
+  @keyframes surface { from { opacity: 0; translate: -50% 10%; } 18% { opacity: 1; } 70% { opacity: 1; } to { opacity: 0; translate: -50% -130%; } }
   svg { display: block; width: 100%; height: 100%; }
   /* 越深的一层越暗、越灰，规律与 chart.ts 里分享图的算法一致 */
   path { --i: 9; fill: oklch(calc(0.335 - 0.017 * var(--i)) calc(var(--c) * var(--dye) * (1 - 0.035 * var(--i))) var(--h)); stroke: var(--gold); stroke-opacity: 0.26; stroke-width: 0.8; vector-effect: non-scaling-stroke; }
@@ -24,3 +29,4 @@ const at = { left: `${((deepest.x / width) * 100).toFixed(1)}%`, top: `${((deepe
   .depth { position: absolute; translate: -50% -50%; display: grid; place-items: center; font-size: var(--depth-size, 1.6rem); color: var(--gold); }
   .depth::before { content: ''; position: absolute; width: 7em; height: 7em; z-index: -1; background: radial-gradient(closest-side, color-mix(in oklab, var(--gold) 15%, transparent), transparent); }
 </style>
+<script>import '../scripts/gilt'</script>
