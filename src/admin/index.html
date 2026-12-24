@@ -7,7 +7,26 @@
     <meta name="referrer" content="same-origin" />
     <title>沉潜 · 内容后台</title>
     <link rel="icon" href="/blog-docs/favicon.ico" />
+    <!-- 脚本有几兆大，下载完之前先显示这一屏；CMS 画出登录页后就移走（见 start.ts） -->
+    <style>
+      #boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; color: #dfe4f0; background: #0a0f1c; font: 600 22px/1.4 'Noto Serif SC', 'Songti SC', SimSun, serif; }
+      @media (prefers-color-scheme: light) { #boot { background: #121a30; } }
+      #boot i { width: 148px; height: 2px; overflow: hidden; background: rgb(223 228 240 / 0.16); }
+      #boot i::after { content: ''; display: block; width: 40%; height: 100%; background: #d6ba87; animation: boot 1.6s ease-in-out infinite alternate; }
+      #boot p { margin: 0; font: 400 15px/1.6 system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #a9b2c8; }
+      @keyframes boot { from { transform: translateX(0); } to { transform: translateX(150%); } }
+      @media (prefers-reduced-motion: reduce) { #boot i::after { width: 100%; animation: none; } }
+    </style>
+    <script>
+      // 网络不好时说明情况，不要一直停在“正在打开”
+      const tell = (text) => { const line = document.querySelector('#boot p'); if (line) line.textContent = text }
+      addEventListener('error', (event) => { if (event.target.tagName === 'SCRIPT') tell('没能下载完整，请检查网络后刷新页面。') }, true)
+      setTimeout(() => tell('网络有点慢，还在下载……'), 12000)
+    </script>
     <script type="module" src="./main.ts"></script>
   </head>
-  <body></body>
+  <body>
+    <div id="boot" role="status">沉潜 · 内容后台<i></i><p>正在打开……</p></div>
+    <noscript>内容后台需要开启 JavaScript。</noscript>
+  </body>
 </html>

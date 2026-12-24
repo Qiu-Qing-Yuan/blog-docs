@@ -1,0 +1,12 @@
+.ad { font: 15px/1.6 var(--sans); }
+.ad-line { display: flex; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--line); cursor: text; }
+.ad-line:focus-within { border-bottom-color: var(--mark); }
+.ad-line[data-wrong] { border-bottom-color: var(--sui-color-error-border, var(--mark)); }
+.ad-fixed { flex: none; color: var(--ink-3); }
+.ad input { box-sizing: content-box; min-width: 0; max-width: 100%; padding: 0; font: inherit; color: var(--ink); background: none; border: 0; field-sizing: content; }
+.ad input:focus { outline: 0; }
+.ad input::placeholder { color: var(--ink-3); opacity: 0.8; }
+.ad p { margin: 6px 0 0; font-size: 13px; color: var(--ink-3); }
+.ad p[role='alert'] { color: var(--sui-color-error-text, var(--mark)); }
+/* 网址长的时候换行，后缀跟在后面 */
+@media (width < 768px) { .ad-line { flex-wrap: wrap; } .ad-line input { min-height: 32px; } }

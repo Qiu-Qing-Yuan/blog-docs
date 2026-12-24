@@ -1,7 +1,6 @@
 /** 把编辑器接到 CMS 的“正文”字段上：读写草稿、上传图片、切换源码 */
 import CMS from '@sveltia/cms'
 import { resolveWith, type GetAsset } from '../html'
-import { renderBody } from '../render'
 
 const { createElement: h, useEffect, useRef, useState } = CMS.React
 
@@ -16,7 +15,10 @@ interface FieldProps {
 type Editor = ReturnType<typeof import('./index').createEditor>
 
 const same = (a: string, b: string) => a.trim() === b.trim()
-const flat = (markdown: string) => renderBody(markdown).replace(/\s+/g, '')
+
+const load = () => Promise.all([import('./index'), import('../render')])
+/** 趁空闲先把编辑器下载好，点开文章时不用再等 */
+export const warmEditor = () => { load().catch(() => {}) }
 
 /** 编辑器实例与 CMS 草稿之间的同步 */
 class Session {
@@ -35,7 +37,7 @@ class Session {
   }
 
   private async open(root: HTMLElement, onSource: () => void) {
-    const { createEditor, rewrite } = await import('./index')
+    const [{ createEditor, rewrite }, { renderBody }] = await load()
     if (this.closed) return
     const value = this.props().value ?? ''
     const editor = createEditor(root, {
@@ -48,6 +50,7 @@ class Session {
     this.editor = editor
     await editor.create()
     // 整篇重写一遍也应当得到同样的网页；做不到就说明有编辑器不认识的写法，继续编辑会丢内容
+    const flat = (markdown: string) => renderBody(markdown).replace(/\s+/g, '')
     if (flat(rewrite(editor)) !== flat(value)) throw new Error('这篇文章里有可视化编辑器不支持的写法')
     this.original = this.last = value
     this.baseline = editor.getMarkdown()

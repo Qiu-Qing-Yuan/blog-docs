@@ -36,13 +36,14 @@ const pageLinks = (name: string, label: string, hint: string) => rows(name, labe
 ], { tight: true, hint })
 
 /** 分类和标签的定义文件；名称保存在 name 字段，文章里引用的就是它 */
-const taxonomy = (name: string, label: string, folder: string) => ({
-  name, label,
+const taxonomy = (name: string, label: string, icon: string, folder: string) => ({
+  name, label, icon,
   label_singular: label,
   folder: `${POSTS}/${folder}`,
   identifier_field: 'name',
   summary: '{{name}}',
   sortable_fields: { fields: ['name', 'order'], default: { field: 'name' } },
+  table_columns: [{ field: '_summary', label: '名称' }, 'nameEn', 'description', 'order'],
   slug: { template: '{{name}}', editable: false },
   editor: { preview: false },
   fields: [
@@ -54,6 +55,12 @@ const taxonomy = (name: string, label: string, folder: string) => ({
   ]
 })
 
+/** 文章文件夹在后台里显示的名字；没写的显示原名。文件夹名是网址的一部分，不能改 */
+export const folders = {
+  ai: 'AI', 'ai/nlp': 'NLP', 'design-pattern': '设计模式', devops: '运维', 'devops/docker': 'Docker', 'devops/gitlab': 'GitLab',
+  'devops/nginx': 'Nginx', 'devops/redis': 'Redis', linux: 'Linux', mysql: 'MySQL', node: 'Node.js', nuxt: 'Nuxt', other: '其他'
+}
+
 /** 提交说明里的名字：文章取标题，分类和标签取名称，站点信息取文件路径 */
 const title = "{{fields.title | default('{{fields.name}}') | default('{{path}}')}}"
 
@@ -62,7 +69,7 @@ export const config = {
   app_title: '沉潜 · 内容后台',
   site_url: `${site.origin}${site.base}`,
   display_url: `${site.origin}${site.base}/`,
-  logo: { src: `${site.base}/images/logo.png` },
+  logo: { src: `${site.base}/icons/avatar-192.png` },
   theme: {
     colors: {
       // 与 src/styles/tokens.css 的 --mark、--sea-4 对应，其余颜色在 theme.css 里直接引用变量
@@ -103,11 +110,13 @@ export const config = {
     }
   },
   output: { omit_empty_optional_fields: true },
+  editor: { assistant: false },
   collections: [
     {
       name: 'posts',
       label: '文章',
       label_singular: '文章',
+      icon: 'edit_note',
       folder: POSTS,
       nested: { subfolders: false },
       meta: { path: {} },
@@ -120,7 +129,12 @@ export const config = {
       },
       preview_path: 'posts/{{slug | post_url}}',
       sortable_fields: { fields: ['date', 'title'], default: { field: 'date', direction: 'descending' } },
-      table_columns: [{ field: '_summary', label: '标题' }, 'category', 'date'],
+      table_columns: [
+        { field: '_summary', label: '标题' },
+        { field: "{{sticky | ternary('置顶 ', '')}}{{paper.title | ternary('论文', '')}}", label: '标记' },
+        'category', 'tag',
+        { field: "{{date | date('YYYY-MM-DD')}}", label: '发布时间' }
+      ],
       view_filters: [
         { label: '草稿', field: 'draft', pattern: true },
         { label: '论文笔记', field: 'paper.title', pattern: '.+' },
@@ -135,7 +149,8 @@ export const config = {
           name: 'content',
           label: '内容',
           fields: [
-            { name: 'title', label: '标题', hint: '还要在“别名”里填网址名；手机上点右上角菜单可以找到。' },
+            { name: 'title', label: '标题' },
+            { name: 'address', label: '网址', widget: 'address', required: false } as unknown as Field,
             pick('category', '分类', 'categories', '第一个决定封面的底色。', true),
             pick('tag', '标签', 'tags', '', false),
             { name: 'draft', label: '草稿', widget: 'boolean', required: false, hint: '不会出现在博客上，但在公开的 GitHub 仓库里仍能看到。' },
@@ -187,6 +202,7 @@ export const config = {
       name: 'log',
       label: '日志',
       label_singular: '日志',
+      icon: 'menu_book',
       folder: 'docs/log',
       identifier_field: 'date',
       summary: "{{draft | ternary('［草稿］', '')}}{{date | date('YYYY-MM-DD HH:mm')}}　{{body | truncate(40)}}",
@@ -204,8 +220,8 @@ export const config = {
         { name: 'draft', label: '草稿', widget: 'boolean', required: false, hint: '不会出现在博客上，但在公开的 GitHub 仓库里仍能看到。' }
       ]
     },
-    taxonomy('categories', '分类', '_categories'),
-    taxonomy('tags', '标签', '_tags')
+    taxonomy('categories', '分类', 'category', '_categories'),
+    taxonomy('tags', '标签', 'sell', '_tags')
   ],
   singletons: [
     {

@@ -13,7 +13,7 @@ const sources = [
   ...readdirSync('src/admin', { recursive: true }).map((f) => path.join('src/admin', f)).filter((f) => path.extname(f)),
   'src/data/regions.json', 'src/lib/chart.ts', 'src/lib/geo.ts', 'src/lib/palette.mjs', 'src/lib/site-info.ts', 'src/lib/tally.ts', 'src/lib/vuepress-compat.ts', 'src/scripts/globe.ts',
   'src/styles/tokens.css', 'src/styles/global.css', 'src/styles/prose.css',
-  'scripts/build-admin.mjs', 'scripts/cms-patch.mjs', 'package-lock.json'
+  'scripts/build-admin.mjs', 'scripts/cms-patch.mjs', 'scripts/cms-words.mjs', 'package-lock.json'
 ]
 const digest = createHash('sha1')
 for (const file of sources.sort()) digest.update(file.replaceAll('\\', '/')).update(readFileSync(file, 'utf8').replaceAll('\r\n', '\n'))

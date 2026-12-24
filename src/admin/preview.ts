@@ -7,7 +7,7 @@ import previewCss from './preview.css?inline'
 import { createPlate } from '../lib/chart'
 import { scores } from '../lib/site-info'
 import { countWords, toPlainText } from '../lib/vuepress-compat'
-import { renderSafe, resolveWith, type GetAsset } from './html'
+import { resolveWith, type GetAsset } from './html'
 
 const { createElement: h, useEffect, useMemo, useRef, useState } = CMS.React
 
@@ -29,14 +29,16 @@ function PostPreview({ entry, getAsset }: PreviewProps) {
 
   // 长文章每次按键都重排会卡，停顿一下再渲染
   useEffect(() => {
-    const timer = setTimeout(() => {
+    let stale = false
+    const timer = setTimeout(async () => {
       try {
-        setHtml(renderSafe(body, resolve))
+        const { renderSafe } = await import('./render')
+        if (!stale) setHtml(renderSafe(body, resolve))
       } catch (error) {
         setHtml(`<p>正文暂时无法预览：${String((error as Error).message).replace(/[&<]/g, '')}</p>`)
       }
     }, html ? 180 : 0)
-    return () => clearTimeout(timer)
+    return () => { stale = true; clearTimeout(timer) }
   }, [body, images])
 
   const words = countWords(toPlainText(body))

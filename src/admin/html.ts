@@ -1,6 +1,5 @@
-/** 把正文片段变成可以放进后台页面的 HTML：过滤脚本，并把仓库里的图片换成能显示的地址 */
+/** 把 HTML 片段放进后台页面之前要做的事：过滤脚本，把仓库里的图片换成能显示的地址。Markdown 的渲染在 render.ts */
 import { site } from '../lib/site-info'
-import { renderBody } from './render'
 
 declare global {
   interface Window { DOMPurify: { sanitize: (html: string, options?: object) => string } }
@@ -22,15 +21,3 @@ export const resolveWith = (getAsset?: GetAsset): Resolve => (src) => {
 }
 
 export const sanitize = (html: string) => window.DOMPurify.sanitize(html, SANITIZE)
-
-export function renderSafe(markdown: string, resolve: Resolve): string {
-  const template = document.createElement('template')
-  template.innerHTML = renderBody(markdown)
-  template.content.querySelectorAll('img').forEach((img) => { img.src = resolve(img.getAttribute('src') ?? '') })
-  template.content.querySelectorAll('table').forEach((table) => {
-    const box = Object.assign(document.createElement('div'), { className: 'table-scroll' })
-    table.replaceWith(box)
-    box.append(table)
-  })
-  return sanitize(template.innerHTML)
-}

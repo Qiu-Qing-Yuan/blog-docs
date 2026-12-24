@@ -16,7 +16,7 @@ export async function GET() {
     }))
 
   return Response.json({
-    posts: posts.map((p) => ({ id: p.id.replace(/(^|\/)index$/, '$1README'), title: p.title, url: p.url, date: p.dateText, research: p.research, english: Boolean(p.entry.data.titleEn) })),
+    posts: posts.map((p) => ({ id: p.id.replace(/(^|\/)index$/, '$1README'), title: p.title, url: p.url, date: p.dateText, research: p.research, english: Boolean(p.entry.data.titleEn), translated: p.en.title !== p.title || !/[\u4e00-\u9fff]/.test(p.title), depth: p.depth })),
     categories: await terms('categories', 'category'),
     tags: await terms('tags', 'tag'),
     // 写日志时的快捷选项：住过的城市和最近去过的城市

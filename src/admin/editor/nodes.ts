@@ -8,7 +8,8 @@ import { Plugin, TextSelection } from '@milkdown/kit/prose/state'
 import type { EditorView, NodeView } from '@milkdown/kit/prose/view'
 import { $command, $inputRule, $nodeSchema, $prose, $remark, $shortcut, $view } from '@milkdown/kit/utils'
 import { CALLOUT_TITLES } from '../../lib/vuepress-compat'
-import { renderSafe, sanitize, type Resolve } from '../html'
+import { sanitize, type Resolve } from '../html'
+import { renderSafe } from '../render'
 import { remarkSyntax, stringifyHandlers, type MdNode } from './syntax'
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', props: object = {}): HTMLElementTagNameMap[K] =>

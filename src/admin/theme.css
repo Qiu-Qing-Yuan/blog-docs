@@ -56,10 +56,23 @@
 .sui.app-shell .primary-sidebar .treeitem .row { border-radius: 6px; }
 .sui.app-shell .primary-sidebar .count { font: italic 15px var(--serif); color: var(--gold); }
 
+/* 顶栏的几个页面写出名字，不用靠图标猜 */
+.sui.app-shell .toolbar-wrapper .select-button-group .button { gap: 6px; flex: none; width: auto; padding-inline: 12px 14px; white-space: nowrap; }
+.sui.app-shell .toolbar-wrapper .select-button-group .button::after { content: attr(aria-label); font-size: 15px; }
+.sui.app-shell .toolbar-wrapper .select-button-group .inner { gap: 4px; }
+/* 手机底栏同样写出名字，图标在上，文字在下 */
+.sui.app-shell .bottom-navigation .select-button-group .button { flex-direction: column; gap: 0; width: 72px; height: 52px; padding: 0; background: none; }
+.sui.app-shell .bottom-navigation .select-button-group .button::after { content: attr(aria-label); font-size: 12px; line-height: 1.4; }
+.sui.app-shell .bottom-navigation .button[aria-checked='true'] { color: var(--gold); }
+
+/* 概览页自己有大标题，上面那行“概览”是重复的 */
+.sui.app-shell main:has(.ov) > .wrapper:has(> .toolbar.primary) { display: none; }
+
 /* ── 列表 ── */
 .sui.app-shell .grid-row .grid-cell.title { font: 600 16px/1.5 var(--serif); }
 .sui.app-shell .grid-body .grid-row { height: 54px; }
 .sui.app-shell .grid-cell.column { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.sui.app-shell .grid-cell.column[data-key*='sticky'] { color: var(--mark); }
 
 /* ── 写作台 ── */
 .content-editor [data-mode='edit'] { --pad: clamp(16px, 3vw, 44px); position: relative; }
@@ -78,7 +91,9 @@
 .content-editor .field-groups.field-groups .tab-list.tab-list { padding-inline: max(var(--pad), (100% - 54rem) / 2 + var(--pad)); border-color: var(--line); }
 .content-editor .field-groups.field-groups .tab-list .tab { height: 48px; padding-inline: 0; margin: 0 26px 0 0 !important; color: var(--ink-3); }
 .content-editor .field-groups .tab .label { padding: 0; }
-.content-editor .field-groups .tab[aria-selected='true'] { color: var(--ink); font-weight: 600; }
+.content-editor .field-groups .tab[aria-selected='true'] { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px var(--mark); }
+/* CMS 的下划线按打开时的位置固定，侧栏一开就会错位，改画在标签上 */
+.content-editor .field-groups .indicator { display: none; }
 
 .content-editor section.field { border: 0; padding-inline: 0; }
 .content-editor section.field::after { display: none; }
@@ -90,23 +105,26 @@
 .content-editor section.field .menu-button.small { opacity: 0; transition: opacity 0.2s; }
 .content-editor section.field:is(:hover, :focus-within) .menu-button.small { opacity: 1; }
 
-/* 标题直接写在纸面上；新建时标题还是空的，要留着“标题”两个字 */
-.content-editor section.field[data-key-path='title'] { order: -1; padding-block: 36px 14px; }
-:root:not([data-creating]) .content-editor section.field[data-key-path='title'] header { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+/* 标题直接写在纸面上，名称只留给读屏软件；空着时显示占位文字（见 address.ts） */
+.content-editor section.field[data-key-path='title'] { order: -2; padding-block: 36px 14px; }
+.content-editor section.field[data-key-path='title'] > header { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.content-editor section.field[data-key-path='title'] input::placeholder { font: inherit; color: var(--ink-3); opacity: 0.7; }
 .content-editor section.field[data-key-path='title'] .text-input { margin: 0; }
 .content-editor section.field[data-key-path='title'] input { height: auto; padding: 4px 0 12px; font: 600 30px/1.4 var(--serif); color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; transition: border-color 0.3s; }
 .content-editor section.field[data-key-path='title'] input:focus { border-bottom-color: var(--mark); outline: 0; }
-/* 网址名只有新建时能填，编辑旧文章不用提醒 */
-.content-editor section.field[data-key-path='title'] .footer { margin-top: 8px; }
-:root:not([data-creating]) .content-editor section.field[data-key-path='title'] .hint { display: none; }
 
-/* 目录、分类、标签、草稿：左边是名称，右边是内容，一行一项 */
-.content-editor section.field:is([data-key-path='category'], [data-key-path='tag'], [data-key-path='draft'], [data-validation-key='_path']) {
+/* 网址只有新建时能填 */
+:root:not([data-creating]) .content-editor section.field[data-key-path='address'] { display: none; }
+
+/* 网址、文件夹、分类、标签、草稿：左边是名称，右边是内容，一行一项。出错提示单独占一行，不能把后面的挤到下一格 */
+.content-editor section.field:is([data-key-path='address'], [data-key-path='category'], [data-key-path='tag'], [data-key-path='draft'], [data-validation-key='_path']) {
   display: grid; grid-template-columns: 5rem minmax(0, 1fr); padding-block: 4px;
-  > :is(header, h4) { display: flex; align-items: center; min-height: 38px; margin: 0; }
-  > .field-wrapper { display: flex; align-items: center; min-height: 38px; }
-  > .footer { grid-column: 2; margin: 0 0 4px; }
+  > * { grid-column: 2; }
+  > :is(header, h4) { grid-column: 1; grid-row: 1; display: flex; align-items: center; min-height: 38px; margin: 0; }
+  > .field-wrapper { grid-row: 1; display: flex; align-items: center; min-height: 38px; }
+  > .footer { margin: 0 0 4px; }
 }
+.content-editor section.field[data-key-path='address'] { order: -1; > .field-wrapper > .wrapper { width: 100%; } }
 .content-editor .field-wrapper > .wrapper:has(> .select-tags) { display: flex; flex-flow: row wrap; align-items: center; gap: 4px 10px; }
 .content-editor .field-wrapper .select-tags.select-tags, .content-editor .field-wrapper .select-tags > span { display: contents; }
 .content-editor .field-wrapper .select-tags > span > span { background: var(--raise); border-radius: 99px; padding-left: 8px; }
@@ -131,10 +149,23 @@
 }
 
 @media (width < 768px) {
-  .content-editor [data-mode='preview'] > .inner > .header .inner { justify-content: flex-end; }
+  /* 标签页多的时候可以横向滑动，右边留出菜单按钮的位置 */
+  .content-editor .field-groups.field-groups { box-shadow: inset 0 -1px var(--line); }
+  .content-editor .field-groups.field-groups .tab-list.tab-list { overflow-x: auto; margin-right: 56px; border-color: transparent; scrollbar-width: none; }
+  .content-editor .field-groups .tab { flex: none; }
+  /* 预览占满整屏，这是回到编辑的唯一入口，写上字 */
+  .content-editor [data-mode='preview'] > .inner > .header .button.button.button { flex: none; gap: 6px; width: auto; padding-inline: 12px 16px; background: none; white-space: nowrap; }
+  .content-editor [data-mode='preview'] > .inner > .header .button .icon { display: none; }
+  .content-editor [data-mode='preview'] > .inner > .header .button::before { content: '←'; }
+  .content-editor [data-mode='preview'] > .inner > .header .button::after { content: '继续编辑'; font-size: 15px; }
   .content-editor section.field[data-key-path='title'] input { font-size: 24px; }
 }
 
 /* ── 登录页 ── */
+/* 登录和读取内容要等几秒，文字下面有一条来回走的金线，看得出还在进行 */
+.sui.app-shell .container.app-frame [role='alert'].message:not(:has(ul, .error))::after { content: ''; display: block; width: 148px; height: 2px; margin: 18px auto 0; background: linear-gradient(var(--gold), var(--gold)) 0 0 / 40% 100% no-repeat, oklch(0.86 0.03 260 / 0.16); animation: wait 1.6s ease-in-out infinite alternate; }
+@keyframes wait { to { background-position: 100% 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .sui.app-shell .container.app-frame .message::after { animation: none !important; } }
+.sui.app-shell .powered-by { opacity: 0.6; }
 .sui.app-shell .container.app-frame .logo { width: 96px; height: 96px; border-radius: 50%; }
 .sui.app-shell .container.app-frame h1 { font: 600 26px/1.4 var(--serif); }
