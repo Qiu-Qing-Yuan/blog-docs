@@ -1,0 +1,1 @@
+function e(e,t=e.querySelector(`canvas`)){let n=e.querySelector(`[data-here]`);return(e,r,i)=>{n.hidden=!i,n.toggleAttribute(`data-left`,i&&e+n.offsetWidth+8>t.clientWidth),n.style.translate=`${(e+t.offsetLeft).toFixed(1)}px ${(r+t.offsetTop).toFixed(1)}px`}}export{e as t};
