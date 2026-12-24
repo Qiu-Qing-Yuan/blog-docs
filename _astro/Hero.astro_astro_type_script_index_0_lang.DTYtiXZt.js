@@ -1,1 +1,0 @@
-import{a as e,i as t,r as n,t as r}from"./sea.Cp7DU1es.js";var i=document.querySelector(`[data-hero]`);e(n),r({hero:i,level:.55,at:e=>e<861?.835:.755,onFrame:e=>t(e)});
