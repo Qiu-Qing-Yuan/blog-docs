@@ -79,7 +79,7 @@ The theme is a nautical chart drawn like gold ink on indigo-dyed paper (磁青�
 - `PageHead.astro` is the dark header of every inner page, `Volume.astro` the book cover on the homepage, `DepthProfile.astro` the depth chart on `/article/`.
 - `src/scripts/globe.ts` draws the world on canvas for `/atlas/` and the admin: a globe that unrolls into a flat chart. It reads colours from the canvas element's CSS variables, so the canvas needs `.sea-zone`. It draws the 110m coastline while moving and the 50m one at rest. Depth contours appear only around visited cities (or around the visitor when there are none), and there are deliberately no national borders. `src/lib/geo.ts` has the astronomy (moon phase, night side, zenith) and must stay free of Astro imports.
 - Code blocks use Shiki's `css-variables` theme; the colours are the `--astro-code-*` tokens.
-- Latin text is Source Serif 4 and Source Sans 3. `scripts/subset-fonts.mjs` subsets them, and Noto Serif SC to the characters used in headings, `docs/about.md` and `src/`. The output `public/fonts` is git-ignored and regenerated on dev/build.
+- Latin text is Source Serif 4 and Source Sans 3. `scripts/subset-fonts.mjs` subsets them, and Noto Serif SC to the characters used in headings, `docs/about.md` and `src/` (comments excluded). Noto Serif SC is split into `song-common` (every page), `song-posts` (section headings), `song-stars` (star names) and `song-rest`, and browsers download only the parts a page uses. The output, `public/fonts` and `src/styles/song.css`, is git-ignored and regenerated on dev/build.
 
 ## Sea, ship and visitors
 
@@ -110,6 +110,16 @@ The theme is a nautical chart drawn like gold ink on indigo-dyed paper (磁青�
 - `Base.astro` lets the browser prefetch links the reader is about to open (Speculation Rules), except `/admin/`. It must stay `prefetch`: `prerender` would run scripts and count views of pages nobody opened.
 - In dev, `window.stars` exposes the camera, `travel()` and `setChart()`. A hidden browser pane skips transitions and slows animation, so test both in a visible window or headless Chrome.
 - Do not run `npm run build` and `npm run check` at the same time: both write `node_modules/.astro/data-store.json`.
+
+## First load
+
+Most readers reach GitHub Pages over a slow connection, so every extra round trip counts. Keep these in place:
+
+- Styles are inlined in every page (`inlineStylesheets: 'always'`). KaTeX's stylesheet is linked only from posts with formulas, and Waline's is loaded with the comments.
+- `src/lib/head-start.mjs` runs after the build and writes a `modulepreload` for every script a page needs, including the static imports of its imports. Dynamic imports are left out unless listed in `EARLY`.
+- `Base.astro` preloads `song-common`; pass `fonts` for the other parts a page needs at once. `/stars/` also preloads its star data.
+- Anything below the first screen (the homepage globe, visitor data, comments) is imported when the reader scrolls near it. Before adding a static import to a page script, check its size.
+- Text drawn on a canvas must be drawn again when fonts arrive: use `onFonts()` in `src/scripts/paint.ts`, not `document.fonts.ready` alone.
 
 ## Integrations
 

@@ -1,6 +1,7 @@
 /** 群岛页的船长：开场、镜头、操船、靠岸和岛名。画面交给 scene.ts */
 import type { Isles } from '../../lib/isles'
 import { onLanguage, say, words } from '../lang'
+import { onFonts } from '../paint'
 import { isPlaying, playDay, stopDay } from '../look'
 import { chime, listen, tune } from '../sound'
 import { air, drawWeather } from '../weather'
@@ -549,7 +550,7 @@ async function launch() {
   new ResizeObserver(() => { scene.resize(quality); measure() }).observe(canvas)
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting }).observe(stage)
   canvas.addEventListener('webglcontextlost', () => stage.setAttribute('data-off', ''))
-  void document.fonts.ready.then(measure)
+  onFonts(measure)
   onLanguage(() => { measure(); dash() })
 
   const wanted = isles.findIndex((i) => encodeURIComponent(i.id) === location.hash.slice(1))

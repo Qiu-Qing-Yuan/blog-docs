@@ -4,7 +4,7 @@ import type { Guest } from '../../lib/stars'
 import type { Vec3 } from '../gl'
 import { onLanguage, say, words } from '../lang'
 import { placeName } from '../look'
-import { readInks } from '../paint'
+import { onFonts, readInks } from '../paint'
 import { paintShip, shipInks } from '../ship'
 import { chords, figures, point, type Bright } from './catalogue'
 import { axesOf, createDome, lensFor, matrixOf, turned, type Aim, type Dome, type Mark, type Pluck } from './dome'
@@ -764,7 +764,7 @@ async function launch() {
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting }).observe(stage)
   canvas.addEventListener('webglcontextlost', () => stage.setAttribute('data-off', ''))
   onLanguage(() => { measure(); dashed = ''; if (dome) dash() })
-  void document.fonts.ready.then(measure)
+  onFonts(measure)
   paint(); fit(); measure(); markSeen(); findMouthSoon()
   if (coarse.matches && 'DeviceOrientationEvent' in window) $('hold').hidden = false
 

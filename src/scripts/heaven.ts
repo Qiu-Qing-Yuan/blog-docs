@@ -5,7 +5,7 @@
 import { horizon, moonAt, moonPhase } from '../lib/geo'
 import { say } from './lang'
 import { clock, localHour, placeName, stage, stopDay, sunHigh } from './look'
-import { clearOf, drawMoon, readInks } from './paint'
+import { clearOf, drawMoon, onFonts, readInks } from './paint'
 import { weatherText } from './weather'
 
 const { look } = window
@@ -374,4 +374,4 @@ const refresh = () => {
 addEventListener('look', refresh)
 new MutationObserver(refresh).observe(document.documentElement, { attributeFilter: ['data-theme'] })
 new ResizeObserver(() => { measure(); refresh() }).observe(canvas)
-void document.fonts.ready.then(refresh)
+onFonts(refresh)

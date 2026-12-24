@@ -15,7 +15,7 @@ const notes = pinnedFirst(posts.filter((p) => !p.research))
 const texts = { papers: pageText('papers'), notes: pageText('notes') }
 const areas = (await getTerms('category')).filter((c) => c.posts.some((p) => !p.research))
 ---
-<Base plain>
+<Base plain fonts={['song-900']}>
   <Hero posts={posts} />
   <Berth />
 

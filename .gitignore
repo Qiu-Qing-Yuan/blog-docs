@@ -2,6 +2,7 @@ node_modules
 dist
 .astro
 public/fonts
+src/styles/song.css
 public/admin
 .history
 .vscode/

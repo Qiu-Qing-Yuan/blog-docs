@@ -1,3 +1,4 @@
+@import './song.css';
 /* 全站的颜色、字体和尺寸变量；博客和后台共用这一份 */
 /*
  * 配色取自“磁青纸泥金”：古人用靛蓝染的纸、金粉调的墨抄写经卷。
@@ -108,13 +109,7 @@
 /* 字体名不能以 serif 等通用关键字开头：压缩后引号会被去掉，浏览器会忽略整条声明 */
 @font-face {
   font-family: 'Chenqian Song';
-  src: url('/blog-docs/fonts/serif-600.woff2') format('woff2');
-  font-weight: 400 800;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Chenqian Song';
-  src: url('/blog-docs/fonts/serif-900.woff2') format('woff2');
+  src: url('/blog-docs/fonts/song-900.woff2') format('woff2');
   font-weight: 900;
   font-display: swap;
 }

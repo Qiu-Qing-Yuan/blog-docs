@@ -6,6 +6,7 @@ import remarkMath from 'remark-math'
 import remarkCjkFriendly from 'remark-cjk-friendly'
 import rehypeRaw from 'rehype-raw'
 import rehypeKatex from 'rehype-katex'
+import headStart from './src/lib/head-start.mjs'
 import rehypePosts from './src/lib/rehype-posts.mjs'
 
 const base = '/blog-docs'
@@ -54,10 +55,12 @@ export default defineConfig({
   site: 'https://qiu-qing-yuan.github.io',
   base,
   // 与旧站网址保持一致：posts/a.md → posts/a.html，README.md → posts/x/index.html
-  build: { format: 'preserve' },
+  // 样式直接写进页面，第一次打开少等一个来回；预取到的下一页也因此带着样式
+  build: { format: 'preserve', inlineStylesheets: 'always' },
   compressHTML: true,
   integrations: [
     adminIndex,
+    headStart({ base }),
     sitemap({
       filter: (page) => !hidden.some((path) => path.test(page)),
       serialize: (item) => ({ ...item, url: publicUrl(item.url) })

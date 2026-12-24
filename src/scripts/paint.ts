@@ -26,3 +26,10 @@ export function drawMoon(ctx: CanvasRenderingContext2D, x: number, y: number, r:
   ctx.ellipse(x, y, Math.abs(bend) * r, r, 0, Math.PI / 2, -Math.PI / 2, right === bend > 0)
   ctx.fill()
 }
+
+/** 字体到齐后重画。画布上的字用到新的一份字体时才开始下载，所以每次下完都要再画；返回取消的方法 */
+export function onFonts(run: () => void) {
+  void document.fonts.ready.then(run)
+  document.fonts.addEventListener('loadingdone', run)
+  return () => document.fonts.removeEventListener('loadingdone', run)
+}

@@ -7,13 +7,15 @@ import Base from '../../layouts/Base.astro'
 import { both, plural } from '../../lib/i18n'
 import { fill, pageText } from '../../lib/site'
 import { getGuests, HOME } from '../../lib/stars'
+import starsFile from '../../data/stars/stars.bin?url'
 
 const guests = await getGuests()
 const { title, intro } = pageText('stars')
 const count = guests.length
 const years = [...new Set(guests.map((g) => g.date.slice(0, 4)))].map((year) => ({ year, list: guests.map((g, index) => ({ ...g, index })).filter((g) => g.date.startsWith(year)) }))
 ---
-<Base title={title.zh} titleEn={title.en} description={intro.zh} plain>
+<Base title={title.zh} titleEn={title.en} description={intro.zh} plain fonts={['song-stars']}>
+  <link rel="preload" href={starsFile} as="fetch" crossorigin="anonymous" slot="head" />
   <section class="stage sea-zone" data-stars data-tone="sea" data-mode="sky" {...both({ 'aria-label': ['星图', 'The star chart'] })}>
     <canvas data-dome tabindex="0" role="img" {...both({ 'aria-label': [`你头顶此刻的星空，里面有 ${count} 颗客星，每颗是一篇文章。方向键转动视线，M 键看全天图。下面的客星录里有同样的内容。`, `The sky above you now, with ${count} guest stars, one for each post. Use the arrow keys to look around and M for the whole sky. The list below has the same content.`] })}></canvas>
     <canvas class="names" data-names aria-hidden="true"></canvas>

@@ -18,8 +18,10 @@ interface Props {
   noindex?: boolean
   /** 页面顶端是浅色底，页头不用反白 */
   plain?: boolean
+  /** 除了每页都有的字，这一页还会用到哪几份标题字体，见 scripts/subset-fonts.mjs */
+  fonts?: ('song-900' | 'song-posts' | 'song-stars')[]
 }
-const { title, titleEn, description = site.about.zh, image = withBase('/og/site.png'), article, noindex, plain = false } = Astro.props
+const { title, titleEn, description = site.about.zh, image = withBase('/og/site.png'), article, noindex, plain = false, fonts = [] } = Astro.props
 const full = (name: string, page?: string) => (page ? `${page} | ${name}` : [name, site.tagline].filter(Boolean).join(' — '))
 const fullTitle = full(site.name.zh, title)
 const englishTitle = full(site.name.en, titleEn ?? title)
@@ -44,7 +46,7 @@ const schema = article
     <link rel="manifest" href={withBase('/manifest.json')} />
     <link rel="alternate" type="application/rss+xml" title={site.name.zh} href={withBase('/rss.xml')} />
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
-    {['serif-600', 'latin-serif'].map((name) => <link rel="preload" href={withBase(`/fonts/${name}.woff2`)} as="font" type="font/woff2" crossorigin />)}
+    {['song-common', 'latin-serif', ...fonts].map((name) => <link rel="preload" href={withBase(`/fonts/${name}.woff2`)} as="font" type="font/woff2" crossorigin fetchpriority={/posts|stars/.test(name) ? 'low' : undefined} />)}
     <meta name="theme-color" content="#f2f4f7" />
     <meta property="og:site_name" content={site.name.zh} />
     <meta property="og:locale" content="zh_CN" />

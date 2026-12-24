@@ -1,11 +1,9 @@
 /** 首页的小地球：访客在哪，离最近的停靠地多远，还有哪些地方的人来过 */
-import { geoInterpolate } from 'd3-geo'
 import { dms, seaMiles } from '../lib/geo'
-import { Globe, type GlobeStop } from './globe'
+import type { Globe, GlobeStop } from './globe'
 import { isEnglish, say, words } from './lang'
 import { clock, localHour, placeName, sunHigh } from './look'
 import { followHere } from './here'
-import { lamps, loadRegions } from './visits-data'
 
 const box = document.querySelector<HTMLElement>('[data-berth]')!
 const map = box.querySelector<HTMLElement>('[data-berth-map]')!
@@ -14,7 +12,7 @@ const yours = box.querySelector<HTMLElement>('[data-yours]')
 const callers = box.querySelector<HTMLElement>('[data-callers]')
 const { port, stops }: { port: number; stops: (GlobeStop & { en: string })[] } = JSON.parse(box.querySelector('script')!.textContent!)
 const stop = stops[port]
-let globe: Globe | undefined
+let globe: Globe | undefined, between: typeof import('d3-geo').geoInterpolate
 let shown = ''
 
 function write() {
@@ -50,14 +48,17 @@ function aim() {
   shown = key
   const here: [number, number] | undefined = known ? [place.lon, place.lat] : undefined
   const there: [number, number] | undefined = stop && [stop.lon, stop.lat]
-  const center = here && there ? geoInterpolate(here, there)(0.5) : (here ?? there)!
+  const center = here && there ? between(here, there)(0.5) : (here ?? there)!
   globe.setHere(known ? place : undefined, port)
   globe.lookAt(center[0], center[1] * 0.9)
 }
 
-new IntersectionObserver((entries, observer) => {
+// 地球仪在首屏以外，快滚到时才下载
+new IntersectionObserver(async (entries, observer) => {
   if (!entries.some((e) => e.isIntersecting)) return
   observer.disconnect()
+  const [{ Globe }, geo, { lamps, loadRegions }] = await Promise.all([import('./globe'), import('d3-geo'), import('./visits-data')])
+  between = geo.geoInterpolate
   globe = new Globe(map.querySelector('canvas')!, { stops, still: true, name: (s) => (isEnglish() ? (s as GlobeStop & { en: string }).en : s.city), onHere: followHere(map) })
   write()
   if (callers) void loadRegions().then(({ regions, total }) => {
@@ -66,6 +67,6 @@ new IntersectionObserver((entries, observer) => {
     const n = total.toLocaleString('en-US')
     callers.replaceChildren(...words(`${n} 人次来访，来自 ${regions.length} 个地区`, `${n} visits from ${regions.length} regions`))
   }).catch(() => {})
-}, { rootMargin: '300px' }).observe(box)
+}, { rootMargin: '700px' }).observe(box)
 addEventListener('look', write)
 write()

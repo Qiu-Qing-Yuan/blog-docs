@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content'
-import 'katex/dist/katex.min.css'
+import katexStyle from 'katex/dist/katex.min.css?url'
 import '../styles/prose.css'
 import Base from '../layouts/Base.astro'
 import Comments from './Comments.astro'
@@ -32,7 +32,10 @@ const translate = `https://translate.google.com/translate?sl=zh-CN&tl=en&u=${enc
   description={post.entry.data.description || post.excerpt}
   image={withBase(`/og/${post.id}.png`)}
   article={{ published: post.dateText, modified: updated, tags: post.tags }}
+  fonts={['song-posts']}
 >
+  {/* 公式的样式不小，正文里有公式才带上 */}
+  {post.entry.rendered?.html.includes('class="katex') && <link rel="stylesheet" href={katexStyle} slot="head" />}
   <article data-post data-depth={post.depth} data-pagefind-body>
     <PageHead title={post.title} en={post.en.title} category={post.categories[0]} depth={post.depth} tall>
       {post.draft && <p class="draft" slot="before"><T zh="草稿，只在本地可见" en="Draft, only visible locally" /></p>}

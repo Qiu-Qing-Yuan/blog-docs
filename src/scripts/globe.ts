@@ -6,7 +6,7 @@ import { geoCircle, geoClipAntimeridian, geoClipCircle, geoDistance, geoGraticul
 import { feature } from 'topojson-client'
 import type { Topology } from 'topojson-specification'
 import { subsolar } from '../lib/geo'
-import { clearOf, readInks } from './paint'
+import { clearOf, onFonts, readInks } from './paint'
 import coarse from 'world-atlas/land-110m.json'
 
 /** lamp 是来访页的灯，weight 从 0 到 1 决定有多亮 */
@@ -293,7 +293,7 @@ export class Globe {
     seen.observe(canvas)
     const clock = setInterval(() => { if (this.visible && !this.motion) this.paint() }, 60_000)
     this.clean.push(() => resize.disconnect(), () => theme.disconnect(), () => seen.disconnect(), () => clearInterval(clock))
-    void document.fonts.ready.then(() => this.paint())
+    this.clean.push(onFonts(() => this.paint()))
 
     // 细的海岸线有几百 KB，等页面空下来再取
     const refine = () => void import('world-atlas/land-50m.json').then((m) => { this.fine = land(m.default); this.shallows.fine = undefined; if (!this.motion) this.paint() }).catch(() => {})

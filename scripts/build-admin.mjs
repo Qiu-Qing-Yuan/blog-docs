@@ -11,8 +11,8 @@ import { patchCms } from './cms-patch.mjs'
 const OUT = 'public/admin'
 const sources = [
   ...readdirSync('src/admin', { recursive: true }).map((f) => path.join('src/admin', f)).filter((f) => path.extname(f)),
-  'src/data/regions.json', 'src/lib/chart.ts', 'src/lib/geo.ts', 'src/lib/palette.mjs', 'src/lib/site-info.ts', 'src/lib/tally.ts', 'src/lib/vuepress-compat.ts', 'src/scripts/globe.ts',
-  'src/styles/tokens.css', 'src/styles/global.css', 'src/styles/prose.css',
+  'src/data/regions.json', 'src/lib/chart.ts', 'src/lib/geo.ts', 'src/lib/palette.mjs', 'src/lib/site-info.ts', 'src/lib/tally.ts', 'src/lib/vuepress-compat.ts', 'src/scripts/globe.ts', 'src/scripts/paint.ts',
+  'src/styles/tokens.css', 'src/styles/song.css', 'src/styles/global.css', 'src/styles/prose.css',
   'scripts/build-admin.mjs', 'scripts/cms-patch.mjs', 'scripts/cms-words.mjs', 'package-lock.json'
 ]
 const digest = createHash('sha1')
