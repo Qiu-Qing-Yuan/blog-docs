@@ -1,9 +1,9 @@
 ---
-/** 归档页之间的切换：同样的文章，按测深、分类、标签和时间看 */
+/** 归档页之间的切换：同样的文章，按测深、分类、标签和时间看，或者开船去看 */
 import { both } from '../lib/i18n'
 import { pageText, withBase } from '../lib/site'
 import T from './T.astro'
-const pages = ['article', 'category', 'tag', 'timeline'] as const
+const pages = ['article', 'category', 'tag', 'timeline', 'isles'] as const
 const current = `${Astro.url.pathname.replace(/\/$/, '')}/`
 ---
 <nav class="archive" data-pagefind-ignore {...both({ 'aria-label': ['换一种方式看文章', 'Other ways to browse'] })}>

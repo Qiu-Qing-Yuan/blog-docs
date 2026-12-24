@@ -12,8 +12,8 @@ const list = <T>(value: T[] | null | undefined) => value ?? []
 
 /* ── 站点 ── */
 
-export type PageName = 'papers' | 'notes' | 'article' | 'category' | 'tag' | 'timeline' | 'log' | 'atlas' | 'visits' | 'lost'
-type NavPage = 'article' | 'category' | 'tag' | 'timeline' | 'log' | 'atlas' | 'visits' | 'me' | 'about'
+export type PageName = 'papers' | 'notes' | 'article' | 'category' | 'tag' | 'timeline' | 'log' | 'isles' | 'atlas' | 'visits' | 'lost'
+type NavPage = 'article' | 'category' | 'tag' | 'timeline' | 'log' | 'isles' | 'atlas' | 'visits' | 'me' | 'about'
 interface SiteFile {
   title: Draft; tagline: string; description: Draft; motto?: Draft; quote?: Draft
   nav: { page: NavPage; name: Draft }[]
@@ -56,7 +56,7 @@ export const pageText = (name: PageName) => ({ title: words(file.pages?.[name]?.
 
 const fallback: Record<NavPage, Words> = {
   article: { zh: '文章', en: 'Posts' }, category: { zh: '分类', en: 'Categories' }, tag: { zh: '标签', en: 'Tags' }, timeline: { zh: '时间轴', en: 'Timeline' },
-  log: { zh: '日志', en: 'Log' }, atlas: { zh: '海图', en: 'Chart' }, visits: { zh: '来访', en: 'Visitors' }, me: { zh: '简介', en: 'Me' }, about: { zh: '关于', en: 'About' }
+  log: { zh: '日志', en: 'Log' }, isles: { zh: '群岛', en: 'Isles' }, atlas: { zh: '海图', en: 'Chart' }, visits: { zh: '来访', en: 'Visitors' }, me: { zh: '简介', en: 'Me' }, about: { zh: '关于', en: 'About' }
 }
 /** 导航；没有内容或在后台关掉的页面由 Header.astro 去掉 */
 export const nav = list(file.nav)

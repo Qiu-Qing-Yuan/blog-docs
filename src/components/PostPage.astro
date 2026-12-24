@@ -56,6 +56,7 @@ const translate = `https://translate.google.com/translate?sl=zh-CN&tl=en&u=${enc
         {post.tags.length > 0 && <p class="tags"><span><T zh="标签" en="Tags" /></span>{post.tags.map((t) => <a href={termUrl('tag', t)}><T zh={t} en={termEn(t).name} /></a>)}</p>}
         <p class="source">
           {updated && <span><T zh={`最后更新于 ${updated}`} en={`Last updated ${updated}`} /></span>}
+          <a href={withBase(`/isles/#${encodeURIComponent(post.id)}`)}><T zh="从海上看这座岛" en="See this island from the sea" /></a>
           <a href={`${site.repo}/edit/${site.branch}/${file}`} target="_blank" rel="noopener noreferrer"><T zh="在 GitHub 上编辑此页" en="Edit this page on GitHub" /></a>
         </p>
       </footer>

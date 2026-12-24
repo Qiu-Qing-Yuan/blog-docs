@@ -49,6 +49,7 @@ const soundings = ranked.map((post, i) => {
     </div>
 
     <div class="sea sea-zone" data-hero-sea>
+      <div class="pool" aria-hidden="true"><canvas data-pool></canvas></div>
       <svg class="contours" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         {chart.paths.map((d, i) => <path d={d} class={i % 3 === 0 ? 'major' : undefined} fill-rule="evenodd" />)}
       </svg>
@@ -68,7 +69,7 @@ const soundings = ranked.map((post, i) => {
       </div>
       <div class="foot">
         <p class="lead"><T {...site.about} /></p>
-        <p class="links"><a class="text-link" href="#papers"><T zh="读论文笔记" en="Paper notes" /></a><a class="text-link" href="#notes"><T zh="翻工程笔记" en="Engineering notes" /></a></p>
+        <p class="links"><a class="text-link" href="#papers"><T zh="读论文笔记" en="Paper notes" /></a><a class="text-link" href="#notes"><T zh="翻工程笔记" en="Engineering notes" /></a><a class="text-link" href={withBase('/isles/')}><T zh="开船去群岛" en="Sail to the isles" /></a></p>
       </div>
       <p class="legend"><T zh="每个数字是一篇文章的水深：每 100 字记 1 米，越长的文章沉得越低。" en="Each number is a post’s depth, one metre for every 100 characters. The longer the post, the deeper it lies." /></p>
     </div>
@@ -113,6 +114,19 @@ const soundings = ranked.map((post, i) => {
   .quote-en { position: absolute; top: calc(var(--header) + clamp(16px, 4svh, 44px)); right: var(--gutter); max-width: 19em; font: italic 400 clamp(1.05rem, 1.4vw, 1.35rem)/1.6 var(--serif); text-align: right; text-wrap: balance; color: var(--ink-2); }
   .quote span + span { margin-top: 2.4em; }
 
+  /* 水画出来以后，静态的等深线和题名就让给它；没有 WebGL 时它们留在原处 */
+  .pool { position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s; pointer-events: none; }
+  .pool canvas { width: 100%; height: 100%; }
+  /* 和后面的区块同一层纸纹，接缝处颜色才一样 */
+  .pool::after { content: ''; position: absolute; inset: 0; background: var(--grain); }
+  .hero { --lumen: oklch(0.8 0.115 calc(var(--hue) - 58)); }
+  .hero[data-wet] .pool { opacity: 1; }
+  .contours, .sea .title { transition: opacity 0.9s; }
+  .hero[data-wet] :is(.contours, .sea .title) { opacity: 0; }
+  /* 水光从字后面游过时，字的四周留一圈暗色 */
+  .hero[data-wet] :is(.foot, .legend, .soundings) { text-shadow: 0 0 5px var(--sea-3), 0 0 12px var(--sea-3), 0 0 20px var(--sea-3); }
+  .hero[data-wet] .tip { text-shadow: none; }
+
   .contours { position: absolute; inset: 0; width: 100%; height: 100%; mask-image: linear-gradient(#000 70%, transparent); }
   .contours path { fill: color-mix(in oklab, var(--sea-5) 7%, transparent); stroke: var(--gold); stroke-opacity: 0.24; stroke-width: 0.8; vector-effect: non-scaling-stroke; }
   .contours .major { stroke-opacity: 0.6; }
@@ -148,11 +162,19 @@ const soundings = ranked.map((post, i) => {
 </style>
 
 <script>
-  import { compose, render } from '../scripts/heaven'
+  import { compose, gladeNow, render } from '../scripts/heaven'
+  import type { View } from '../scripts/pool'
   import { float } from '../scripts/sea'
   import { onWeather } from '../scripts/weather'
 
   const hero = document.querySelector<HTMLElement>('[data-hero]')!
   onWeather(compose)
-  float({ hero, level: 0.55, at: (w) => (w < 861 ? 0.835 : 0.755), onFrame: (now) => render(now) })
+  let pour: ((view: View) => void) | undefined
+  float({ hero, level: 0.55, at: (w) => (w < 861 ? 0.835 : 0.755), onFrame: (now, view) => { render(now); pour?.(view) } })
+  // 水是锦上添花，等页面要紧的部分都好了再加载
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const fill = () => void import('../scripts/pool').then(({ fillPool }) => { pour = fillPool(hero, gladeNow) })
+    if ('requestIdleCallback' in window) requestIdleCallback(fill, { timeout: 1500 })
+    else setTimeout(fill, 300)
+  }
 </script>

@@ -8,10 +8,10 @@ const { title, intro } = pageText('lost')
 <Base title="页面不存在" titleEn="Page not found" noindex>
   <PageHead title={title.zh} en={title.en} seed="404" depth={404} tall>
     <p><T {...intro} /></p>
-    <p class="go"><a class="text-link" href={withBase('/')}><T zh="回到首页" en="Go to the homepage" /></a><a class="text-link" href={withBase('/article/')}><T zh="浏览全部文章" en="Browse all posts" /></a></p>
+    <p class="go"><a class="text-link" href={withBase('/')}><T zh="回到首页" en="Go to the homepage" /></a><a class="text-link" href={withBase('/article/')}><T zh="浏览全部文章" en="Browse all posts" /></a><a class="text-link" href={withBase('/isles/')}><T zh="开船去群岛" en="Sail to the isles" /></a></p>
   </PageHead>
 </Base>
 <style>
-  .go { display: flex; gap: 28px; }
+  .go { display: flex; flex-wrap: wrap; gap: 0 28px; }
   .go a { color: var(--ink); }
 </style>

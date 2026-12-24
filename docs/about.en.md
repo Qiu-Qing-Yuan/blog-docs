@@ -16,6 +16,10 @@ The site borrows a habit from nautical charts. The italic number next to a post 
 
 The contour lines on each cover are computed from the post’s title, so no two are the same. The colour of the paper depends on the category.
 
+## The isles
+
+On [the isles](/isles/), every post is an island. The longer the post, the higher the mountain. The longer it takes to read, the taller the pagoda. Posts in the same category lie close together. Click the water or an island to sail there, or steer with the arrow keys. The islands you have landed on are remembered in your browser.
+
 ## Light and colour
 
 The sky on the homepage is the real sky above you, with the sun, moon and stars where they are right now, and clouds, rain, snow and waves that follow your local weather. The page is bright by day, warm at dusk and dark at night. Drag the sun to choose another hour, or open “Light and dye” at the top right to change the colours or the weather, hear the sea, hold the time still or turn this off.

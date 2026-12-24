@@ -1,0 +1,243 @@
+---
+/** 群岛：每篇文章是一座岛，开船过去读。画面在 src/scripts/isles/，没有 WebGL 时只留下面的名册 */
+import Base from '../../layouts/Base.astro'
+import Sounding from '../../components/Sounding.astro'
+import T from '../../components/T.astro'
+import { both, plural } from '../../lib/i18n'
+import { getIsles } from '../../lib/isles'
+import { pageText } from '../../lib/site'
+
+const data = await getIsles()
+const { isles, groups } = data
+const { title, intro } = pageText('isles')
+const count = isles.length
+/** 罗盘上的二十四山向，从正北起每 15 度一个 */
+const mountains = [...'子癸丑艮寅甲卯乙辰巽巳丙午丁未坤申庚酉辛戌乾亥壬']
+const chains = groups.map((group, i) => ({ ...group, isles: isles.map((isle, index) => ({ ...isle, index })).filter((isle) => isle.group === i).sort((a, b) => b.depth - a.depth) })).sort((a, b) => b.count - a.count)
+const chainName = (name: string, n: number): [string, string] => [`${name}${n > 1 ? '群岛' : '岛'}`, '']
+---
+<Base title={title.zh} titleEn={title.en} description={intro.zh} plain>
+  <section class="stage" data-isles data-tone="sea" data-mode="chart" {...both({ 'aria-label': ['群岛', 'The isles'] })}>
+    <canvas data-world tabindex="0" role="img" {...both({ 'aria-label': [`一片有 ${count} 座岛的海，每座岛是一篇文章。方向键开船，M 键看海图。下面的名册里有同样的内容。`, `A sea with ${count} islands, one for each post. Use the arrow keys to sail and M for the chart. The list below has the same content.`] })}></canvas>
+    <div class="tags" data-tags aria-hidden="true"></div>
+
+    <header class="cartouche sea-zone" data-cartouche>
+      <h1><T {...title} /></h1>
+      <p><T {...intro} /></p>
+    </header>
+
+    <div class="binnacle sea-zone" data-binnacle aria-hidden="true">
+      <svg viewBox="-100 -100 200 200" class="compass">
+        <circle r="96" /><circle r="68" class="thin" />
+        <g data-card>
+          {mountains.map((name, i) => <g transform={`rotate(${i * 15})`}><path d={i % 6 === 0 ? 'M0-96v-9' : 'M0-68v5'} /><text y="-76" class:list={{ main: i % 6 === 0 }}>{name}</text></g>)}
+          <path class="star" d="M0-58 7-9 0 0-7-9ZM0 58-7 9 0 0 7 9ZM58 0 9 7 0 0 9-7ZM-58 0-9-7 0 0-9 7Z" />
+        </g>
+        <path class="lubber" d="M0-100-6-112H6Z" />
+      </svg>
+      <p class="reading"><b data-needle></b><span data-speed></span></p>
+    </div>
+
+    <p class="course sea-zone" data-course role="status"></p>
+
+    <article class="landfall" data-landfall hidden>
+      <p class="chain" data-chain></p>
+      <h2 data-title></h2>
+      <p class="text" data-text></p>
+      <p class="facts" data-facts></p>
+      <p class="acts"><a class="ashore" data-ashore href="#"><T zh="上岸去读" en="Go ashore and read" /></a><button type="button" data-next><T zh="去下一座岛" en="Next island" /></button></p>
+    </article>
+
+    <div class="helm sea-zone" data-helm>
+      <button type="button" data-chart aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20ZM9 4v13.5M15 6.5V20" /></svg>
+        <span data-chart-word><T zh="出海" en="Set sail" /></span><kbd>M</kbd>
+      </button>
+      <button type="button" data-day>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M6.5 17a5.5 5.5 0 0 1 11 0M12 5v3M4.8 8.8l2 2M19.2 8.8l-2 2M7 20.5h10" /></svg>
+        <span><T zh="过一天" en="Pass a day" /></span>
+      </button>
+      <button type="button" data-hear aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10c3-3.4 6-3.4 9 0s6 3.4 9 0M3 15c3-3.4 6-3.4 9 0s6 3.4 9 0" /></svg>
+        <span><T zh="听海" en="Hear the sea" /></span>
+      </button>
+    </div>
+    <p class="hint sea-zone" data-hint><span class="fine"><T zh="点哪里，船就开到哪里。拖动看四周，方向键自己掌舵。" en="Click anywhere to sail there. Drag to look around, or steer with the arrow keys." /></span><span class="coarse"><T zh="点哪里，船就开到哪里。左右拖动看四周。" en="Tap anywhere to sail there. Drag sideways to look around." /></span></p>
+    <p class="wait sea-zone" data-wait><T zh="正在铺开海图…" en="Unrolling the chart…" /></p>
+    <script type="application/json" data-source set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+  </section>
+
+  <section class="roster" id="roster">
+    <header>
+      <h2><T zh="岛屿名册" en="Register of islands" /></h2>
+      <p data-tally><T zh={`${count} 座岛，${groups.length} 片水域。`} en={`${plural(count, 'island')} in ${groups.length} waters.`} /></p>
+    </header>
+    <div class="waters">
+      {chains.map((chain) => (
+        <section>
+          <h3><a href={chain.url}><T zh={chainName(chain.name, chain.count)[0]} en={`${chain.en} ${chain.count > 1 ? 'Isles' : 'Island'}`} /></a></h3>
+          <ul>
+            {chain.isles.map((isle) => (
+              <li data-row={isle.index}>
+                <Sounding depth={isle.depth} />
+                <a href={isle.url}><T zh={isle.title} en={isle.en} /></a>
+                <button type="button" data-to={isle.index} {...both({ 'aria-label': [`开船去《${isle.title}》`, `Sail to ${isle.en}`], title: ['开船过去', 'Sail there'] })}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h16l-2.5 4h-11ZM11 14V3c4 2.5 6 6 6.5 11ZM9 14V7c-2 2-3 4.300-3.500 7Z" /></svg></button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+  <noscript><style is:inline>.stage canvas, .stage > *:not(.cartouche) { display: none !important; } .stage { height: auto !important; padding: 140px 0 60px; }</style></noscript>
+</Base>
+
+<style>
+  .stage { position: relative; height: 100svh; min-height: 520px; margin-top: calc(var(--header) * -1); overflow: hidden; background: var(--w-paper); color: var(--ink); isolation: isolate; }
+  /* 世界的颜色：石青、石绿、赭石和海水，都从全站那几个数推出来 */
+  .stage {
+    --w-paper: oklch(calc(0.225 - var(--dim) * 0.4) calc(0.05 * var(--dye)) var(--hue));
+    --w-deep: oklch(calc(0.36 - var(--dim)) calc(0.078 * var(--dye)) calc(var(--hue) - 10));
+    --w-shallow: oklch(calc(0.62 - var(--dim)) calc(0.082 * var(--dye)) calc(var(--hue) - 58));
+    --w-ochre: oklch(calc(0.68 - var(--dim)) 0.072 70);
+    --w-green: oklch(calc(0.585 - var(--dim)) calc(0.088 * var(--dye)) calc(var(--hue) - 86));
+    --w-blue: oklch(calc(0.44 - var(--dim)) calc(0.118 * var(--dye)) calc(var(--hue) - 6));
+    --w-glow: oklch(0.8 0.13 58);
+    --w-lamp: oklch(0.82 0.13 70);
+    --w-hull: oklch(0.36 0.05 40);
+    --w-sail: color-mix(in oklab, var(--gold) 34%, oklch(0.94 0.02 80));
+  }
+  :global(:root[data-theme='dark']) .stage {
+    --w-paper: oklch(calc(0.2 + var(--dim)) calc(0.044 * var(--dye)) var(--hue));
+    --w-deep: oklch(calc(0.195 + var(--dim)) calc(0.052 * var(--dye)) calc(var(--hue) - 4));
+    --w-shallow: oklch(calc(0.37 + var(--dim)) calc(0.07 * var(--dye)) calc(var(--hue) - 46));
+    --w-ochre: oklch(calc(0.36 + var(--dim)) 0.04 66);
+    --w-green: oklch(calc(0.37 + var(--dim)) calc(0.062 * var(--dye)) calc(var(--hue) - 74));
+    --w-blue: oklch(calc(0.335 + var(--dim)) calc(0.092 * var(--dye)) calc(var(--hue) - 4));
+    --w-glow: oklch(0.7 0.15 42);
+    --w-hull: oklch(0.24 0.03 40);
+    --w-sail: color-mix(in oklab, var(--gold) 34%, oklch(0.62 0.03 80));
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: pointer; opacity: 0; transition: opacity 0.7s; outline: none; }
+  .stage[data-live] canvas { opacity: 1; }
+  /* 立体世界里页头后面垫一层天色，山高到顶也看得清导航 */
+  .stage::before { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 116px; background: linear-gradient(var(--sky-high), color-mix(in oklab, var(--sky-high) 62%, transparent) 45%, transparent); opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+  .stage[data-mode='sail']::before { opacity: 0.86; }
+  .stage:has(canvas:focus-visible)::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--gold); pointer-events: none; }
+  .stage > p, .stage > header, .stage > div:not(.tags), .stage > article { position: absolute; z-index: 2; }
+
+  .cartouche { left: var(--gutter); top: calc(var(--header) + clamp(18px, 4vh, 48px)); max-width: min(21rem, 78vw); background: none; transition: opacity 0.7s, translate 0.9s var(--ease); pointer-events: none; }
+  .cartouche h1 { font-size: clamp(2.7rem, 6vw, 4.8rem); font-weight: 900; line-height: 1.1; letter-spacing: 0.06em; white-space: nowrap; }
+  :global([data-lang='en']) .cartouche h1 { letter-spacing: -0.01em; }
+  .cartouche p { margin-top: 14px; color: var(--ink-2); line-height: 1.8; }
+  [data-mode='sail'] .cartouche { opacity: 0; translate: 0 -18px; visibility: hidden; transition: opacity 0.6s, translate 0.9s var(--ease), visibility 0s 0.9s; }
+
+  .tags { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; }
+  .tags :global(button), .tags :global(span.sea) { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; white-space: nowrap; will-change: transform; }
+  .tags :global(button) { display: grid; justify-items: center; width: 0; font: 600 1rem/1.3 var(--serif); color: var(--ink); opacity: 0; transition: opacity 0.35s; pointer-events: none; text-shadow: 0 0 3px var(--paper), 0 0 9px var(--paper), 0 0 16px var(--paper); }
+  .tags :global(button[data-on]) { opacity: var(--near, 1); pointer-events: auto; }
+  .tags :global(button b) { font: italic 400 1.02em/1.1 var(--serif); color: var(--mark); }
+  .tags :global(button i) { width: 1px; height: 26px; margin-top: 5px; background: linear-gradient(var(--mark), transparent); }
+  .tags :global(button > span) { max-width: 15em; overflow: hidden; text-overflow: ellipsis; }
+  .tags :global(button[data-seen] b)::after { content: '✓'; margin-left: 0.3em; font: 600 0.72em var(--sans); }
+  .tags :global(button:hover > span) { text-decoration: underline; text-decoration-color: var(--mark); text-underline-offset: 0.3em; }
+  [data-mode='chart'] .tags { --ink: var(--foam); --mark: var(--gold); --paper: var(--w-paper); }
+  /* 海图上：水深压在岛中间，名字写在岸线下面 */
+  [data-mode='chart'] .tags :global(button) { font-size: 0.93rem; font-weight: 500; }
+  [data-mode='chart'] .tags :global(button b) { position: absolute; translate: 0 -50%; font-size: 1.12rem; text-shadow: 0 0 4px var(--paper), 0 0 4px var(--paper), 0 0 10px var(--paper); }
+  [data-mode='chart'] .tags :global(button > span) { position: absolute; top: var(--drop); left: 0; translate: calc(-50% + var(--shift, 0px)) 0; opacity: 0; transition: opacity 0.35s; }
+  [data-mode='chart'] .tags :global(button[data-named] > span) { opacity: 1; }
+  [data-mode='chart'] .tags :global(button i) { display: none; }
+  .tags :global(span.sea) { font: 600 1.16rem/1 var(--serif); letter-spacing: 0.24em; color: var(--gold); opacity: 0; text-shadow: 0 0 5px var(--paper), 0 0 12px var(--paper); transition: opacity 0.6s; }
+  [data-mode='chart'][data-named] .tags :global(span.sea[data-on]) { opacity: 0.85; }
+
+  .binnacle { left: var(--gutter); bottom: 30px; display: flex; align-items: center; gap: 18px; background: none; opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+  [data-mode='sail'] .binnacle, [data-mode='sail'] .course { opacity: 1; }
+  .compass { width: clamp(92px, 11vw, 148px); overflow: visible; fill: none; stroke: var(--gold); stroke-width: 1.2; }
+  .compass text { fill: var(--foam); stroke: none; font: 500 13.5px var(--serif); text-anchor: middle; opacity: 0.74; }
+  .compass text.main { fill: var(--gold); font-size: 16px; font-weight: 700; opacity: 1; }
+  .compass .thin { stroke-width: 0.7; opacity: 0.6; }
+  .compass .star { fill: color-mix(in oklab, var(--gold) 22%, transparent); stroke-width: 0.9; }
+  .compass .lubber { fill: var(--gold); stroke: none; }
+  .compass circle:first-child { fill: color-mix(in oklab, var(--sea-5) 46%, transparent); }
+  .reading { display: grid; gap: 5px; font-size: 0.98rem; color: var(--ink-2); text-shadow: 0 0 8px var(--sea-5); }
+  .reading b { font: 600 1.24rem/1.2 var(--serif); color: var(--ink); }
+  /* 针路写在罗盘和按钮之间 */
+  .course { left: calc(var(--gutter) + 16rem); right: calc(var(--gutter) + 26rem); bottom: 30px; padding: 0; text-align: center; font: 600 1.06rem/1.75 var(--serif); color: var(--ink); opacity: 0; transition: opacity 0.6s; text-shadow: 0 0 6px var(--sea-5), 0 0 14px var(--sea-5); background: none; text-wrap: balance; pointer-events: none; }
+  .hint { left: 50%; bottom: 96px; width: max-content; max-width: calc(100vw - 40px); translate: -50% 0; padding: 9px 20px; border-radius: 99px; background: color-mix(in oklab, var(--sea-5) 72%, transparent); opacity: 0; transition: opacity 0.6s; pointer-events: none; text-align: center; }
+  .hint[data-on] { opacity: 1; }
+  .hint .coarse { display: none; }
+  @media (pointer: coarse) { .hint .fine { display: none; } .hint .coarse { display: inline; } }
+
+  .helm { right: var(--gutter); bottom: 26px; display: flex; gap: 6px; background: none; }
+  .helm button { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 15px; border: 1px solid color-mix(in oklab, var(--gold) 46%, transparent); border-radius: 99px; background: color-mix(in oklab, var(--sea-5) 58%, transparent); color: var(--ink); transition: background-color 0.2s, border-color 0.2s; }
+  .helm button:hover { background: color-mix(in oklab, var(--sea-5) 84%, transparent); border-color: var(--gold); }
+  .helm button[data-day] [data-on], .helm button[data-hear][aria-pressed='true'] { border-color: var(--gold); color: var(--gold); }
+  .helm button[data-chart] { background: var(--gold); border-color: var(--gold); color: oklch(0.24 0.045 var(--hue)); font-weight: 600; }
+  .helm button[data-chart] kbd { border-color: color-mix(in oklab, currentColor 40%, transparent); color: inherit; }
+  .helm svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  kbd { font: 0.8rem var(--sans); padding: 1px 7px; border: 1px solid var(--line); border-radius: 4px; }
+
+  /* 靠岸时的题签：一张竖着的纸笺，左边一道金线 */
+  .landfall { right: var(--gutter); top: 50%; translate: 0 -54%; width: min(24rem, calc(100vw - 40px)); padding: 28px 30px 26px; background: var(--paper); color: var(--ink); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line), inset 0 0 0 6px var(--paper), inset 0 0 0 7px color-mix(in oklab, var(--mark) 45%, transparent), 0 18px 60px oklch(0.1 0.03 var(--hue) / 0.34); animation: land 0.8s var(--ease) both; }
+  .landfall[hidden] { display: none; }
+  @keyframes land { from { opacity: 0; translate: 26px -54%; } }
+  .landfall .chain { font-size: 0.95rem; color: var(--mark); }
+  .landfall h2 { margin-top: 6px; font-size: 1.46rem; line-height: 1.45; }
+  .landfall .text { margin-top: 12px; color: var(--ink-2); line-height: 1.75; }
+  .landfall .text:empty { display: none; }
+  .landfall .facts { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 14px; font-size: 0.95rem; color: var(--ink-3); }
+  .landfall .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 20px; }
+  .ashore { display: inline-flex; align-items: center; min-height: 46px; padding: 0 22px; border-radius: 99px; background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none; }
+  .ashore:hover { background: color-mix(in oklab, var(--ink) 84%, var(--mark)); }
+  .landfall button { min-height: 46px; padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--mark); text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+  .wait { left: 50%; top: 50%; translate: -50% -50%; color: var(--ink-2); background: none; transition: opacity 0.4s; }
+  .stage[data-live] .wait { opacity: 0; }
+
+  .stage[data-off] { height: auto; min-height: 0; padding: calc(var(--header) + 60px) 0 60px; }
+  .stage[data-off] > *:not(.cartouche) { display: none; }
+  .stage[data-off] .cartouche { position: static; margin-left: var(--gutter); }
+
+  .roster { max-width: 1440px; margin: 0 auto; padding: clamp(56px, 8vw, 110px) var(--gutter); }
+  .roster > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 28px; }
+  .roster h2 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+  .roster > header p { color: var(--ink-3); }
+  .waters { columns: 23rem 3; column-gap: clamp(32px, 5vw, 72px); margin-top: clamp(28px, 4vw, 52px); }
+  .waters section { break-inside: avoid; margin-bottom: 36px; }
+  .waters h3 { padding-bottom: 8px; border-bottom: 1px solid var(--mark); font-size: 1.16rem; }
+  .waters h3 a { text-decoration: none; }
+  .waters ul { margin: 0; padding: 0; list-style: none; }
+  .waters li { display: grid; grid-template-columns: 3.1rem minmax(0, 1fr) 44px; align-items: center; min-height: 48px; border-bottom: 1px solid var(--line); }
+  .waters li > :global(.sounding) { font-size: 1.22rem; color: var(--mark); }
+  .waters li a { padding: 9px 0; line-height: 1.5; text-decoration: none; }
+  .waters li a:hover { text-decoration: underline; text-decoration-color: var(--mark); }
+  .waters li[data-seen] :global(.sounding)::after { content: '✓'; margin-left: 0.24em; font: 600 0.68em var(--sans); }
+  .waters li button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink-3); }
+  .waters li button:hover { color: var(--mark); }
+  .waters li svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+  .stage[data-off] ~ .roster li button { display: none; }
+
+  :global([data-lang='en']) .course { right: calc(var(--gutter) + 32rem); }
+  @media (max-width: 1240px) {
+    .helm button:not([data-chart]) span { display: none; }
+    .course, :global([data-lang='en']) .course { right: calc(var(--gutter) + 19rem); }
+  }
+  /* 窄屏：按钮在最下面一排，上面是罗盘，针路写在罗盘右边 */
+  @media (max-width: 900px) {
+    .helm { left: var(--gutter); bottom: 20px; justify-content: flex-end; }
+    .helm button { padding: 0 13px; }
+    .helm kbd { display: none; }
+    .binnacle { bottom: 86px; }
+    .compass { width: 84px; }
+    .reading { display: none; }
+    .course, :global([data-lang='en']) .course { left: calc(var(--gutter) + 104px); right: var(--gutter); bottom: 86px; display: grid; align-content: center; min-height: 84px; text-align: left; font-size: 0.98rem; line-height: 1.6; text-wrap: pretty; }
+    .hint { bottom: 212px; width: calc(100vw - 40px); max-width: 26rem; border-radius: 14px; word-break: keep-all; }
+    .landfall { top: auto; bottom: 86px; left: 20px; right: 20px; width: auto; max-width: 30rem; margin: 0 auto; translate: none; padding: 22px 24px 18px; }
+    @keyframes land { from { opacity: 0; translate: 0 26px; } }
+    .landfall .text { display: none; }
+    .landfall h2 { font-size: 1.24rem; }
+    [data-mode='sail']:has(.landfall:not([hidden])) :is(.course, .hint, .binnacle) { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .landfall { animation: none; } }
+</style>
+<script>import '../../scripts/isles/sail'</script>

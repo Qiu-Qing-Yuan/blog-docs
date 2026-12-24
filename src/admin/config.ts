@@ -231,7 +231,7 @@ export const config = {
           label: '导航和页脚',
           fields: [
             rows('nav', '导航', '页面', [
-              { key: 'page', label: '页面', kind: 'select', span: 4, options: [['article', '文章'], ['log', '日志'], ['atlas', '海图'], ['visits', '来访'], ['me', '个人简介'], ['about', '关于'], ['category', '分类'], ['tag', '标签'], ['timeline', '时间轴']] },
+              { key: 'page', label: '页面', kind: 'select', span: 4, options: [['article', '文章'], ['isles', '群岛'], ['log', '日志'], ['atlas', '海图'], ['visits', '来访'], ['me', '个人简介'], ['about', '关于'], ['category', '分类'], ['tag', '标签'], ['timeline', '时间轴']] },
               { key: 'name.zh', label: '显示的名称', span: 4 }, { key: 'name.en', label: '英文名称', span: 4 }
             ], { tight: true, hint: '从左到右的顺序。没有日志时，“日志”会自动隐藏。' }),
             pageLinks('links', '页脚链接', ''),
@@ -263,7 +263,7 @@ export const config = {
               note: '大括号里的 {count} 会换成数量，请原样保留。',
               groups: [
                 ['papers', '首页：论文笔记'], ['notes', '首页：工程笔记'], ['article', '文章'], ['category', '分类'], ['tag', '标签'], ['timeline', '时间轴'],
-                ['log', '日志'], ['atlas', '海图'], ['visits', '来访'], ['lost', '网址不存在时']
+                ['log', '日志'], ['isles', '群岛'], ['atlas', '海图'], ['visits', '来访'], ['lost', '网址不存在时']
               ],
               columns: [
                 { key: 'title.zh', label: '标题', span: 6 }, { key: 'title.en', label: '英文标题', span: 6 },

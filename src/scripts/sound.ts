@@ -70,6 +70,10 @@ function tuneNow(slow = 0.6) {
 let bells = 0
 function ring() {
   bells = window.setTimeout(ring, 24_000 + Math.random() * 40_000)
+  chime()
+}
+/** 现在就响两下；没开声音时什么也不做 */
+export function chime() {
   if (!rig || !playing || document.hidden) return
   const { ctx, water } = rig
   for (const [n, delay] of [0, 0.42].entries()) for (const [ratio, loud] of [[1, 1], [2.76, 0.42], [5.4, 0.16]]) {

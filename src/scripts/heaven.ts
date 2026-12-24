@@ -31,6 +31,8 @@ let sun = { x: 0, y: 0, alt: 0, r: 24 }
 let bright: { x: number; y: number; r: number; beat: number }[] = []
 let night = 0
 let glade = { x: 0, strength: 0, color: '' }
+/** 水面上的光路此刻在哪、多亮；水面换成 WebGL 时由 pool.ts 来画 */
+export const gladeNow = () => glade
 let path: { hour: number; x: number; y: number }[] = []
 
 const ramp = (v: number, from: number, to: number) => { const t = Math.min(1, Math.max(0, (v - from) / (to - from))); return t * t * (3 - 2 * t) }
@@ -270,7 +272,7 @@ function shimmer(now: number) {
   const w = water.clientWidth, h = water.clientHeight
   c.setTransform(ratio, 0, 0, ratio, 0, 0)
   c.clearRect(0, 0, w, h)
-  if (glade.strength < 0.03) return
+  if (glade.strength < 0.03 || hero.hasAttribute('data-wet')) return
   c.strokeStyle = glade.color
   c.lineCap = 'round'
   const beat = still.matches ? 0 : now / 1000
