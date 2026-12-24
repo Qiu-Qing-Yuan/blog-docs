@@ -73,9 +73,9 @@
 .sui.app-shell .grid-body .grid-row { height: 54px; }
 .sui.app-shell .grid-cell.column { color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .sui.app-shell .grid-cell.column[data-key*='sticky'] { color: var(--mark); }
-/* 标签多的文章会把日期挤出屏幕，超出的部分省略 */
-.sui.app-shell .grid-row .grid-cell[data-key='tag'] .label { max-width: 200px; }
-.sui.app-shell .grid-row .grid-cell[data-key='tag'] .truncated-text { white-space: normal; word-break: break-all; }
+/* 标签多的文章会把日期挤出屏幕，超出的部分省略。CMS 的样式后载入，类名重复几遍才压得过 */
+.sui.app-shell.app-shell.app-shell .grid-row .grid-cell[data-key='tag'] .label { max-width: 200px; }
+.sui.app-shell.app-shell.app-shell .grid-row .grid-cell[data-key='tag'] .truncated-text { white-space: normal; word-break: break-all; }
 
 /* ── 写作台 ── */
 .content-editor [data-mode='edit'] { --pad: clamp(16px, 3vw, 44px); position: relative; }
